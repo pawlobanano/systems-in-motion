@@ -1,0 +1,178 @@
+.label-key {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.label-key:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--word);
+  outline-offset: 3px;
+}
+
+.label.picked {
+  box-shadow: 0 0 0 2px var(--pick);
+}
+
+.pin {
+  position: fixed;
+  z-index: 7;
+  top: var(--y);
+  left: var(--x);
+  width: 320px;
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--solid);
+  box-shadow: var(--shadow);
+  font: 500 11.5px var(--mono);
+  color: var(--text);
+  transition: opacity 0.15s ease;
+}
+
+body:has(> .wheel-layer.open) > .pin,
+.pin[data-swap] {
+  opacity: 0;
+}
+
+.pin header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.pin-glyph {
+  flex: none;
+  color: var(--word);
+}
+
+.pin header p {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  line-height: 18px;
+  text-wrap: pretty;
+}
+
+.pin header b {
+  margin-right: 8px;
+  font: 600 14px var(--mono);
+}
+
+.pin .kind {
+  font: 500 12px var(--sans);
+  color: var(--muted);
+}
+
+.pin-close {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -10px -12px -10px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+}
+
+.pin-close .icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pin dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 16px;
+  margin: 4px 0 0;
+  line-height: 14px;
+}
+
+.pin dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pin dl > div:first-child,
+.pin dl > div:nth-child(2):last-child {
+  grid-column: 1 / -1;
+}
+
+.pin dt {
+  color: var(--muted);
+}
+
+.pin dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.pin .note {
+  margin: 4px 0 0;
+  font: 500 12px/14px var(--sans);
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.pin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+.pin-action {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  margin-top: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  font: 600 14px var(--sans);
+  color: var(--text);
+}
+
+.pin-action > * {
+  pointer-events: none;
+}
+
+.pin-action .icon svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+}
+
+.pin-action.hammer .icon {
+  color: var(--fail);
+}
+
+.pin-action.wrench .icon {
+  color: var(--solution);
+}
+
+:root[data-names="hidden"] .label:has(.label-key) {
+  visibility: visible;
+}
+
+:root[data-names="hidden"] .label:has(.label-key:focus-visible) {
+  opacity: 1;
+}

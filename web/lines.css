@@ -1,0 +1,277 @@
+.caption .scroll {
+  margin-inline: -10px;
+  padding-inline: 10px;
+}
+
+.watch li,
+.alt:has(button.line) {
+  color: color-mix(in srgb, var(--text) 78%, var(--muted));
+  transition: color 0.9s;
+}
+
+.watch li::before {
+  transition: box-shadow 0.9s, background 0.9s;
+}
+
+.watch li:has(button.line)::before {
+  top: 14px;
+}
+
+button.line {
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.line::before {
+  content: "";
+  position: absolute;
+  inset: -7px -8px -7px -28px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+
+.when {
+  --spot: calc(var(--at) * (100% - 2px));
+  position: relative;
+  display: inline-block;
+  width: 26px;
+  height: 7px;
+  margin-left: 7px;
+  border-radius: 2.5px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--text) 38%, transparent) calc(var(--spot) - 1.5px), transparent 0 calc(var(--spot) + 3.5px), color-mix(in srgb, var(--text) 17%, transparent) 0);
+}
+
+.when b {
+  position: absolute;
+  inset: -2.5px auto -2.5px var(--spot);
+  width: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--text) 80%, transparent);
+  transition: background 0.9s;
+}
+
+.watch li.lit,
+.alt.lit {
+  color: var(--text);
+}
+
+.watch li.lit .when b {
+  background: var(--text);
+}
+
+.watch li.lit,
+.watch li.lit::before,
+.alt.lit,
+.lit button.line::before,
+.lit .when b {
+  transition-duration: 0.15s;
+}
+
+.lit button.line::before {
+  opacity: 0.45;
+}
+
+:root.drawer-open .lit button.line::before {
+  opacity: 1;
+}
+
+button.line:active::before {
+  opacity: 1;
+  transition-duration: 0s;
+}
+
+.alt button.line::before {
+  inset-inline: -8px;
+}
+
+button.line:focus-visible {
+  outline: 0;
+}
+
+button.line:focus-visible::before {
+  opacity: 1;
+  outline: 2px solid var(--word);
+  transition-duration: 0s;
+}
+
+@media (hover: hover) {
+  button.line:hover::before {
+    opacity: 1;
+    transition-duration: 0.12s;
+  }
+
+  button.line:hover .when b {
+    background: var(--text);
+    transition-duration: 0.12s;
+  }
+}
+
+.share {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .share {
+    transition: opacity 0.2s 0.1s;
+  }
+}
+
+.count.busy .share:not(:has(:focus-visible)) {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+.share .copy {
+  display: flex;
+  gap: 6px;
+}
+
+.share .copy button {
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.share .copy button::after {
+  inset: -14px -6px -14px auto;
+  width: 44px;
+  transform: none;
+}
+
+.share .copy :is(button, [role="status"]) {
+  font: 500 12px/16px var(--sans);
+  white-space: nowrap;
+}
+
+.share .link-words {
+  display: none;
+}
+
+.share input {
+  position: absolute;
+  z-index: 1;
+  inset: 3px 0 auto;
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--solid);
+  font: 500 12px/24px var(--mono);
+  color: var(--text);
+  text-overflow: ellipsis;
+}
+
+@container drawer (min-width: 460px) {
+  .share .copy button::after {
+    width: auto;
+    left: -6px;
+  }
+
+  .share .copy:not(.done) .link-words {
+    display: inline;
+  }
+
+  .share .copy.done [role="status"] {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    color: var(--muted);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .drawer:has(.tape:hover) .share:not(:has(:focus-visible)) {
+    opacity: 0;
+    pointer-events: none;
+    transition: none;
+  }
+}
+
+.called {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-decoration: underline dotted 1px color-mix(in srgb, var(--text) 42%, transparent);
+  text-underline-offset: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.called:active,
+.called:focus-visible {
+  color: var(--text);
+  text-decoration: underline solid 1px var(--word);
+}
+
+@media (hover: hover) {
+  .called:hover {
+    color: var(--text);
+    text-decoration: underline solid 1px var(--word);
+  }
+}
+
+.posed .fit {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (pointer: coarse) {
+  .share input {
+    font-size: 16px;
+  }
+
+  button.line {
+    min-height: 30px;
+    align-content: start;
+  }
+
+  .called::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, 44px);
+    height: 44px;
+    translate: -50% -50%;
+  }
+}
+
+.arrived #pause .icon {
+  margin: -8px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1.5px var(--rim);
+  color: var(--on-fill);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arrived #pause .icon {
+    animation: tour-ring 2.4s ease-out 0.6s 3;
+  }
+}
+
+body:not(.reading) .stage {
+  transition-duration: 0.35s;
+}
+
+@media (forced-colors: active) {
+  .when {
+    --text: CanvasText;
+    forced-color-adjust: none;
+  }
+}

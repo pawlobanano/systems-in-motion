@@ -1,0 +1,238 @@
+.course {
+  -webkit-tap-highlight-color: transparent;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  overflow: clip;
+  background: none;
+  color: var(--text);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.course::backdrop {
+  background: none;
+}
+
+.course-veil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+
+.course-card {
+  position: absolute;
+  inset: auto 0 0;
+  max-width: 560px;
+  max-height: calc(100dvh - 56px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line-strong);
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--sheen), var(--glass);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: var(--shadow);
+  outline: 0;
+  will-change: transform;
+}
+
+.course-card::after {
+  content: "";
+  position: absolute;
+  inset: 100% -1px auto;
+  height: 120px;
+  background: var(--solid);
+}
+
+.course-grip {
+  flex: none;
+  width: 36px;
+  height: 4px;
+  margin: 10px auto 6px;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+
+.course-rows {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 0 12px 10px;
+  scrollbar-width: none;
+}
+
+.course-rows.more-down {
+  mask-image: linear-gradient(to top, transparent, #000 44px);
+}
+
+.course-row {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 4px 0 12px;
+}
+
+.course-row + .course-row {
+  border-top: 1px solid var(--line);
+}
+
+.course-row h2 {
+  min-width: 0;
+  margin: 0;
+}
+
+.course-head {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  text-align: left;
+  white-space: nowrap;
+  touch-action: pan-y;
+}
+
+.course-head:focus-visible {
+  outline: 2px solid var(--word);
+  outline-offset: -2px;
+}
+
+.course-head small {
+  font: 500 12px/21px var(--sans);
+}
+
+.course-head b {
+  white-space: normal;
+  text-wrap: balance;
+  color: var(--text);
+  font: 600 16px/21px var(--sans);
+  letter-spacing: -0.015em;
+}
+
+.course-head > .emblem {
+  grid-row: 1 / span 2;
+  align-self: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+
+.course-line {
+  grid-column: 2 / -1;
+  overflow: hidden;
+  font: 500 13px/18px var(--sans);
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.course-row.told .course-line {
+  color: var(--text);
+}
+
+.course-tiles {
+  display: flex;
+  gap: 6px;
+  margin: 0 4px;
+  touch-action: pan-y;
+}
+
+.course-tile {
+  --grow: 0;
+  flex: 1 1 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+}
+
+.course-tile > span {
+  position: relative;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--tint);
+  font: 600 14px var(--mono);
+  scale: calc(1 + 0.14 * var(--grow));
+  translate: 0 calc(-7px * var(--grow));
+  transition: scale 0.14s ease-out, translate 0.14s ease-out, background-color 0.14s ease-out;
+}
+
+.course-tile svg {
+  width: 18px;
+  height: 18px;
+}
+
+.course-tile.near > span {
+  background: color-mix(in srgb, var(--fill) 50%, var(--tint));
+}
+
+.course-tile[aria-current] > span {
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1.5px var(--rim);
+  color: var(--on-fill);
+}
+
+.course-tile:focus-visible {
+  outline: 0;
+}
+
+.course-tile:focus-visible > span {
+  outline: 2px solid var(--word);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .course-head:hover {
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+  }
+
+  .course-tile:hover:not([aria-current]) > span {
+    background: color-mix(in srgb, var(--text) 10%, var(--tint));
+  }
+}
+
+.course-tile.read > span::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+@media (forced-colors: active) {
+  .course-tile > span {
+    border: 1px solid;
+  }
+
+  .course-tile[aria-current] > span {
+    outline: 2px solid Highlight;
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .course-card {
+    background: var(--sheen), var(--solid);
+  }
+}

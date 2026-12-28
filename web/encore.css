@@ -1,0 +1,141 @@
+.encore {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+[data-theme="light"] .encore {
+  --own: 93%;
+}
+
+.stage:has(> .encore:not([hidden])) > .labels {
+  z-index: 1;
+}
+
+.encore::before,
+.encore::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  mask: radial-gradient(var(--wide) var(--high) at var(--x) var(--y), #000 var(--from), transparent var(--to));
+}
+
+.encore::before {
+  --from: 45%;
+  --to: 120%;
+  --soft: 1px;
+}
+
+.encore::after {
+  --from: 25%;
+  --to: 85%;
+  --soft: 2.2px;
+}
+
+.encore:not(.on)::before,
+.encore:not(.on)::after {
+  --soft: 0px;
+}
+
+.encore button {
+  position: absolute;
+  z-index: 2;
+  top: var(--y);
+  left: var(--x);
+  translate: -50% -50%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 5px;
+  width: 116px;
+  height: 116px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--text) 40%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bg) var(--own, 74%), transparent);
+  font: 600 13px/17px var(--sans);
+  text-wrap: balance;
+  color: var(--text);
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.encore .icon {
+  color: var(--word);
+}
+
+.encore svg {
+  width: 28px;
+  height: 28px;
+}
+
+.encore.small button {
+  width: 64px;
+  height: 64px;
+  padding: 0;
+}
+
+.encore.small span:not(.icon) {
+  display: none;
+}
+
+.encore:not(.on) button {
+  opacity: 0;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .encore::before,
+  .encore::after {
+    backdrop-filter: blur(var(--soft));
+  }
+
+  .encore button {
+    backdrop-filter: blur(5px);
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .encore button {
+    background: var(--solid);
+  }
+}
+
+@media (hover: hover) {
+  .encore button:hover {
+    border-color: var(--word);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .encore::before,
+  .encore::after {
+    display: none;
+  }
+
+  .encore button {
+    border: 2px solid var(--text);
+    background: var(--solid);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .encore::before,
+  .encore::after {
+    transition: backdrop-filter 0.3s ease-in-out;
+  }
+
+  .encore button {
+    transition: opacity 0.2s ease, scale 0.3s ease;
+  }
+
+  .encore.on button {
+    transition: opacity 0.3s ease, scale 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .encore:not(.on) button {
+    scale: 0.92;
+  }
+}

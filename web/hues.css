@@ -1,0 +1,229 @@
+@property --bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #080602;
+}
+
+@property --shade {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(0, 0, 0, 0.7);
+}
+
+@property --fill {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffeb89;
+}
+
+@property --on-fill {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #130f02;
+}
+
+@property --word {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffeb89;
+}
+
+@property --tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #29230a;
+}
+
+@property --hem {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #5b4c0d;
+}
+
+@property --paper {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #110e06;
+}
+
+@property --quiet {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a9a593;
+}
+
+:root {
+  --bg: var(--page);
+  --shade: rgba(0, 0, 0, 0.7);
+}
+
+:root,
+[data-lesson="transactional-outbox"] {
+  --page: #080602;
+  --fill: #ffeb89;
+  --on-fill: #130f02;
+  --word: #ffeb89;
+  --tint: #29230a;
+  --hem: #5b4c0d;
+  --paper: #110e06;
+  --quiet: #a9a593;
+}
+
+[data-lesson="load-balancing"] {
+  --page: #01080f;
+  --fill: #7cc7fb;
+  --on-fill: #01121a;
+  --word: #7cc7fb;
+  --tint: #052734;
+  --hem: #05556f;
+  --paper: #061014;
+  --quiet: #95a8b1;
+}
+
+[data-lesson="circuit-breaker"] {
+  --page: #09050f;
+  --fill: #ba82f5;
+  --on-fill: #120c1a;
+  --word: #cba1fa;
+  --tint: #2a193e;
+  --hem: #564271;
+  --paper: #100c15;
+  --quiet: #a7a1b2;
+  --rival: #c2e63b;
+}
+
+[data-lesson="thundering-herd"] {
+  --page: #060803;
+  --fill: #c2e63b;
+  --on-fill: #0e1103;
+  --word: #c2e63b;
+  --tint: #20260b;
+  --hem: #48531c;
+  --paper: #0d1007;
+  --quiet: #a2a796;
+  --rival: #cba1fa;
+}
+
+[data-lesson="guard"] {
+  --page: #0c0509;
+  --fill: #e78ac7;
+  --on-fill: #170a15;
+  --word: #eea7d4;
+  --tint: #301a2d;
+  --hem: #663c60;
+  --paper: #130b12;
+  --quiet: #ae9fac;
+}
+
+[data-theme="light"],
+:is([data-theme="light"][data-lesson="transactional-outbox"], [data-theme="light"] [data-lesson="transactional-outbox"]) {
+  --page: #fcf4c6;
+  --shade: rgba(219, 209, 173, 0.5);
+  --fill: #fcd016;
+  --on-fill: #1a1606;
+  --word: #715700;
+  --tint: #faeec1;
+  --hem: #d0be79;
+  --paper: #fcfaf1;
+  --quiet: #5a5543;
+}
+
+:is([data-theme="light"][data-lesson="load-balancing"], [data-theme="light"] [data-lesson="load-balancing"]) {
+  --page: #d9f4fb;
+  --shade: rgba(176, 216, 235, 0.5);
+  --fill: #00759b;
+  --on-fill: #ffffff;
+  --word: #006789;
+  --tint: #d9f3ff;
+  --hem: #7dcaeb;
+  --paper: #f5fbfe;
+  --quiet: #445963;
+}
+
+:is([data-theme="light"][data-lesson="circuit-breaker"], [data-theme="light"] [data-lesson="circuit-breaker"]) {
+  --page: #f0e6fc;
+  --shade: rgba(215, 202, 237, 0.5);
+  --fill: #660dc8;
+  --on-fill: #ffffff;
+  --word: #5a1cae;
+  --tint: #f2e9ff;
+  --hem: #c9b0ee;
+  --paper: #fbf9ff;
+  --quiet: #585163;
+  --rival: #4b6200;
+}
+
+:is([data-theme="light"][data-lesson="thundering-herd"], [data-theme="light"] [data-lesson="thundering-herd"]) {
+  --page: #eff3d4;
+  --shade: rgba(204, 214, 178, 0.5);
+  --fill: #9bc517;
+  --on-fill: #141808;
+  --word: #4b6200;
+  --tint: #e9f4cb;
+  --hem: #b6c784;
+  --paper: #f9fbf3;
+  --quiet: #535845;
+  --rival: #5a1cae;
+}
+
+:is([data-theme="light"][data-lesson="guard"], [data-theme="light"] [data-lesson="guard"]) {
+  --page: #fceae0;
+  --shade: rgba(235, 196, 216, 0.5);
+  --fill: #93226b;
+  --on-fill: #ffffff;
+  --word: #882464;
+  --tint: #ffe6f2;
+  --hem: #e9a7ca;
+  --paper: #fef8fb;
+  --quiet: #624f59;
+}
+
+:root,
+[data-lesson] {
+  --muted: var(--quiet);
+  --glass: color-mix(in srgb, var(--paper) 66%, transparent);
+  --label-bg: color-mix(in srgb, var(--paper) 80%, transparent);
+  --rim: transparent;
+}
+
+[data-theme="light"],
+[data-theme="light"] [data-lesson] {
+  --glass: color-mix(in srgb, var(--paper) 82%, transparent);
+  --label-bg: color-mix(in srgb, var(--paper) 90%, transparent);
+  --rim: var(--word);
+}
+
+@media (prefers-contrast: more) {
+  :root,
+  [data-lesson] {
+    --muted: var(--text);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    transition-duration: 0.5s;
+    transition-timing-function: ease-in-out;
+    transition-property: --bg, --shade, --fill, --on-fill, --word, --tint, --hem, --paper, --quiet;
+  }
+
+  :root:active-view-transition {
+    transition-property: none;
+  }
+
+  :root:active-view-transition *,
+  :root:active-view-transition *::before,
+  :root:active-view-transition *::after {
+    transition: none !important;
+  }
+
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.5s;
+  }
+}

@@ -1,0 +1,131 @@
+.ending {
+  --shift: 0px;
+  position: absolute;
+  z-index: 2;
+  inset: 4px calc(4px - var(--shift)) 4px calc(var(--shift) - 4px - var(--reach));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 18px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1.5px var(--rim);
+  font: 600 12px var(--sans);
+  white-space: nowrap;
+  color: var(--on-fill);
+  clip-path: inset(0 var(--shift) 0 calc(100% - 36px - var(--shift)) round 18px);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ending.on {
+  clip-path: inset(0 round 18px);
+}
+
+.ending:not(.on) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.ending svg {
+  width: 14px;
+  height: 14px;
+}
+
+#pause:has(.ending.on) {
+  background: none;
+  box-shadow: none;
+
+  &:focus-visible {
+    outline: 0;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, 50% - 22px) 0 min(0px, 50% - 22px) calc(-1 * var(--reach));
+  }
+
+  .pace {
+    display: none;
+  }
+}
+
+.dock:has(#time) #pause:has(.ending.on)::before {
+  opacity: 0;
+}
+
+#pause:focus-visible .ending.on {
+  outline: 2px solid var(--word);
+  outline-offset: 2px;
+  clip-path: none;
+}
+
+#pause.pressed .ending {
+  background: color-mix(in srgb, var(--text) 12%, var(--fill));
+}
+
+@media (min-width: 1040px) and (max-width: 1240px) {
+  .dock:not(.tight):has(#lab:not([hidden])) .ending {
+    --shift: 5px;
+  }
+}
+
+@media (min-width: 1241px) {
+  .dock:has(#lab:not([hidden])) .ending {
+    --shift: 5px;
+  }
+}
+
+@media (min-width: 1040px) and (max-width: 1240px) {
+  .dock.tight .ending {
+    inset: 1px 0 1px calc(-1 * var(--reach));
+  }
+
+  .dock.tight .ending .icon {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .ending {
+    pointer-events: none;
+  }
+
+  .dock:has(.ending.on) .sep {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 1240px) {
+  .dock:has(.ending.on) .steps .sep {
+    opacity: 0;
+  }
+}
+
+@media (hover: hover) {
+  #pause:hover .ending.on {
+    filter: brightness(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ending.on {
+    transition: opacity 0.12s ease, clip-path 0.25s cubic-bezier(0.3, 0.6, 0.2, 1);
+  }
+
+  .ending > * {
+    opacity: 0;
+  }
+
+  .ending.on > * {
+    opacity: 1;
+    transition: opacity 0.17s ease 0.08s;
+  }
+}
+
+@media (forced-colors: active) {
+  .ending {
+    border: 1px solid ButtonText;
+  }
+}

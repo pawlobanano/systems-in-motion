@@ -1,0 +1,220 @@
+:root {
+  --low: 1;
+}
+
+html,
+body {
+  height: auto;
+}
+
+body {
+  display: flex;
+  reading-flow: flex-visual;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  overflow: visible;
+}
+
+.stage,
+.vignette,
+.top,
+.hud,
+.dock,
+.side,
+.left {
+  position: static;
+  inset: auto;
+  transform: none;
+}
+
+.caption,
+.model,
+.legend,
+.dock {
+  order: 2;
+}
+
+.hud {
+  order: 1;
+}
+
+.left,
+.side {
+  display: contents;
+}
+
+.vignette,
+.hint,
+.fit {
+  display: none;
+}
+
+.top {
+  position: relative;
+  order: 0;
+  max-width: 100%;
+}
+
+.stage {
+  position: relative;
+  order: 1;
+  flex: none;
+  width: 100%;
+  height: clamp(240px, 90vw, 360px);
+  overflow: hidden;
+  border-radius: 16px;
+  scroll-margin-top: 8px;
+}
+
+:root:has(#lab:not([hidden])) .dock {
+  order: 1;
+}
+
+.hud {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 6px 0;
+}
+
+.stat {
+  padding: 1px 10px;
+}
+
+.stat + .stat {
+  border-left: 0;
+}
+
+.stat span {
+  white-space: normal;
+}
+
+.dock {
+  flex-wrap: wrap;
+  justify-content: center;
+  width: auto;
+  max-width: 100% !important;
+}
+
+.dock {
+  position: relative;
+  z-index: 7;
+}
+
+.dock:has(#time:not([hidden])) {
+  margin-top: var(--drawer);
+}
+
+.lab {
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.lab .sep {
+  display: none;
+}
+
+.hud,
+.caption,
+.model,
+.legend {
+  width: min(100%, 684px);
+  max-width: none;
+  max-height: none;
+  margin: 0;
+}
+
+.model:not(.open) {
+  align-self: center;
+}
+
+.caption {
+  padding: 20px 18px;
+  overflow: visible;
+}
+
+.model-note,
+.note-body,
+.model-note .scroll {
+  flex: none;
+  width: 100%;
+}
+
+.sleep {
+  position: absolute;
+}
+
+.pin {
+  z-index: 11;
+  max-width: calc(100vw - 16px);
+}
+
+.outline[data-fit="screen"],
+.proof[data-fit="screen"] {
+  inset: 8px;
+}
+
+.proof-box {
+  overflow-y: auto;
+}
+
+.proof-list {
+  flex: none;
+  overflow: visible;
+}
+
+.tour {
+  overflow-y: auto;
+}
+
+.tour-stack {
+  padding: 16px 0;
+}
+
+@media (max-width: 699px) {
+  .label :is(.icon, .info) {
+    display: none;
+  }
+
+  .label {
+    padding: 3px 7px;
+  }
+
+  .label :is(b, .state) {
+    font-size: 11px;
+  }
+
+  .label.stacked > div {
+    display: grid;
+    justify-items: center;
+    gap: 0;
+  }
+
+  .label.stacked .state:not(:empty)::before {
+    content: none;
+  }
+
+  .dock .settings {
+    flex: 0 1 100%;
+    min-width: 0;
+  }
+
+  .panel {
+    flex-wrap: wrap;
+  }
+
+  .panel > .segments {
+    height: auto;
+    grid-auto-flow: row;
+    grid-auto-rows: 38px;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 359px) {
+  .step-list:has(button:nth-child(5)) button {
+    padding: 0 8px;
+  }
+}
