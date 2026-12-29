@@ -50,6 +50,13 @@
     <source type="image/avif" srcset="docs/media/menu.avif">
     <source media="(max-width: 800px)" srcset="docs/media/menu-phone-still.webp">
     <img src="docs/media/menu-still.webp" width="100%" align="top" alt="Hold. Aim. Let go. A hand holds on the scene of a lesson, and a round glass menu opens under it: Large scene, Totals, Labels, View 0°, Replay and Pause. The hand aims at one option, and the option turns pink. The hand lets go, and the scene follows. To open the menu, hold the right mouse button or the Q key. On a phone, hold a finger still on the scene. Try the scene menu.">
+  </picture></a><a href="https://pawlobanano.github.io/systems-in-motion/#/load-balancing/lab?view=45"><picture>
+    <source media="(prefers-reduced-motion: reduce) and (max-width: 800px)" srcset="docs/media/smooth-phone-still.webp">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/smooth-still.webp">
+    <source media="(max-width: 800px)" type="image/avif" srcset="docs/media/smooth-phone.avif">
+    <source type="image/avif" srcset="docs/media/smooth.avif">
+    <source media="(max-width: 800px)" srcset="docs/media/smooth-phone-still.webp">
+    <img src="docs/media/smooth-still.webp" width="100%" align="top" alt="Silky smooth. Up to the full rate of your screen. The view turns round a 3D scene and never stops: requests run from the clients through the load balancer to three servers. Slow device? One switch. A hand turns “Simpler graphics” on, and the scene loses its shadows, its glow and its blur. The requests run on, and a second press brings the full look back. In the course, the switch stands under “Appearance” in the top bar. On a phone, it stands in the menu. Turn the scene.">
   </picture></a><a href="https://pawlobanano.github.io/systems-in-motion/"><picture>
     <source media="(max-width: 800px)" type="image/avif" srcset="docs/media/end-phone.avif">
     <source type="image/avif" srcset="docs/media/end.avif">
@@ -60,7 +67,7 @@
 
 <h3 align="center">The fine print</h3>
 
-<p align="center">English and Polish, desktop and&nbsp;phone.<br>Every model is simplified, and&nbsp;labelled.</p>
+<p align="center">English and Polish, desktop and&nbsp;phone.<br>Silky-smooth motion, up to the full rate of your&nbsp;screen.<br>Every model is simplified, and&nbsp;labelled.</p>
 
 <p align="center"><sub>Run a copy of Systems in Motion with <a href="https://go.dev">Go</a>, then open <code>http://localhost:8585</code>.<br>The <a href="docs/guide.md">developer guide</a> explains the code.</sub></p>
 
