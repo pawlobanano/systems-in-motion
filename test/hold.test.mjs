@@ -170,6 +170,22 @@ test("a finger that comes to the thing after another one turns or zooms the scen
   assert.ok(own.hold.held());
 });
 
+test("a mouse with Shift on the thing goes to the scene, and a finger pulls the thing with Shift too", () => {
+  const own = start();
+  own.send("pointerdown", 200, 200, { pointerType: "mouse", button: 0, shiftKey: true });
+  assert.deepEqual([own.taken, own.hold.held(), own.time], [[["pointerdown", 1, 200, 200]], false, 2]);
+  own.send("pointerdown", 200, 200, { pointerType: "touch", button: 0, shiftKey: true });
+  assert.deepEqual([own.taken.length, own.hold.held()], [1, true]);
+});
+
+test("the pressed wheel on the thing goes to the scene, and the right button does nothing", () => {
+  const own = start();
+  own.send("pointerdown", 200, 200, { pointerType: "mouse", button: 2 });
+  assert.deepEqual(own.taken, []);
+  own.send("pointerdown", 200, 200, { pointerType: "mouse", button: 1 });
+  assert.deepEqual([own.taken, own.hold.held(), own.time], [[["pointerdown", 1, 200, 200]], false, 2]);
+});
+
 test("a play in the middle of a pull lets the thing go, and the ring leaves", () => {
   const own = start();
   own.send("pointerdown", 200, 200);

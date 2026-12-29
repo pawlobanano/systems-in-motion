@@ -40,7 +40,7 @@ function start(t, { free = FREE, allows = true } = {}) {
     allow: () => (own.asked++, own.allows),
     act: () => own.played++,
     zoom: () => {},
-    take: ({ type, clientX, clientY }) => own.taken.push([type, clientX, clientY]),
+    take: ({ type, clientX, clientY, button, shiftKey }) => own.taken.push([type, clientX, clientY, button, shiftKey]),
     watch: (act) => ((own.turn = act), () => own.quits++),
   });
   [own.layer] = own.stage.children;
@@ -124,15 +124,31 @@ test("the circle plays one time, and the scene under it gets no part of the pres
 test("a drag that starts on the circle goes to the scene, and a press that stays in its place does not", (t) => {
   const own = start(t);
   own.come();
-  const send = (type, clientX) => own.button.send(type, { pointerId: 1, clientX, clientY: 50, stopPropagation: () => {} });
+  const send = (type, clientX, hand) => own.button.send(type, { type, pointerId: 1, clientX, clientY: 50, button: 0, buttons: 1, shiftKey: false, ...hand, stopPropagation: () => {} });
   send("pointerdown", 100);
   send("pointermove", 106);
   send("pointerup", 106);
   send("pointermove", 180);
   assert.deepEqual(own.taken, []);
-  send("pointerdown", 100);
-  for (const x of [108, 112, 130]) send("pointermove", x);
-  assert.deepEqual(own.taken, [["pointerdown", 112, 50]]);
+  const from = { plain: [{ button: 0 }, 112], finger: [{ button: 0, shiftKey: true, pointerType: "touch" }, 112], shift: [{ button: 0, shiftKey: true }, 100], wheel: [{ button: 1 }, 100] };
+  for (const [name, [hand, x]] of Object.entries(from)) {
+    send("pointerdown", 100, hand);
+    for (const to of [108, 112, 130]) send("pointermove", to, { ...hand, button: -1 });
+    assert.deepEqual(own.taken.splice(0).map(([type, at, , button]) => [type, at, button]), [["pointerdown", x, hand.button]], name);
+  }
+});
+
+test("a press that ends beside the circle is over, so a pointer that comes back over it turns nothing", (t) => {
+  const own = start(t);
+  own.come();
+  for (const pointerType of ["mouse", "pen"]) {
+    const send = (type, clientX, buttons) => own.button.send(type, { type, pointerType, pointerId: 1, clientX, clientY: 50, button: 0, buttons, stopPropagation: () => {} });
+    send("pointerdown", 100, 1);
+    send("pointermove", 106, 1);
+    send("pointermove", 130, 0);
+    send("pointermove", 160, 1);
+    assert.deepEqual(own.taken, [], pointerType);
+  }
 });
 
 test("a zoom, a turn of the camera and a focus in the scene take the circle away", (t) => {

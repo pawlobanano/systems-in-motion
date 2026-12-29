@@ -437,7 +437,7 @@ The live numbers in the label of a server. The "Numbers" option of the scene men
 _Avoid_: label stats
 
 **Fit button**:
-The "Fit" button. It shows while a zoom or a move by the reader holds the camera off the fit, which is the distance and the centre of the last framing. It shows when the pinch or the wheel step ends, and never during a glide of the camera. A tap or a click fits the scene again and keeps the heading. When the view is on the fit but turned by more than 25°, the same button is "Start view", with the house icon, and it gives the view reset. Each new framing hides it. A choice in a lab with a story is no framing, so the zoom and the button stay. In the wide layout it stands above the legend. In the phone layout it stands at the right edge of the scene, above the legend row, and it hides while a tap card stands at the bottom of the scene.
+The "Fit" button. It shows while a zoom or a move by the reader holds the camera off the fit, which is the distance and the centre of the last framing. It shows when the pinch, the wheel step or the drag that moves the scene ends, and never during a glide of the camera. A tap or a click fits the scene again and keeps the heading. When the view is on the fit but turned by more than 25°, the same button is "Start view", with the house icon, and it gives the view reset. Each new framing hides it. A choice in a lab with a story is no framing, so the zoom and the button stay. In the wide layout it stands above the legend. In the phone layout it stands at the right edge of the scene, above the legend row, and it hides while a tap card stands at the bottom of the scene.
 _Avoid_: recenter, reset zoom, zoom out button
 
 **Glide**:

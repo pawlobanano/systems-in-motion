@@ -45,6 +45,7 @@ The main button stands at the edge of the page, and the reader looks at the scen
 - Only a play that reaches the end brings the circle. A pull, a step or a link to the end brings none. The opening, the last page and a comparison have none: in a comparison the reader looks at two results.
 - The circle does not come over a card, a menu, a dialog, the model note on a phone, a lost scene or a covered scene. It does not come under a hand on the scene, or when the free part is lower than 140 px. It has one chance: when a layer or a hand is in its way at that second, it stays away until the next play has ended.
 - A drag that starts on the circle turns the scene, as from each other place of it.
+- A press on the circle with `Shift` or with the wheel belongs to the scene, because it can start a move of the scene. So it does not play the story again, and it takes the circle away as a press beside it does.
 - While the circle stands, a mouse over a shape shows no card. The mouse goes over the shapes on its way to the circle.
 - At play again the blur leaves in 0.3 s, while the last picture melts into the first one.
 - With reduced motion the circle and the blur come and go at once. With reduced transparency, more contrast or forced colours there is no blur, and the circle is solid with a thick outline.

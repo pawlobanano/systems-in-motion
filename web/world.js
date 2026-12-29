@@ -137,17 +137,19 @@ export class World {
       rotateSpeed: 0.6,
       zoomSpeed: 0.7,
     });
-    this.pinch = pinch(this.controls);
+    this.pinch = pinch(this.controls, () => Boolean(this.move));
     this.aim = this.controls.target.clone();
     this.controls.addEventListener("start", () => {
       const turn = this.move?.turn;
       const slack = (SLOP * 2 * Math.PI * this.controls.rotateSpeed) / this.labels.domElement.clientHeight;
       this.held = true;
+      this.labels.domElement.classList.add("held");
       this.ask();
       this.orbit.start(turn ? SIDE : this.controls.getAzimuthalAngle(), turn ? TILT : this.controls.getPolarAngle(), slack);
     });
     this.controls.addEventListener("end", () => {
       this.held = false;
+      this.labels.domElement.classList.remove("held");
       if (this.orbit.end(this.controls.getAzimuthalAngle(), this.controls.getPolarAngle())) this.swung?.();
     });
 

@@ -4,6 +4,7 @@ import { $, element } from "./dom.js";
 import { glimpse } from "./glimpse.js";
 import { local } from "./lessons/index.js";
 import { choose, merge, odd, plain, rival, tested, union } from "./pair.js";
+import { WHEEL } from "./tap.js";
 
 export function compare({ box, lead, here, words, span, calm, play }) {
   const peek = element("p", { className: "split-peek", hidden: true });
@@ -185,6 +186,8 @@ export function compare({ box, lead, here, words, span, calm, play }) {
     enter(world, make) {
       box.append(bar.node, peek);
       bar.node.addEventListener("wheel", (event) => world.zoom(event), { passive: false });
+      bar.node.addEventListener("pointerdown", (event) => event.button === WHEEL && world.take(event));
+      bar.node.addEventListener("mousedown", (event) => event.button === WHEEL && event.preventDefault());
       new ResizeObserver(fit).observe($("frame"));
       engine = { world, make };
     },

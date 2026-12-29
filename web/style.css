@@ -254,7 +254,8 @@ body:has(> .wheel-layer.open) .labels {
   opacity: 0;
 }
 
-.labels:active {
+.labels:active,
+.labels.held {
   cursor: grabbing !important;
 }
 

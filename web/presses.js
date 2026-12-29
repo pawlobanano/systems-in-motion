@@ -1,13 +1,13 @@
-import { tap } from "./tap.js";
+import { JITTER, tap } from "./tap.js";
 
-const NEAR = 5;
+const lent = ({ isTrusted }) => isTrusted === false;
 
 export function presses(stage, { cards, space, face, hushed, home, escape, menu }) {
   let down = null;
   let blank = false;
-  const near = (event) => down && Math.hypot(event.clientX - down.x, event.clientY - down.y) <= NEAR;
+  const near = (event) => down && Math.hypot(event.clientX - down.x, event.clientY - down.y) <= JITTER;
 
-  stage.addEventListener("pointerdown", (event) => (down = { x: event.clientX, y: event.clientY, mouse: event.pointerType === "mouse" }));
+  stage.addEventListener("pointerdown", (event) => (down = lent(event) ? null : { x: event.clientX, y: event.clientY, mouse: event.pointerType === "mouse" }));
   stage.addEventListener("pointerup", (event) => {
     if (event.button === 0 && !face.on && !hushed() && !cards.touching(event) && near(event)) cards.press(event);
   });

@@ -57,6 +57,16 @@ test("a setting goes to the marked side, and a new test brings its own pair", ()
   assert.equal(lead(), "Po lewej: Przerwa 2 s. Po prawej: Przerwa 12 s.");
 });
 
+test("the pressed wheel on the rod goes to the scene, and the other buttons stay with the rod", () => {
+  const taken = [];
+  let kept = 0;
+  world.take = ({ type, button }) => taken.push([type, button]);
+  key("c");
+  run(1);
+  for (const button of [0, 1, 2]) for (const type of ["pointerdown", "mousedown"]) divider().send(type, { button, stopPropagation() {}, preventDefault: () => kept++ });
+  assert.deepEqual([taken, kept], [[["pointerdown", 1]], 1]);
+});
+
 test("an arrow key moves the rod and keeps the lab", () => {
   go(LAB);
   key("c");

@@ -6,7 +6,7 @@ import { nook } from "./nook.js";
 import { track } from "./roll.js";
 import { route } from "./route.js";
 import { spring } from "./spring.js";
-import { SLOP } from "./tap.js";
+import { SLOP, slides } from "./tap.js";
 
 const CLICK = 3;
 const BUDGET = 4;
@@ -98,9 +98,10 @@ export function hold({ stage, world, scene, room: free, ready, hushed, calm, wor
   }
 
   function start(event, node, n) {
-    if (event.button || event.ctrlKey) return;
+    const slide = slides(event);
+    if (!slide && (event.button || event.ctrlKey)) return;
     event.stopPropagation();
-    if (fingers.size > 1) return world().take(event);
+    if (slide || fingers.size > 1) return world().take(event);
     if (finger || !hand.grip()) return;
     over();
     ring()("brief");

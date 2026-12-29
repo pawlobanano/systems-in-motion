@@ -1,7 +1,11 @@
 export const SLOP = 10;
+export const JITTER = 5;
+export const WHEEL = 1;
 const QUICK = 500;
 const AGAIN = 300;
 const NEAR = 30;
+
+export const slides = ({ button, shiftKey, pointerType }) => pointerType !== "touch" && (button === WHEEL || (button === 0 && shiftKey));
 
 export function tap(target, accept, done, held) {
   const fingers = new Map();
@@ -23,7 +27,7 @@ export function tap(target, accept, done, held) {
   addEventListener("pointerdown", () => fingers.size && spoil(), true);
   target.addEventListener("pointerdown", (event) => {
     if (!accept(event)) return;
-    spoiled = fingers.size > 0 || !event.isPrimary;
+    spoiled = fingers.size > 0 || !event.isPrimary || event.isTrusted === false;
     fingers.set(event.pointerId, { x: event.clientX, y: event.clientY, t: event.timeStamp, count: follows(event) ? last.count + 1 : 1, at: event });
     last = null;
     if (!spoiled) timer = setTimeout(hold, QUICK, event.pointerId);

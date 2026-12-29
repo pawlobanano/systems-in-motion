@@ -80,6 +80,7 @@ export const UI = {
         lines: [
           ["Przeciągnij scenę", "obrót"],
           ["Przewiń nad sceną", "zoom"],
+          ["Przeciągnij z Shift albo wciśniętym kółkiem", "przesuwanie sceny"],
           ["Dwa palce w bok po tekście", "następny krok"],
           ["Pociągnij taśmę albo kopertę w pauzie", "czas na scenie"],
           ["Przytrzymaj ustawienie w pauzie", "podgląd w laboratorium"],
@@ -418,6 +419,7 @@ export const UI = {
         lines: [
           ["Drag the scene", "rotate"],
           ["Scroll over the scene", "zoom"],
+          ["Drag with Shift or with the wheel pressed", "move the scene"],
           ["Two fingers sideways over the text", "next step"],
           ["Pull the tape or the envelope in a pause", "time in the scene"],
           ["Hold a setting in a pause", "a look at it in the lab"],

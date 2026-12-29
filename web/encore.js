@@ -1,6 +1,6 @@
 import { element, fill } from "./dom.js";
 import { icon } from "./icons.js";
-import { SLOP } from "./tap.js";
+import { SLOP, slides } from "./tap.js";
 
 const SHARP = 1000;
 const LEAVES = 300;
@@ -49,14 +49,18 @@ export function encore({ stage, words, clearing, allow, act, zoom, take, watch }
     goes = setTimeout(() => (layer.hidden = true), LEAVES);
   }
 
-  function press({ pointerId, clientX, clientY }) {
-    finger = { pointerId, clientX, clientY };
+  function press(event) {
+    if (slides(event)) return take(event);
+    const { pointerId, clientX, clientY, button, buttons } = event;
+    finger = { pointerId, clientX, clientY, hand: { button, buttons } };
   }
 
-  function drag({ pointerId, pointerType, isPrimary, clientX, clientY }) {
+  function drag({ pointerId, pointerType, isPrimary, buttons, clientX, clientY }) {
+    if (!buttons) finger = null;
     if (finger?.pointerId !== pointerId || Math.hypot(clientX - finger.clientX, clientY - finger.clientY) <= SLOP) return;
+    const { hand } = finger;
     finger = null;
-    take({ type: "pointerdown", bubbles: true, cancelable: true, button: 0, buttons: 1, pointerId, pointerType, isPrimary, clientX, clientY });
+    take({ type: "pointerdown", bubbles: true, cancelable: true, ...hand, pointerId, pointerType, isPrimary, clientX, clientY });
   }
 
   stage.append(layer);
