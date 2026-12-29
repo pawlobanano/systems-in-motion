@@ -347,7 +347,7 @@ export class World {
   }
 
   hurries() {
-    return this.brisk || this.held || Boolean(this.move || this.then) || Boolean(this.urgent?.());
+    return !COARSE.matches || this.brisk || this.held || Boolean(this.move || this.then) || Boolean(this.urgent?.());
   }
 
   step(now) {

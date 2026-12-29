@@ -4,9 +4,14 @@ A WebGL canvas that draws each frame costs GPU work also when the picture does n
 
 So `web/loop.js` runs the three.js animation loop only while the world asks for frames. A change asks for a frame with `world.ask()`. After each frame `world.step()` stops the loop when nothing moves. A running scene always moves and draws each frame. A paused scene has no motion at all: the scene clock `diorama.time` stops, and the bob, the blink and the hot glow stop with it. It draws only after a change, such as a camera turn or a break. The loop also sleeps under a cover and in the idle sleep (ADR 0012). A cover is the full phone panel, a dialog that covers the scene or the turn message.
 
+A running scene draws at the rate of the screen: 144 frames a second at 144 Hz. A slower rate looks like a stutter beside the pointer. A device whose main pointer is a finger is the exception, while nobody touches it. There a frame that comes less than 10 ms after the last one is skipped, because a phone gets warm in the hand and lives on its battery. Under a finger and in a glide of the camera it has the full rate too.
+
+The full rate has a price. On an M3 Max at 120 Hz a running story loads the graphics chip about 1.5 times as much as at 60 frames a second, and a laptop on its battery pays it too.
+
 ## Considered options
 
 - Draw every frame, also while paused: rejected. A still lesson then costs the GPU as much as a running one.
+- At most 60 frames a second on each screen: rejected. A rule of 10 ms gives 72 at 144 Hz and 80 at 240 Hz, and the scene looks slower than the rest of the screen.
 
 ## Consequences
 
