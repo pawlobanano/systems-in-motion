@@ -40,12 +40,15 @@ The main button stands at the edge of the page, and the reader looks at the scen
 - The blur is strongest at the circle and fades out to the edges, like the depth of field of a camera. The shapes and the red signs stay readable. The names of the shapes lie over the blur, so each word stays sharp. The circle has a blur of its own, so no name reads through its words. The blur never makes the scene darker or paler. The totals, the tape, the bar, the text panel and the legend stay sharp.
 - The ground of the circle lets a little of the scene through: 26% in the dark theme and 7% in the light one. On a pale ground each dark shape under the circle looks like a stain.
 - When the free part is lower than 200 px, as on a small phone, the circle is 64 px wide and shows only its sign. So the result stays in sight beside it, and the main button has the words.
-- A press on the scene beside the circle takes the circle and the blur away and does nothing else: it opens no card and shows no route. They come again only after the next play to the end.
-- A turn or a zoom of the scene, a move of the time, a step over the events, a line of "Watch for", a facts card, a move of the text panel, the keyboard focus in the scene and `Esc` take them away too, and each of these acts also does its own job. The main button stays, because the time is still at the end.
+- A turn, a zoom and a move of the scene leave the circle and the blur in their place. The circle asks if the story plays again, and such a move gives no answer.
+- A short press on the scene beside the circle takes the circle and the blur away, so the reader sees the sharp result. It does nothing else: it opens no card and shows no route. They come again only after the next play to the end.
+- A move of the time, a step over the events, a line of "Watch for", a facts card, a comparison, a move of the text panel, the keyboard focus in the scene and `Esc` take them away too, and each of these acts also does its own job. The main button stays, because the time is still at the end.
+- In a new window size, in the other layout of the page and in the large scene the circle takes the middle of the new free part.
 - Only a play that reaches the end brings the circle. A pull, a step or a link to the end brings none. The opening, the last page and a comparison have none: in a comparison the reader looks at two results.
-- The circle does not come over a card, a menu, a dialog, the model note on a phone, a lost scene or a covered scene. It does not come under a hand on the scene, or when the free part is lower than 140 px. It has one chance: when a layer or a hand is in its way at that second, it stays away until the next play has ended.
-- A drag that starts on the circle turns the scene, as from each other place of it.
-- A press on the circle with `Shift` or with the wheel belongs to the scene, because it can start a move of the scene. So it does not play the story again, and it takes the circle away as a press beside it does.
+- The circle does not come over a card, a menu, a dialog, the model note on a phone, a lost scene or a covered scene. It does not come under a hand on the scene, or when the free part is lower than 140 px. It has one chance: when a layer, a hand or a moving camera is in its way at that second, it stays away until the next play has ended.
+- A drag that starts on the circle turns the scene, as from each other place of it. Two fingers on the circle zoom the scene. None of them plays the story, also when it ends over the circle.
+- The wheel over the circle zooms the scene. In a low window it scrolls the page, as beside the circle.
+- A press on the circle with `Shift` or with the wheel belongs to the scene, because it can start a move of the scene. So it does not play the story again.
 - While the circle stands, a mouse over a shape shows no card. The mouse goes over the shapes on its way to the circle.
 - At play again the blur leaves in 0.3 s, while the last picture melts into the first one.
 - With reduced motion the circle and the blur come and go at once. With reduced transparency, more contrast or forced colours there is no blur, and the circle is solid with a thick outline.
@@ -67,13 +70,14 @@ The main button stands at the edge of the page, and the reader looks at the scen
 - The circle with no blur: rejected. On a phone the reader can miss it between the shapes.
 - One equal blur over the whole scene: rejected. The shapes at the edges become unreadable, and the picture looks flat.
 - The words under the circle: rejected. They lie on shapes and names there, and inside the circle they have a ground of their own.
+- A circle that leaves at a turn of the scene: rejected. It comes one time after a play, so a small move of the hand loses the button.
 - A dim behind the circle: rejected. The result would look like a scene that is off.
 
 ## Consequences
 
-- The blur lies in the stage over the shapes and under their names, and the circle lies over both. The names lie higher only while the blur is there, because the rod of a comparison lies over them. All panels lie over the stage. So no panel gets a blur, and a scene that gets paler while the mouse is over the text takes the circle with it.
-- An ended scene draws no frame under the blur, so the browser computes the blur one time and not in each frame ([ADR 0010](0010-glass-only-on-the-large-panels.md)). The blur has no cost while a story runs, because its layer is then hidden.
-- `web/sight.js` watches the camera for the blur and for the melt. A turn, a zoom, a new view, the large scene and a new window size all move the camera, so one rule covers them.
+- The blur lies in the stage over the shapes and under their names, and the circle lies over both. The names come later in the page, so they lie over the blur. The ring of a parcel lies over the names, as in each pause, so a hand can pull it while the circle stands. All panels lie over the stage. So no panel gets a blur, and a scene that gets paler while the mouse is over the text takes the circle with it.
+- An ended scene draws no frame under the blur, so the browser computes the blur one time and not in each frame. Only while the scene moves under it, each frame needs a new blur ([ADR 0010](0010-glass-only-on-the-large-panels.md)). The blur has no cost while a story runs, because its layer is then hidden.
+- `web/sight.js` watches the camera for the melt. A turn, a zoom, a new view, the large scene and a new window size all move the camera, so one rule covers them.
 - `web/overlays.js` holds the circle as the layer `encore`: what closes it, and what refuses it (ADR 0005).
 - `length` belongs to the picture and not only to the last moment. A range in the data that ends exactly at `length` ends in the last picture too, so a state that lasts has `Infinity` as its end.
 - The orders of a story have the numbers 1, 2 and so on, and the totals count one play.

@@ -48,7 +48,6 @@ import { seek } from "./seek.js";
 import { settings } from "./settings.js";
 import { share } from "./share.js";
 import { Sheet } from "./sheet.js";
-import { sighted } from "./sight.js";
 import { slumber } from "./slumber.js";
 import { standstill } from "./standstill.js";
 import { switches } from "./switches.js";
@@ -168,7 +167,6 @@ const circle = encore({
   act: () => $("pause").click(),
   zoom: (event) => engine.world.zoom(event),
   take: (event) => engine.world.take(event),
-  watch: (act) => sighted(engine.world, act),
 });
 const taught = tips(
   [
@@ -269,6 +267,7 @@ function setLarge(on) {
   model.close();
   space.placeBars();
   widens(ends && !face.on);
+  circle.fit();
   lost.show();
   engine.diorama.focus();
 }
@@ -484,7 +483,10 @@ function start() {
     numbers: () => figures,
     calm: () => still.matches,
     leave,
-    seeks: seeker.leave,
+    seeks() {
+      seeker.leave();
+      circle.leave();
+    },
     stand,
     grip,
     glimpsed: () => taught.did("glimpse"),
@@ -615,6 +617,7 @@ function start() {
     turn.check();
     versus.fit();
     widens(ends && !face.on);
+    circle.fit();
   });
 
   const quiet = lull($("caption"), engine);

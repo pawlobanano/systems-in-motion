@@ -123,7 +123,7 @@ test("a rise of the sheet closes the model note", () => {
 test("a layout change closes the tap card, the tray, the model note, the lesson menu, the sources and the keys", () => {
   const { stack, log } = scene();
   stack.event("form");
-  assert.deepEqual(log, ["card", "tray", "note", "list", "sources", "keys", "encore"]);
+  assert.deepEqual(log, ["card", "tray", "note", "list", "sources", "keys"]);
 });
 
 test("the scene menu closes the tray, and keeps the tap card and the model note", () => {

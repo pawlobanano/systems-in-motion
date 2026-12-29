@@ -17,7 +17,7 @@ const RULES = {
     panel: ["encore"],
     full: ["card", "tray"],
     rise: ["note"],
-    form: ["card", "tray", "note", "list", "sources", "keys", "encore"],
+    form: ["card", "tray", "note", "list", "sources", "keys"],
     wheel: ["tray", "encore"],
     sleep: ["hover"],
     lost: ["hover", "card", "encore"],

@@ -427,6 +427,7 @@ export class World {
   }
 
   zoom(event) {
+    if (!this.controls.enableZoom) return;
     event.preventDefault();
     this.controls.domElement.dispatchEvent(new WheelEvent(event.type, event));
   }

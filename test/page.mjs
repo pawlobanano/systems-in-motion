@@ -255,7 +255,8 @@ export function replay() {
 
 export function click(id, pointerType = "mouse") {
   world.picked = id;
-  for (const type of ["pointerdown", "pointerup"]) box("stage").send(type, { clientX: 5, clientY: 5, button: 0, pointerType });
+  const stage = box("stage");
+  for (const type of ["pointerdown", "pointerup"]) for (const at of [win, stage]) at.send(type, { target: stage, pointerId: 1, isPrimary: true, timeStamp: 0, clientX: 5, clientY: 5, button: 0, pointerType });
 }
 
 console.error = (error) => {

@@ -45,7 +45,7 @@ The last second of a story. The scene stands there with the result and the total
 _Avoid_: finish, stop, loop point
 
 **Circle**:
-The round button "Play again" in the middle of the scene. It comes one second after a play has reached the end, with a gentle blur of the scene behind it. A press beside it takes both away, and the picture is sharp again (ADR 0032).
+The round button "Play again" in the middle of the scene. It comes one second after a play has reached the end, with a gentle blur of the scene behind it. Both stay while a hand turns or zooms the scene. A short press beside the circle takes them away, and the picture is sharp again (ADR 0032).
 _Avoid_: overlay, play button, badge
 
 **Play again**:

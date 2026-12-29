@@ -44,7 +44,7 @@ The player and the parts that start it.
 | `opening.js` | Joins the rules of the opening with the clock of the scene. | `opening` | `app.js` |  |
 | `tale.js` | The rules of the opening: its seconds, the slow stop, the lean of the handle and the answer of the reader. | 7 names | `opening.js` | `tale.test.mjs` |
 | `fade.js` | Melts one picture of the scene into the next one. A change of the camera, or another act of the reader, takes the old picture away sooner. | `clear`, `fade` | `app.js`, `diorama.js` | `fade.test.mjs` |
-| `sight.js` | Tells when the camera of the scene or the rod of a comparison moves. | `sighted` | `app.js`, `fade.js` |  |
+| `sight.js` | Tells when the camera of the scene or the rod of a comparison moves. | `sighted` | `fade.js` |  |
 | `dissolve.js` | Fades the whole page from one theme into the other. With reduced motion, or in a browser with no view transition, the change comes at once. | `dissolve` | `app.js`, `switches.js` |  |
 | `standstill.js` | The message over a scene that does not run: it loads, it sleeps, it is lost, or the lesson of the address does not load. | `standstill` | `app.js` |  |
 | `notice.js` | Builds the message card for a scene or a page that does not run: a title, one text and a button where a new load helps. | `notice` | `model-note.js`, `standstill.js` |  |

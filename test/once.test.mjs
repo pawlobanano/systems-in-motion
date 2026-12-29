@@ -460,6 +460,25 @@ test("another language changes the words of the circle, and the circle stays", (
   assert.deepEqual([circle(), words()], [true, "Play again"]);
 });
 
+test("the circle takes its place again after a new window size and in the large scene, and a comparison takes it away", (t) => {
+  const passes = second(t);
+  plays(LAB);
+  assert.ok(passes());
+  const { style } = box("stage").all().find(({ classes }) => classes.has("encore"));
+  const { setProperty } = style;
+  t.after(() => (style.setProperty = setProperty));
+  let places = 0;
+  style.setProperty = (name) => name === "--x" && places++;
+  for (const act of [() => dispatchEvent({ type: "resize" }), () => key("f"), () => key("f")]) {
+    places = 0;
+    act();
+    assert.deepEqual([places, circle()], [1, true]);
+  }
+  key("c");
+  assert.equal(circle(), false);
+  key("c");
+});
+
 test("the wide button takes its width again after a new window size and in the large scene, and only at the end", (t) => {
   const { style } = document.documentElement;
   const { setProperty } = style;

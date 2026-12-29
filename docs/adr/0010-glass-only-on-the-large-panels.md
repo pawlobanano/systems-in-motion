@@ -16,7 +16,7 @@ The scene menu stands over the moving scene, for a short time, and only on a req
 
 ## The blur at the end of a story
 
-At the end of a story a blur lies over the scene, behind the circle "Play again" ([ADR 0032](0032-a-story-plays-one-time.md)). The canvas under it stands still, so the browser computes the blur one time. Only the 0.3 s of its arrival and of its leave cost work in each frame. The circle itself has no `backdrop-filter`: it lies on the blurred scene with a half-clear ground.
+At the end of a story a blur lies over the scene, behind the circle "Play again" ([ADR 0032](0032-a-story-plays-one-time.md)). The canvas under it stands still, so the browser computes the blur one time. Its arrival, its leave and a hand that turns, zooms or moves the scene under it cost work in each frame. The circle has a half-clear ground and a small blur of its own, so no name of a shape reads through its words.
 
 ## Considered options
 

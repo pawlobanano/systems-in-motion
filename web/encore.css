@@ -8,10 +8,6 @@
   --own: 93%;
 }
 
-.stage:has(> .encore:not([hidden])) > .labels {
-  z-index: 1;
-}
-
 .encore::before,
 .encore::after {
   content: "";

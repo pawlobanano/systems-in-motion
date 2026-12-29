@@ -22,7 +22,7 @@ Many closes go around the stack:
 - the scene menu's own choice, Escape, Tab, a second Q and window blur
 - the tour's own buttons and keys
 - the turn message when the phone is upright again
-- the circle's own press, a press beside it, a move of the camera or of the time, a focus in the scene, and Escape
+- the circle's own press, a short press beside it, a move of the time, a comparison, a focus in the scene, a scene that gets too low, and Escape
 
 The stack calls on each overlay only the methods that its rows use:
 
