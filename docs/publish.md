@@ -4,7 +4,7 @@ The site is the folder `web/`, with no build. GitHub Pages sends it from the bra
 
 ## Publish your own copy
 
-Put your GitHub account in the place of `pawlobanano`: in the commands below, in the two addresses `og:url` and `og:image` in `web/index.html`, and in the links of `SECURITY.md` and `CONTRIBUTING.md`. Commit this change. A shared link to your copy shows the page and the picture of these addresses.
+Put your GitHub account in the place of `pawlobanano`: in the commands below, in the two addresses `og:url` and `og:image` in `web/index.html`, in the links of `SECURITY.md` and `CONTRIBUTING.md`, in the `module` line of `go.mod`, in the `go run` command of `README.md`, and in the `go run` and `git clone` commands of `docs/guide.md`. Commit this change. A shared link to your copy shows the page and the picture of these addresses.
 
 1. On https://github.com/new make a public repository `systems-in-motion`. Add no README, no .gitignore and no licence there.
 2. Push the code: `git remote add origin git@github.com:pawlobanano/systems-in-motion.git`, then `git push -u origin main`. A clone has an `origin` already: use `git remote set-url` in the place of `git remote add`.
@@ -25,7 +25,7 @@ site=$(git commit-tree -m Publish HEAD:web) && git push -f origin "$site":refs/h
 
 The second line makes one commit with exactly the files of `web/` from the last commit, and puts it in the place of the old `gh-pages`. The history stays in `main`. Visitors get the new site after at most twenty minutes: ten on GitHub and ten in the browser. To go back, use an older commit in the place of `HEAD`. Keep `web/.nojekyll`: it tells GitHub to send the files as they are.
 
-## A release
+## A version
 
 The number has the form of [Semantic Versioning](https://semver.org). Addresses are the promise of this course ([ADR 0025](adr/0025-a-link-opens-a-moment.md)), so they decide:
 
@@ -35,17 +35,17 @@ The number has the form of [Semantic Versioning](https://semver.org). Addresses 
 | `v1.1.0` | a lesson, a lab or a feature comes in |
 | `v1.0.1` | a fault goes away |
 
-1. Put the number and the date into `CITATION.cff`. For `v2.0.0` also put `/v2` at the end of the `module` line in `go.mod`: without it Go does not take the number from the tag. Commit, and publish the change as above.
-2. Set the tag, here for `v1.0.1`. The program takes its version from it.
+1. Put the number and the date into `CITATION.cff`. For `v2.0.0` also put `/v2` at the end of the `module` line in `go.mod`: without it Go does not take the number from the tag. Put the same `/v2` before `@latest` in the `go run` command of `README.md` and `docs/guide.md`, or it starts the last `v1`. Commit, and publish the change as above.
+2. Set the tag, here for `v1.0.1`. The program takes its version from it. The first line of its text is the name, and the lines under it say what is new for a reader.
 
    ```sh
-   git tag -a v1.0.1 -m "Systems in Motion v1.0.1"
+   git tag -a v1.0.1 -m "Systems in Motion v1.0.1" -m "- What is new, one line for each change"
    git push origin v1.0.1
    ```
 
-3. In the repository open **Releases**, **Draft a new release**. Choose the tag, write what is new, then **Publish release**. GitHub adds the source archive.
+The page [Tags](https://github.com/pawlobanano/systems-in-motion/tags) shows the text and an archive of the source for each version, and `git tag -n99` prints all texts. A public tag stays as it is: a repair gets the next number.
 
-A release needs no built file: the course runs from its address. To build the program for a computer with no Go, use a fresh clone of the tag, so that only files of the repository go into it:
+There is no GitHub release and no built file, because the course runs from its address. To build the program for a computer with no Go, use a fresh clone of the tag, so that only files of the repository go into it:
 
 ```sh
 git clone --branch v1.0.1 https://github.com/pawlobanano/systems-in-motion.git ../release && cd ../release &&

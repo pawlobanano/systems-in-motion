@@ -72,8 +72,7 @@
 <p align="center"><sub>Run a copy of Systems in Motion with <a href="https://go.dev">Go</a>, then open <code>http://localhost:8585</code>.<br>The <a href="docs/guide.md">developer guide</a> explains the code.</sub></p>
 
 ```sh
-git clone https://github.com/pawlobanano/systems-in-motion.git
-cd systems-in-motion && go run .
+go run github.com/pawlobanano/systems-in-motion@latest
 ```
 
 <p align="center"><sub>Directed by <a href="https://pawlobanano.github.io">Paweł Banach</a>. Built with AI.<br>You can check each quote: it links to its page. In your own copy, “Check now” under “Sources” looks for it there.<br>Inspired by <a href="https://designed-to-scale.vercel.app/">System Design, an interactive course</a> by Dilum&nbsp;Sanjaya.<br>Drawn with <a href="https://threejs.org/">three.js</a>, <a href="https://lucide.dev/">Lucide</a> icons and the <a href="https://vercel.com/font">Geist</a> typeface.<br>Code: MIT. Lesson texts: CC BY 4.0. Vendored parts keep their own <a href="CREDITS.md">licences</a>.</sub></p>

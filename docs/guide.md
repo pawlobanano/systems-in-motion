@@ -8,12 +8,14 @@ The terms are in [GLOSSARY.md](../GLOSSARY.md), the files in [modules.md](module
 
 ## Run
 
-Build the binary first (see "Build and test"); `bin/` is not in git.
+To run the course and change nothing, one command is enough: `go run github.com/pawlobanano/systems-in-motion@latest`.
+
+To work on it, get the code with `git clone https://github.com/pawlobanano/systems-in-motion.git`. Then build the binary (see "Build and test"); `bin/` is not in git.
 
 ```sh
 ./bin/systems-in-motion                       # http://localhost:8585
 ./bin/systems-in-motion -addr 0.0.0.0:8585    # reachable from other devices on the network
-./bin/systems-in-motion -version              # the release, for example v1.0.0
+./bin/systems-in-motion -version              # the version, for example v1.0.0
 go run . -dev                                 # serves web/ from disk: reload the page to see edits
 ```
 
