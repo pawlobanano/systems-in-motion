@@ -29,7 +29,7 @@ The rules:
 - An icon means one thing on the whole page. The gesture card uses the icons of the controls that it names, and a gesture with no control gets an icon that the page uses for nothing else.
 - The lesson can be read at 200% and at 400% zoom. In a window that is 480 px high or lower nothing is fixed and no panel has a scroll of its own: the page is one column with a normal scroll.
 - The three lines mean the menu of the top bar, and only that. In the top bar, a small arrow down after a value or a name means that a press opens a list. On "Read" and "Less" the arrow shows the direction in which the text panel goes. The book means "Lesson" and the flask means "Lab". The two show together or not at all, and they never cut the lesson name: the name wins. The quotation marks mean the sources: the "Sources" button, the list of sources of the last step and the head of the sources view.
-- A control of the top bar shows one value, and its options are rows of a list. So a new language adds a row and no width.
+- A control of the top bar shows one value, and its options are rows of a list. So a new language adds a row and no width. A switch that belongs to the subject of a list is its last row, after a line. A press on it leaves the list open (ADR 0034).
 - In Polish text a one-letter word never ends a line: `tie()` ties it to the next word. Polish UI verbs take the right case ("Dotknij serwera").
 - The keyboard reaches what the mouse reaches. Space presses a button that the keyboard reached, and else it is the pause key, also after a mouse click on a button. Tab reaches the label of each shape, and Enter opens the tap card there, also in the wide layout. The ring cannot tell which button the keyboard reached: the key press itself gives the ring to a clicked button.
 - One rule in `web/style.css` gives each control the same focus ring: 2 px in the colour of the small words, with a gap of 2 px. A control has a rule of its own only where the edge of its box cuts the ring or its picture is smaller than its box. A text that scrolls keeps the control with the focus clear of its faded edges and of the drawer.
@@ -38,7 +38,7 @@ The rules:
 - A reader who opens a dialog or the scene menu with the keyboard gets the focus back on the control that opened it.
 - In the narrow layout the low text panel shows only the title and the key point. When `Tab` reaches a control of the text that is not in view there, the panel goes to half, so the focus is always visible. A source number in the visible lines of the key point leaves the panel down. A turn of the mouse wheel down over the low panel raises it to half too. The low text itself does not scroll, because the key point would go away and leave an empty panel.
 - In the narrow layout the Tab order puts the model note before the text panel, as in the picture. In a narrow lab the Tab order follows the picture too, also where a row of the bar shows the controls in another order than the page has them (ADR 0021).
-- There are three themes: light, dark and system. A visitor with no saved choice gets dark.
+- There are three themes: light, dark and system. A visitor with no saved choice gets dark. Simpler graphics is a switch beside them and works in each theme (ADR 0034).
 
 ## Consequences
 

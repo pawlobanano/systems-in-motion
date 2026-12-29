@@ -433,10 +433,11 @@ export class Diorama {
   }
 
   setTheme(theme) {
+    const simple = this.world.simple();
     this.theme = theme;
     this.world.setTheme(theme);
-    paint(theme);
-    this.packets.setTheme(theme);
+    paint(theme, simple);
+    this.packets.setTheme(theme, simple);
     this.badges.setTheme(theme);
     this.beats.setTheme(theme);
     this.hoop.setTheme(this.world.renderer.toneMappingExposure);

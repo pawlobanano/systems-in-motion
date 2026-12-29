@@ -251,7 +251,7 @@ test("a fresh show hides the requests of the scene before, and a new theme chang
   const { dot } = diorama.desk.stage.skins;
   const colour = () => dot.emissive.getHexString();
   const dark = colour();
-  world.setTheme = () => {};
+  Object.assign(world, { simple: () => false, setTheme() {} });
   diorama.hoop.setTheme = () => {};
   diorama.setTheme("light");
   assert.notEqual(colour(), dark);

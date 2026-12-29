@@ -759,12 +759,13 @@ body:has(.outline[open]) .where {
   box-shadow: none;
 }
 
-.tray > [data-part="hints"] {
+.tray > [data-part="hints"],
+.list > [role="menuitemcheckbox"] {
   position: relative;
   margin-top: 13px;
 }
 
-.tray > [data-part="hints"]::before {
+:is(.tray > [data-part="hints"], .list > [role="menuitemcheckbox"])::before {
   content: "";
   position: absolute;
   top: -7px;
@@ -786,7 +787,12 @@ body:has(.outline[open]) .where {
   border-radius: 12px;
   background: none;
   font: 500 14px var(--sans);
+  text-align: left;
   color: var(--text);
+}
+
+:is(.tray .tool, .list button):has(small) {
+  height: 44px;
 }
 
 .tray .tool:hover,
@@ -806,10 +812,21 @@ body:has(.outline[open]) .where {
   display: inline;
 }
 
-.tray .value {
+:is(.tray, .list) small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+:is(.tray, .list) .value {
   display: inline;
   margin-left: auto;
   color: var(--muted);
+}
+
+.list .value {
+  min-width: 38px;
+  text-align: right;
 }
 
 .tray .value + .icon {

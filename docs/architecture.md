@@ -46,7 +46,7 @@ sequenceDiagram
 
 ## The player
 
-`app.js` makes all parts and gives each one what it needs, mostly as functions. It holds only which step shows. Each other state has one owner ([ADR 0015](adr/0015-small-modules-with-one-job.md)): `whereabouts.js` the place and the lab values, `settings.js` the language, the view and the theme, `pause.js` the pause, `engine.js` the scene.
+`app.js` makes all parts and gives each one what it needs, mostly as functions. It holds only which step shows. Each other state has one owner ([ADR 0015](adr/0015-small-modules-with-one-job.md)): `whereabouts.js` the place and the lab values, `settings.js` the language, the view, the theme and the graphics, `pause.js` the pause, `engine.js` the scene.
 
 `render()` is the one way to a new step. It reads the address, then updates the bar, the text, the lab, the note and the scene in a fixed order.
 
@@ -83,7 +83,7 @@ A run of the second kind has three layers:
 
 So Node can test layers 1 and 2 at each moment, and a jump to any second is as good as playing up to it.
 
-**Frames.** `World` draws only while something moves or a change asks for a frame ([ADR 0011](adr/0011-scene-draws-only-on-change.md)). `idle.js` stops the loop when nobody looks, and only an input starts it again ([ADR 0012](adr/0012-only-an-input-wakes-a-sleeping-scene.md)). The size of the free area, not of the window, sets the camera: `room.js` measures it.
+**Frames.** `World` draws only while something moves or a change asks for a frame ([ADR 0011](adr/0011-scene-draws-only-on-change.md)). `idle.js` stops the loop when nobody looks, and only an input starts it again ([ADR 0012](adr/0012-only-an-input-wakes-a-sleeping-scene.md)). With simpler graphics a frame has less work, and a fast screen gets fewer frames while nobody touches the scene ([ADR 0034](adr/0034-the-reader-can-ask-for-simpler-graphics.md)). The size of the free area, not of the window, sets the camera: `room.js` measures it.
 
 ## The time of a story
 
@@ -166,6 +166,6 @@ A static host gets the folder `web/` as it is, under any path, because all addre
 - **No framework, no types, no bundler.** The browser loads more than 200 small files. The preload lists make this fast enough. The price is that two lists in `index.html` must follow the imports, and a test compares them.
 - **No tests with a browser in the repository.** Node tests the rules, the poses, the order of actions and the texts. It cannot see a colour, a shader or a layout. `tools/look.mjs` gives the pictures, and a person or an AI must look at them.
 - **three.js is a copy.** Nothing updates it. The page does not break when a package goes away, and it gets no fixes either.
-- **WebGL is needed for the scene.** Some graphics chips lose the context. `gpu.js` turns the shadows off on one family of them, and `loss.js` handles a loss.
+- **WebGL is needed for the scene.** Some graphics chips lose the context. `gpu.js` turns the shadows off on one family of them, and `loss.js` handles a loss. On a slow chip the reader can turn on simpler graphics ([ADR 0034](adr/0034-the-reader-can-ask-for-simpler-graphics.md)).
 - **A phone in landscape gets only a message** to turn it ([ADR 0008](adr/0008-no-landscape-layout-on-phones.md)).
 - **`app.js` is long.** It holds the order in which about fifty parts change. A split would move this order, not hide it.

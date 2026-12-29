@@ -27,6 +27,7 @@ Node has no WebGL, so no test draws a frame. **A black scene passes all tests.**
 ```sh
 node tools/look.mjs                              # each step and each lab, and sheet.png with all of them
 node tools/look.mjs guard --phone --light --pl   # one lesson on a phone, light theme, in Polish
+node tools/look.mjs guard/2 --simple             # the same step with simpler graphics
 node tools/look.mjs guard/2@4.5                  # second 4.5 of the story
 node tools/look.mjs "guard/lab?guard=twice@6"    # a lab with a setting; an address of the page works too
 node tools/look.mjs guard/2 --moments            # the events of the story with their seconds, no picture
@@ -34,6 +35,7 @@ node tools/look.mjs guard/2 --moments            # the events of the story with 
 
 - It prints the errors of the page, also those of a shader, and ends with exit code 1. An empty error list does not prove a good picture: open the file.
 - For a change in a shared module (`kit.js`, `world.js`, `layout.js`, a style sheet) open the sheet of the desktop and the sheet of the phone.
+- Look at a change of a light or a pass two times, with and without `--simple` ([0034](docs/adr/0034-the-reader-can-ask-for-simpler-graphics.md)).
 - `--help` lists the other options.
 
 ## Where things are

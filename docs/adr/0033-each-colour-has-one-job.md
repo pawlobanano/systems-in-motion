@@ -83,5 +83,6 @@ So no state depends on its colour alone ([1.4.1](https://www.w3.org/WAI/WCAG22/U
 
 - A new lesson brings a copper tone for its two grounds. Measure it on the pixels of a picture and not in the file: the film curve and the cover change it.
 - A new shape uses `ceramic`, `slate`, `graphite`, `deck` and `edge` of `kit.js`. It needs a port inside its foot for each side where a wire can come.
+- A light in a state colour needs a look with simpler graphics too. In the dark theme the film curve bleaches a strong light, and there no bloom gives the colour back ([ADR 0034](0034-the-reader-can-ask-for-simpler-graphics.md)).
 - A lesson with a comparison brings `--rival`, the colour of the second side. It is the opposite of the colour of the lesson ([ADR 0028](0028-two-settings-share-one-second.md)).
 - A change of a material, a light or a state colour changes the pictures that the site carries as files: `node tools/still.mjs` makes them again ([ADR 0026](0026-the-course-opens-with-a-story.md)).

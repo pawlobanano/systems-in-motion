@@ -21,6 +21,7 @@ place                    default: all
 options
   --phone                412 x 915 with touch (default: 1440 x 900 with a mouse)
   --light                the light theme (default: dark)
+  --simple               simpler graphics (default: full graphics)
   --pl                   Polish (default: English)
   --45                   the camera at 45 degrees (default on a desktop)
   --front                the camera along the traffic (default on a phone)
@@ -39,7 +40,7 @@ const LOAD = 60;
 const SETTLE = 12;
 
 const flag = { type: "boolean" };
-const { values: options, positionals } = parseArgs({ allowPositionals: true, options: { phone: flag, light: flag, pl: flag, 45: flag, front: flag, moments: flag, help: flag, out: { type: "string", default: join(ROOT, "bin/look") } } });
+const { values: options, positionals } = parseArgs({ allowPositionals: true, options: { phone: flag, light: flag, simple: flag, pl: flag, 45: flag, front: flag, moments: flag, help: flag, out: { type: "string", default: join(ROOT, "bin/look") } } });
 
 const told = {
   "Runtime.exceptionThrown": ({ exceptionDetails: { text, exception } }) => exception?.description ?? text,
@@ -47,7 +48,7 @@ const told = {
   "Log.entryAdded": ({ entry: { level, text, url = "" } }) => level === "error" && `${text} ${url}`,
 };
 
-const kept = (view) => ({ "sim:lang": options.pl ? "pl" : "en", "sim:theme": options.light ? "light" : "dark", "sim:view": view, "sim:tips": TIPS });
+const kept = (view) => ({ "sim:lang": options.pl ? "pl" : "en", "sim:theme": options.light ? "light" : "dark", "sim:graphics": options.simple ? "simple" : "full", "sim:view": view, "sim:tips": TIPS });
 
 async function until(page, test, errors) {
   for (const end = Date.now() + LOAD * 1000; Date.now() < end && !errors.length; await sleep(100)) if (await page.run(`Boolean(${test})`)) return true;

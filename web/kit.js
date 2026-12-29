@@ -62,9 +62,10 @@ export const dial = keep(new THREE.MeshLambertMaterial({ color: 0x23262c }));
 export const deck = keep(new THREE.MeshStandardMaterial({ color: 0x191b1f, roughness: 0.42, metalness: 0.75 }));
 export const edge = keep(new THREE.MeshStandardMaterial({ color: 0x191b1f, roughness: 0.42, metalness: 0.75 }));
 const LOOKS = {
-  dark: { ceramic: [0xe1e4ea, 0.34, 0], graphite: [0x191b1f, 0.42, 0.75], slate: [0x62656c, 0.5, 0.5], deck: [0x191b1f, 0.42, 0.75], edge: [0x191b1f, 0.42, 0.75], dial: [0x23262c, 0x000000], down: 0x292b2f, niche: [0x14171c, 0xaea596, 0xfbedd1], loss: "#ff4d6a", harm: "#f03355", again: "#ffa53d", line: "#5fe3ff", spark: [0xffa53d, 4, 1], glow: 1, ring: 1, pulse: SNAP, healthy: 0x3dffb0, cut: 0xff4d6a },
-  light: { ceramic: [0xfbfaf6, 0.34, 0], graphite: [0xa1a5ab, 0.8, 0], slate: [0x7d8188, 0.45, 0.3], deck: [0xf4f5f7, 0.75, 0], edge: [0x92959b, 0.7, 0], dial: [0x41454b, 0x24272d], down: 0x797c82, niche: [0x41444b, 0xe8dfd2, 0xffffff], loss: "#e11d48", harm: "#e11d48", again: "#d97706", line: "#1590d6", spark: [0xd97706, 1, 0.7], glow: 0.6, ring: 0.75, pulse: [3, 0.04, 8], healthy: 0x066b46, cut: 0xb00d34 },
+  dark: { ceramic: [0xe1e4ea, 0.34, 0], graphite: [0x191b1f, 0.42, 0.75], slate: [0x62656c, 0.5, 0.5], deck: [0x191b1f, 0.42, 0.75], edge: [0x191b1f, 0.42, 0.75], dial: [0x23262c, 0x000000], down: 0x292b2f, niche: [0x14171c, 0xaea596, 0xfbedd1], loss: "#ff4d6a", harm: "#f03355", again: "#ffa53d", line: "#5fe3ff", spark: [0xffa53d, 4, 1], glow: 1, rim: 1, ring: 1, pulse: SNAP, healthy: 0x3dffb0, cut: 0xff4d6a },
+  light: { ceramic: [0xfbfaf6, 0.34, 0], graphite: [0xa1a5ab, 0.8, 0], slate: [0x7d8188, 0.45, 0.3], deck: [0xf4f5f7, 0.75, 0], edge: [0x92959b, 0.7, 0], dial: [0x41454b, 0x24272d], down: 0x797c82, niche: [0x41444b, 0xe8dfd2, 0xffffff], loss: "#e11d48", harm: "#e11d48", again: "#d97706", line: "#1590d6", spark: [0xd97706, 1, 0.7], glow: 0.6, rim: 0.6, ring: 0.75, pulse: [3, 0.04, 8], healthy: 0x066b46, cut: 0xb00d34 },
 };
+const SIMPLE = { dark: { ...LOOKS.dark, glow: 0.4 }, light: LOOKS.light };
 export let theme = "dark";
 export let look = LOOKS.dark;
 const LIVE = new Set();
@@ -172,9 +173,9 @@ export function halo(shape, color, intensity, y) {
   return { mesh, light, pulse: pulser(light, intensity) };
 }
 
-export function setTheme(name) {
+export function setTheme(name, simple) {
   theme = name;
-  look = LOOKS[name];
+  look = (simple ? SIMPLE : LOOKS)[name];
   for (const model of LIVE) model.paint();
   for (const [material, [colour, roughness, metalness]] of [[ceramic, look.ceramic], [graphite, look.graphite], [slate, look.slate], [deck, look.deck], [edge, look.edge]]) {
     material.color.set(colour);

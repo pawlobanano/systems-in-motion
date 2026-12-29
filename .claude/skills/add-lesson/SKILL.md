@@ -66,7 +66,7 @@ A lesson has a colour, a ground and an emblem. [ADR 0031](../../../docs/adr/0031
 
 ## 6. The look
 
-No test sees a black scene, a label over another one or a cut word. `node tools/look.mjs --help` tells how to take pictures. Take each step and the lab on the desktop and with `--phone`, in the dark and in the light theme, in both languages, and open every picture.
+No test sees a black scene, a label over another one or a cut word. `node tools/look.mjs --help` tells how to take pictures. Take each step and the lab on the desktop and with `--phone`, in the dark and in the light theme, in both languages, and open every picture. Take the dark theme with `--simple` too, because a light in a state colour has no bloom there ([ADR 0034](../../../docs/adr/0034-the-reader-can-ask-for-simpler-graphics.md)).
 
 Cover the legend and the text: each moving thing must still say what it is ([ADR 0017](../../../docs/adr/0017-ui-and-ux-design-rules.md)).
 

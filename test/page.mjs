@@ -8,8 +8,8 @@ const FAKES = {
     import * as THREE from "three";
     const idle = () => {};
     export class World {
-      constructor() {
-        globalThis.world = Object.assign(this, { scene: new THREE.Scene(), tickers: new Set(), after: new Set(), split: {}, labels: { domElement: document.createElement("div") }, bloom: { shield: idle }, renderer: { domElement: document.createElement("canvas"), toneMappingExposure: 1 }, camera: new THREE.PerspectiveCamera(), picked: null });
+      constructor(container, hue, simple) {
+        globalThis.world = Object.assign(this, { simple, scene: new THREE.Scene(), tickers: new Set(), after: new Set(), split: {}, labels: { domElement: document.createElement("div") }, bloom: { shield: idle }, renderer: { domElement: document.createElement("canvas"), toneMappingExposure: 1 }, camera: new THREE.PerspectiveCamera(), picked: null });
         for (const name of ["ask", "compile", "land", "scrolls", "setTheme", "shade", "sleep", "tint", "turnTo", "turned"]) this[name] = idle;
         this.frames = 0;
         this.awake = true;
@@ -34,6 +34,7 @@ registerHooks({
 });
 
 const APPEAR = 150;
+const GROUPS = { '.tool[data-part="scene"]': ["menu"], '.choice[data-part="theme"]': ["theme", "folded"] };
 const idle = () => {};
 export const melts = [];
 const pen = new Proxy({}, { get: (own, key) => own[key] ?? (key === "measureText" ? (words) => ({ width: words.length * 40 }) : () => ({ addColorStop: idle })) });
@@ -107,6 +108,10 @@ class Box {
     this.open = false;
   }
 
+  closest() {
+    return null;
+  }
+
   checkVisibility() {
     return true;
   }
@@ -146,6 +151,7 @@ class Box {
 export const media = { calm: false };
 const boxes = new Map();
 export const box = (id) => boxes.get(id) ?? boxes.set(id, new Box(id)).get(id);
+box("folded").closest = () => box("tray");
 const win = new Box();
 const kept = {};
 const visits = [{ url: "", state: null }];
@@ -164,7 +170,7 @@ Object.assign(globalThis, {
     createRange: () => ({ selectNodeContents: idle, getBoundingClientRect: () => new Box().getBoundingClientRect() }),
     getElementById: (id) => (/^(stat|rival)-/.test(id) ? find("hud", (at) => at.id === id) : box(id)),
     querySelector: (name) => box(name.replace("#", "")),
-    querySelectorAll: (name) => (name === '.tool[data-part="scene"]' ? [box("menu")] : []),
+    querySelectorAll: (name) => (GROUPS[name] ?? []).map(box),
   }),
   location: {
     href: "http://sim.test/",

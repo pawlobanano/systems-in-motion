@@ -1,7 +1,7 @@
 import { buzz, touch } from "./buzz.js";
 import { choice, toggle } from "./choice.js";
 import { dissolve } from "./dissolve.js";
-import { $ } from "./dom.js";
+import { $, element } from "./dom.js";
 import { LANGS } from "./settings.js";
 import { UI } from "./words.js";
 
@@ -31,6 +31,11 @@ export function switches({ engine, prefs, colours, leave, event, top, all }) {
         top();
       });
     },
+    graphics() {
+      prefs.set("graphics", prefs.simple() ? "full" : "simple");
+      colours.theme();
+      show();
+    },
   };
 
   const view = choice(
@@ -48,6 +53,9 @@ export function switches({ engine, prefs, colours, leave, event, top, all }) {
     LANGS.map((id) => ({ id, code: id.toUpperCase(), lang: id })),
     pick.lang,
   );
+  const listed = element("button", { type: "button", role: "menuitemcheckbox", tabIndex: -1 });
+  const graphics = [$("graphics"), listed];
+  for (const row of graphics) row.onclick = pick.graphics;
   const theme = choice(
     "theme",
     null,
@@ -57,6 +65,7 @@ export function switches({ engine, prefs, colours, leave, event, top, all }) {
       { id: "system", glyph: "monitor" },
     ],
     pick.theme,
+    listed,
   );
   $("buzz").onclick = (event) => {
     touch.flip();
@@ -70,7 +79,8 @@ export function switches({ engine, prefs, colours, leave, event, top, all }) {
     lang(prefs.lang, ui.language, NATIVE);
     theme(prefs.theme, ui.themes.group, ui.themes);
     $("buzz").hidden = !vibrates();
-    toggle($("buzz"), "vibrate", ui.touch.buzz, touch.on(), ui.wheel);
+    toggle($("buzz"), "vibrate", { name: ui.touch.buzz }, touch.on(), ui.wheel);
+    for (const row of graphics) toggle(row, "leaf", ui.graphics, prefs.simple(), ui.wheel);
   }
 
   return { lang: pick.lang, view: pick.view, show };

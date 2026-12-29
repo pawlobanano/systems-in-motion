@@ -74,9 +74,10 @@ const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const settle = (t) => 1 - (1 - t) ** 2;
 
 export class World {
-  constructor(container, hue) {
+  constructor(container, hue, simple) {
     this.container = container;
     this.hue = hue;
+    this.simple = simple;
     this.tickers = new Set();
     this.after = new Set();
     this.move = null;
@@ -233,6 +234,7 @@ export class World {
   setTheme(name) {
     this.theme = name;
     const t = THEMES[name];
+    const full = !this.simple();
     this.ground.set(t, this.hue[name]);
     this.fogRange = fogRange(t.fog, this.camera.far);
     this.haze.hazeRange.value.z = t.haze;
@@ -240,9 +242,11 @@ export class World {
     this.sky.intensity = t.sky[1];
     this.key.intensity = t.key;
     this.rim.intensity = t.rim;
-    this.key.shadow.intensity = t.shadow;
+    this.key.shadow.intensity = full ? t.shadow : 0;
+    this.renderer.shadowMap.autoUpdate = full;
     [this.bloom.strength, this.bloom.threshold] = t.bloom;
-    this.bloom.enabled = t.bloom[0] > 0;
+    this.bloom.enabled = full && t.bloom[0] > 0;
+    this.shiftX.enabled = this.shiftY.enabled = full;
     this.renderer.toneMappingExposure = t.exposure;
     this.scene.environmentIntensity = t.environment;
     [this.tilt, this.depth] = t.tilt;
@@ -349,7 +353,7 @@ export class World {
   }
 
   hurries() {
-    return !COARSE.matches || this.brisk || this.held || Boolean(this.move || this.then) || Boolean(this.urgent?.());
+    return !(COARSE.matches || this.simple()) || this.brisk || this.held || Boolean(this.move || this.then) || Boolean(this.urgent?.());
   }
 
   step(now) {

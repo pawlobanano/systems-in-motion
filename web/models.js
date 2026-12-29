@@ -266,7 +266,7 @@ function makeClients(entity) {
       return false;
     },
     paint() {
-      rim.light.emissive.set(COLORS.lamp).multiplyScalar(look.glow);
+      rim.light.emissive.set(COLORS.lamp).multiplyScalar(look.rim);
     },
   }, ["deck", 4.8]);
 }

@@ -28,6 +28,14 @@ test("a change is kept and shows on the page, and the words follow the language"
   assert.deepEqual([prefs.ui, prefs.tie("a tie"), kept["sim:lang"]], [UI.en, "a tie", "en"]);
 });
 
+test("the graphics are full until the reader asks for the simple ones, and the browser keeps that choice", () => {
+  assert.equal(settings(false).simple(), false);
+  settings(false).set("graphics", "simple");
+  assert.deepEqual([kept["sim:graphics"], settings(false).simple()], ["simple", true]);
+  kept["sim:graphics"] = "low";
+  assert.equal(settings(false).graphics, "full");
+});
+
 test("a view that a link lends is not kept", () => {
   const prefs = settings(true);
   prefs.view = "iso";

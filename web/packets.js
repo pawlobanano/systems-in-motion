@@ -11,6 +11,7 @@ const TINTS = {
   dark: { req: [COLORS.req, 1.8], fail: [COLORS.fail, 1.8], jam: [COLORS.hot, 1.6] },
   light: { req: [0x1d4ed8, 1], fail: [0xe11d48, 1], jam: [0xd97706, 1] },
 };
+const SIMPLE = { dark: { req: [COLORS.req, 1], fail: [COLORS.fail, 1], jam: [COLORS.hot, 1] }, light: TINTS.light };
 
 export class Packets {
   constructor(scene) {
@@ -26,8 +27,9 @@ export class Packets {
     this.setTheme("dark");
   }
 
-  setTheme(theme) {
-    for (const [kind, [colour, scale]] of Object.entries(TINTS[theme] ?? TINTS.dark)) this.materials[kind].color.set(colour).multiplyScalar(scale);
+  setTheme(theme, simple) {
+    const tints = simple ? SIMPLE : TINTS;
+    for (const [kind, [colour, scale]] of Object.entries(tints[theme] ?? tints.dark)) this.materials[kind].color.set(colour).multiplyScalar(scale);
     for (const material of this.trail) material.color.copy(this.materials.req.color);
     this.probe.setTheme(theme);
   }

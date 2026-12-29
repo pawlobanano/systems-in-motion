@@ -29,7 +29,12 @@ export const UI = {
     more: "Menu",
     native: "Polski",
     language: "Język",
-    themes: { group: "Motyw", light: "Jasny", dark: "Ciemny", system: "Jak w systemie" },
+    themes: { group: "Wygląd", light: "Jasny", dark: "Ciemny", system: "Jak w systemie" },
+    graphics: {
+      name: "Prostsza grafika",
+      line: "Mniej obciąża urządzenie",
+      hint: "Scena bez rzucanych cieni, poświaty i rozmycia. W jasnym motywie różnica jest mała. Może pomóc, gdy obraz się zacina albo urządzenie się nagrzewa.",
+    },
     views: { group: "Kąt kamery", front: "Wzdłuż ruchu", iso: "Izometryczny" },
     wheel: {
       hint: { hold: "Wskaż opcję i puść", click: "Kliknij opcję" },
@@ -368,7 +373,12 @@ export const UI = {
     more: "Menu",
     native: "English",
     language: "Language",
-    themes: { group: "Theme", light: "Light", dark: "Dark", system: "Same as the system" },
+    themes: { group: "Appearance", light: "Light", dark: "Dark", system: "Same as the system" },
+    graphics: {
+      name: "Simpler graphics",
+      line: "Easier on your device",
+      hint: "The scene has no cast shadows, glow or blur. In the light theme the difference is small. This can help when the picture stutters or the device gets hot.",
+    },
     views: { group: "Camera angle", front: "Along the traffic", iso: "Isometric" },
     wheel: {
       hint: { hold: "Point at an option and release", click: "Click an option" },

@@ -13,6 +13,7 @@ export function settings(coarse) {
     readout: load("sim:readout", ["both", "strip", "labels", "none"], "both"),
     names: load("sim:names", ["shown", "hidden"], "shown"),
     theme: load("sim:theme", ["light", "dark", "system"], "dark"),
+    graphics: load("sim:graphics", ["full", "simple"], "full"),
     get ui() {
       return UI[own.lang];
     },
@@ -27,6 +28,7 @@ export function settings(coarse) {
     },
     shows: (part) => shows(own.readout, part),
     named: () => own.names === "shown",
+    simple: () => own.graphics === "simple",
     scheme: () => scheme(own.theme, light.matches),
     follow: (act) => light.addEventListener("change", act),
     set(name, value) {

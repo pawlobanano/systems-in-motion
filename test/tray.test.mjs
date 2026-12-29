@@ -7,6 +7,7 @@ const SELECTORS = {
   "[aria-expanded]": (n) => n.ariaExpanded !== undefined,
   '[aria-expanded="true"]': (n) => n.ariaExpanded === "true",
   '[role="menuitemradio"]': (n) => n.role === "menuitemradio",
+  '[role^="menuitem"]': (n) => Boolean(n.role?.startsWith("menuitem")),
   '[role="menu"]': (n) => n.role === "menu",
   "a, button": (n) => n.kids.every((kid) => kid.name.endsWith(" sign")) && !n.name.endsWith(" sign"),
 };
@@ -33,7 +34,7 @@ function node(name, props = {}, ...kids) {
 }
 
 const opener = (name) => node(name, { ariaExpanded: "false", ariaHasPopup: "menu" }, node(`${name} sign`));
-const list = (name, ids) => node(`${name} list`, { role: "menu" }, ...ids.map((id, i) => node(id, { role: "menuitemradio", ariaChecked: String(i === 1) })));
+const list = (name, ids, ...more) => node(`${name} list`, { role: "menu" }, ...ids.map((id, i) => node(id, { role: "menuitemradio", ariaChecked: String(i === 1) })), ...more);
 
 function setup() {
   const page = {};
@@ -45,6 +46,7 @@ function setup() {
     "top",
     {},
     node("views", {}, opener("view"), list("view", ["front", "iso"])),
+    node("looks", {}, opener("look"), list("look", ["day", "night", "auto"], node("graphics", { role: "menuitemcheckbox", ariaChecked: "true" }))),
     node("more", { ariaExpanded: "false" }),
     node("tray", {}, node("scene"), node("langs", {}, opener("lang"), list("lang", ["pl", "en", "de"])), node("themes", {}, opener("theme"), list("theme", ["light", "dark"])), node("hints")),
   );
@@ -161,6 +163,26 @@ test("Tab in the options closes them and goes on from their button", () => {
   assert.deepEqual([shown(), at()], [[], "view"]);
 });
 
+test("the switch under the options takes the arrows, Home and End, and never the first focus", () => {
+  const { at, click, key } = setup();
+  click("look");
+  assert.equal(at(), "night");
+  const walk = ["ArrowDown", "ArrowDown", "ArrowDown", "ArrowUp", "Home", "End"].map((name) => (key(name), at()));
+  assert.deepEqual(walk, ["auto", "graphics", "day", "graphics", "day", "graphics"]);
+});
+
+test("a press on the switch keeps the options open, and a press on an option closes them", () => {
+  const { at, click, get, key, shown } = setup();
+  click("look");
+  key("End");
+  for (const name of ["Enter", " "]) assert.deepEqual([key(name).prevented, key(name).stopped], [false, true]);
+  click("graphics");
+  assert.deepEqual([shown(), at()], [["look"], "graphics"]);
+  get("day").focus();
+  click("day");
+  assert.deepEqual([shown(), at()], [[], "look"]);
+});
+
 test("the arrow down opens a value button, and Space goes on to the page", () => {
   const { at, get, key, shown } = setup();
   get("view").focus();
@@ -171,7 +193,7 @@ test("the arrow down opens a value button, and Space goes on to the page", () =>
 
 test("a held Enter presses a control of the bar once", () => {
   const { get, key } = setup();
-  for (const name of ["view", "iso", "more"]) {
+  for (const name of ["view", "iso", "graphics", "more"]) {
     get(name).focus();
     assert.deepEqual([key("Enter").prevented, key("Enter", true).prevented], [false, true]);
   }
@@ -188,7 +210,7 @@ test("a resize at the same window width keeps every level open", () => {
 test("a new width gives the focus of a hidden button to the next button in view, or to the last one", () => {
   const { at, bar, get, widen } = setup();
   const hide = (...names) => names.forEach((name) => (get(name).offsetParent = null));
-  hide("front", "iso", "scene", "lang", "pl", "en", "de", "theme", "light", "dark", "hints");
+  hide("front", "iso", "look", "day", "night", "auto", "graphics", "scene", "lang", "pl", "en", "de", "theme", "light", "dark", "hints");
   get("view").focus();
   widen();
   assert.equal(at(), "view");

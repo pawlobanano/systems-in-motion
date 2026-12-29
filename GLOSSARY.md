@@ -445,7 +445,7 @@ The move of a shape to a new place when the scene changes around it: a server-co
 _Avoid_: slide, tween, jump
 
 **Contact print**:
-The soft dark shade on the floor under each model in the light theme. It shows where the model stands, also on a phone that has no cast shadows. A dark core follows the footprint of the model, and a soft edge fades out around it. Its colour belongs to the ground of the lesson. The dark theme has no contact prints.
+The soft dark shade on the floor under each model in the light theme. It shows where the model stands, also on a phone that has no cast shadows and with simpler graphics. A dark core follows the footprint of the model, and a soft edge fades out around it. Its colour belongs to the ground of the lesson. The dark theme has no contact prints.
 _Avoid_: drop shadow, ambient occlusion, decal
 
 **Lesson colour**:
@@ -485,8 +485,12 @@ The frame that closes over the things that one commit saves and opens about a se
 _Avoid_: bracket, selection
 
 **Sharp band**:
-The part of the scene that the tilt-shift blur leaves sharp. Its middle is at 52% of the height of the visible scene. In the phone layout the canvas can go on behind the text panel, and the visible scene ends at the panel. The band glides with the same time and curve as the camera.
+The part of the scene that the tilt-shift blur leaves sharp. Its middle is at 52% of the height of the visible scene. In the phone layout the canvas can go on behind the text panel, and the visible scene ends at the panel. The band glides with the same time and curve as the camera. With simpler graphics there is no blur, so the whole scene is sharp.
 _Avoid_: focus, depth of field, blur band
+
+**Simpler graphics**:
+The look of the scene with no cast shadows, no bloom and no tilt-shift blur. While nobody touches the scene, a fast screen also gets fewer frames. The shapes, the signs, the times and the framing stay. The reader turns it on with a switch beside the themes. It is off at first and saved as `sim:graphics` (ADR 0034). It has nothing to do with the "Simplified model" chip.
+_Avoid_: battery saver, low-power mode, lite mode, performance mode, lighter graphics
 
 **Pulse**:
 The short lift of a light on a model when traffic hits it, for example the ring of the load balancer, and its fall back to rest. In the light theme the ring lift eases in, and under heavy traffic the ring holds a calm lit level.

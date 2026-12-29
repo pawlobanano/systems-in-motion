@@ -35,7 +35,7 @@ The player and the parts that start it.
 
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
-| `app.js` | The player: it puts all other parts together in a fixed order, starts the page, and changes the step. |  | `index.html` | 24 tests |
+| `app.js` | The player: it puts all other parts together in a fixed order, starts the page, and changes the step. |  | `index.html` | 25 tests |
 | `ahead.js` | Asks for the lesson of the address while the rest of the page loads. |  | `index.html` |  |
 | `bring.js` | Follows a lesson that the reader opens before its file is there: it comes, it shows, or it does not load. | `bring` | `app.js` | `bring.test.mjs` |
 | `engine.js` | The world and the diorama of the page: the understudy first, then the real ones. A press that needs the scene waits here until it comes. Also puts the scene at rest at once. | `build` | `app.js` |  |
@@ -100,9 +100,9 @@ The panel with the text, the lines that lead to a moment, the push to the next p
 
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
-| `settings.js` | What the reader set: language, view, theme, live numbers and labels, with the words that follow from them. | `LANGS`, `settings` | `app.js`, `switches.js` | `settings.test.mjs` |
-| `switches.js` | The three choices of the bar for view, language and theme, the row of the vibration, and what each one changes. | `switches` | `app.js` |  |
-| `words.js` | The UI text in Polish and English, and the number and plural formats. | `UI`, `NUMBERS`, `PLURALS`, `DATES`, `MONTHS` | 9 modules | 31 tests |
+| `settings.js` | What the reader set: language, view, theme, graphics, live numbers and labels, with the words that follow from them. | `LANGS`, `settings` | `app.js`, `switches.js` | `settings.test.mjs` |
+| `switches.js` | The three choices of the bar for view, language and appearance, the switch of simpler graphics, the row of the vibration, and what each one changes. | `switches` | `app.js` |  |
+| `words.js` | The UI text in Polish and English, and the number and plural formats. | `UI`, `NUMBERS`, `PLURALS`, `DATES`, `MONTHS` | 9 modules | 32 tests |
 | `hues.js` | The ground of each lesson in the scene, for both themes: page colour, floor, grid with print or pool of light, and the copper of the wires. `hues.css` holds the colours of the page. | `HUES` | `app.js`, `colours.js` | `film.test.mjs`, `ground.test.mjs`, `hues.test.mjs`, `roles.test.mjs` |
 | `colours.js` | Puts the theme and the colour of a lesson on the page, on the text panel and on the scene. | `colours` | `app.js` |  |
 | `emblem.js` | The emblem of each lesson: a drawing on a tile in the colour of the lesson for the bar, the lists and the way on. | `EMBLEMS`, `emblem` | `course.js`, `onward.js`, `outline.js`, `top.js` | `hues.test.mjs` |
@@ -188,7 +188,7 @@ No module here loads three.js, so Node tests each rule and each moment. A run gi
 | `rod.js` | The rod under the hand: the finger, the keys and the names of the two settings. | `rod` | `compare.js` |  |
 | `glimpse.js` | The long press and the held `Space` on a setting. | `glimpse` | `compare.js` | `glimpse.test.mjs` |
 | `double.js` | The parts of a comparison in the scene: the second diorama, its labels, the cut and the glass. | `double` | `app.js` |  |
-| `twin.js` | The second diorama, which takes its time from the first. | `Twin` | `double.js` | `twin.test.mjs` |
+| `twin.js` | The second diorama, which takes its time from the first. | `Twin` | `double.js` | `graphics.test.mjs`, `twin.test.mjs` |
 | `split.js` | The render pass that draws one or two dioramas into one picture. | `Split` | `world.js` |  |
 | `pane.js` | The glass of the rod, and its solid form. | `pane` | `double.js` |  |
 | `swap.js` | Puts the state of a part of the scene aside for another one, and swaps the two. | `swapped` | `badges.js`, `beats.js`, `diorama.js`, `packets.js` |  |
@@ -199,8 +199,8 @@ The renderer, the camera, the light and the frame loop.
 
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
-| `world.js` | The 3D world: renderer, camera framing, lights, fog, bloom and the frame loop, which draws while something moves or a change asks for a frame. `THEMES` holds the scene values of each theme. | `World` | `app.js` | `ground.test.mjs`, `pinch.test.mjs` |
-| `loop.js` | Starts and stops the frame loop: a wake or an ask starts it, a frame with no motion stops it, sleep stops it. When the main pointer of the device is a mouse or a trackpad, the scene draws at the rate of the screen. When it is a finger that does not touch the scene, a frame that comes less than 10 ms after the last one is skipped, so a phone of 120 Hz draws 60 times in a second. | `early`, `loop` | `world.js` | `loop.test.mjs` |
+| `world.js` | The 3D world: renderer, camera framing, lights, fog, bloom and the frame loop, which draws while something moves or a change asks for a frame. `THEMES` holds the scene values of each theme. With simpler graphics it draws no shadows, no bloom and no tilt shift. | `World` | `app.js` | `graphics.test.mjs`, `ground.test.mjs`, `pinch.test.mjs` |
+| `loop.js` | Starts and stops the frame loop: a wake or an ask starts it, a frame with no motion stops it, sleep stops it. The scene draws at the rate of the screen. While nobody touches the scene, two kinds of devices skip a frame that comes less than 10 ms after the last one: a device whose main pointer is a finger, and a device with simpler graphics. So a phone of 120 Hz draws 60 times in a second. | `early`, `loop` | `world.js` | `graphics.test.mjs`, `loop.test.mjs` |
 | `idle.js` | Says when the scene sleeps: three minutes after the last input, at most one minute after the window loses the focus, one minute after an input in a window without the focus, and at once on a hidden page. A sleeping scene stays asleep when the window loses or gets the focus. A page that shows again is as it was when it hid, or awake after an input while it was hidden. | `idle` | `slumber.js` | `idle.test.mjs` |
 | `slumber.js` | Puts the scene to sleep and wakes it, and runs the timer of the live numbers. | `slumber` | `app.js` |  |
 | `asleep.js` | The sleep sign: the veil over the scene and the message with the wake words in the middle of the scene. The messages of a lost scene and of a scene that loads stand in the same place. | `chip`, `asleep` | `standstill.js` | `asleep.test.mjs` |
@@ -227,7 +227,7 @@ It builds the scene of a step and joins it with its run.
 
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
-| `diorama.js` | Builds a lesson step in 3D and connects the traffic or the story to the visuals. | `Diorama` | `app.js`, `twin.js` | 7 tests |
+| `diorama.js` | Builds a lesson step in 3D and connects the traffic or the story to the visuals. | `Diorama` | `app.js`, `twin.js` | 8 tests |
 | `layout.js` | Computes the place and the turn of each shape from the kinds and the links. Gives the spreads, the largest size and the sharp band for the framing of a scene. | `COLUMN`, `layout`, `framing` | `barrier-models.js`, `diorama.js` | 10 tests |
 | `spread.js` | Picks the first spread in the list that keeps the label boxes 4 px apart, else the widest one that helps and keeps the scene large. For a ladder and a triangle it picks the arrangement with the nearer camera. Gives the share of the spare room by which the scene slides away from the legend. | `slide`, `large`, `pick` | `diorama.js`, `world.js` | `spread.test.mjs` |
 | `ports.js` | Picks the ends of a wire: the doors that the link names, or the two nearest ports whose line keeps clear of the other shapes. Gives the corner of a wire that runs in a lane beside a ladder or that has doors of its own. | `nearest`, `doors`, `way` | `diorama.js` | `calls-look.test.mjs`, `ports.test.mjs`, `shapes.test.mjs`, `wires.test.mjs` |
@@ -259,7 +259,7 @@ The shapes, their faces and the small signs.
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
 | `models.js` | The 3D models of clients, the load balancer and servers, and `MODELS`, the list of all shapes. | `MODELS`, `build` | `diorama.js` | 7 tests |
-| `kit.js` | What all models share: the materials, the lights, the label, the outline for the camera and the contact print. `LOOKS` holds the model colours of each theme, also the colours of a loss, a repeat and a spark. | 20 names | 26 modules | `calls-look.test.mjs`, `herds-look.test.mjs`, `look.test.mjs`, `roles.test.mjs`, `shapes.test.mjs` |
+| `kit.js` | What all models share: the materials, the lights, the label, the outline for the camera and the contact print. `LOOKS` holds the model colours of each theme, also the colours of a loss, a repeat and a spark. `SIMPLE` changes the strength of the lights for simpler graphics. | 20 names | 26 modules | `calls-look.test.mjs`, `graphics.test.mjs`, `herds-look.test.mjs`, `look.test.mjs`, `roles.test.mjs`, `shapes.test.mjs` |
 | `shape.js` | Builds the geometry of the models: rounded boxes, rims, cards and joined parts. | 10 names | 12 modules |  |
 | `once.js` | Makes a value at its first use, for example the shapes of a model. | `once` | `barrier-models.js`, `breaker-knife.js`, `breaker.js`, `desk-models.js`, `outbox-models.js`, `shelf-models.js` |  |
 | `furniture.js` | Moves the parts that a shape has only in some steps: a table, the shelf, the list board, the ledge, the plate. A part that leaves goes first, then the others make room, then a new part comes. | `furniture` | `barrier-models.js`, `outbox-models.js`, `shelf-models.js` |  |
@@ -333,7 +333,7 @@ The glass wheel over the scene.
 | `overlays.js` | The close rules of the overlays as one table. | `overlays` | `layers.js` | `overlays.test.mjs` |
 | `modal.js` | The dialog frame of the lesson menu and the sources view: its size, place and close rules. | `modal` | `course.js`, `keys.js`, `outline.js`, `proof.js` | `modal.test.mjs` |
 | `top.js` | Writes the top bar, and hides the icons of the two modes when they cut the lesson name. | `squeeze`, `top` | `app.js` | `top.test.mjs` |
-| `choice.js` | A value button of the top bar with its list of options, the switch row, and the icon buttons. | `tool`, `toggle`, `choice` | `switches.js`, `top.js` |  |
+| `choice.js` | A value button of the top bar with its list of options, which can end with a switch, the switch row, and the icon buttons. | `tool`, `toggle`, `choice` | `switches.js`, `top.js` |  |
 | `tray.js` | Opens and closes the menus of the top bar: the option lists and the menu `[☰]`. | `tray` | `app.js` | `tray.test.mjs` |
 | `outline.js` | The lesson menu. One sentence about the course and the link to the repository stand after the last lesson and scroll with the list, and the switch of the shortcuts stays at the foot. | `outline` | `layers.js` |  |
 | `search.js` | The search rules of the lesson menu: a hit in a title comes before a hit in a summary or in a step text. | `find` | `outline.js` | `search.test.mjs` |
@@ -368,7 +368,7 @@ The guide tells [how to add one](guide.md#add-a-lesson).
 
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
-| `lessons/index.js` | The sections of the course in their order. `open` loads the file of a lesson, `ready` says that it is there. | `course`, `lessons`, `ready`, `open`, `local` | 19 modules | 55 tests |
+| `lessons/index.js` | The sections of the course in their order. `open` loads the file of a lesson, `ready` says that it is there. | `course`, `lessons`, `ready`, `open`, `local` | 19 modules | 57 tests |
 | `lessons/heads.js` | What the lists show of each lesson before its file is there. | `heads` | `lessons/index.js` | `heads.test.mjs` |
 | `lessons/notes.js` | Joins the model notes of all lessons. | `notes` | `model-note.js` | `lab.test.mjs`, `note.test.mjs` |
 | `lessons/load-balancing.js` | The lesson on load balancing, with its lab. Its scenes run on rates. | `default` | `lessons/index.js` | 8 tests |

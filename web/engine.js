@@ -34,7 +34,7 @@ export function build({ world, diorama, prefs, space }) {
     enter({ World, Diorama, glass }, hue, draw) {
       const { slow, speed } = own.diorama;
       own.world.leave();
-      const world = new World($("stage"), hue);
+      const world = new World($("stage"), hue, prefs.simple);
       own.world = world;
       world.areas = () => seen(space.areas());
       world.brim = () => space.brim();

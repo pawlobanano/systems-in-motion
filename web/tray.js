@@ -4,7 +4,7 @@ const OPEN = '[aria-expanded="true"]';
 
 export function tray(bar, opened) {
   const panel = (opener) => opener.nextElementSibling;
-  const items = (list) => [...list.querySelectorAll('[role="menuitemradio"]')];
+  const items = (list) => [...list.querySelectorAll('[role^="menuitem"]')];
   const shown = () => [...bar.querySelectorAll(OPEN)];
   let width = innerWidth;
   let forget = null;
