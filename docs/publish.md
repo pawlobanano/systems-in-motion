@@ -12,7 +12,8 @@ Put your GitHub account in the place of `pawlobanano`: in the commands below, in
 4. Open **Settings**, **Pages**. Under **Build and deployment**, **Source**, select **Deploy from a branch**. Select `gh-pages` and `/ (root)`, then **Save**.
 5. On the same page, select **Enforce HTTPS** if it is not on.
 6. Under **Settings**, in the security part, turn on **Private vulnerability reporting**. [SECURITY.md](../SECURITY.md) sends people there.
-7. After some minutes open https://pawlobanano.github.io/systems-in-motion/.
+7. Under **Settings**, **General**, **Social preview**, upload [media/social.jpg](media/social.jpg). A shared link to the repository then shows it. A shared link to the page shows `web/preview.jpg`.
+8. After some minutes open https://pawlobanano.github.io/systems-in-motion/.
 
 ## Publish a change
 
