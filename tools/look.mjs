@@ -22,6 +22,7 @@ options
   --phone                412 x 915 with touch (default: 1440 x 900 with a mouse)
   --light                the light theme (default: dark)
   --simple               simpler graphics (default: full graphics)
+  --flat                 a browser with no WebGL, so with no scene
   --pl                   Polish (default: English)
   --45                   the camera at 45 degrees (default on a desktop)
   --front                the camera along the traffic (default on a phone)
@@ -37,9 +38,10 @@ const READY = `document.getElementById("boot")?.classList.contains("gone") && !d
 const FAILED = `document.getElementById("boot")?.classList.contains("stuck")`;
 const LOAD = 60;
 const SETTLE = 12;
+const REFUSED = /^THREE\.WebGLRenderer: .*WebGL context/;
 
 const flag = { type: "boolean" };
-const { values: options, positionals } = parseArgs({ allowPositionals: true, options: { phone: flag, light: flag, simple: flag, pl: flag, 45: flag, front: flag, moments: flag, help: flag, out: { type: "string", default: join(ROOT, "bin/look") } } });
+const { values: options, positionals } = parseArgs({ allowPositionals: true, options: { phone: flag, light: flag, simple: flag, flat: flag, pl: flag, 45: flag, front: flag, moments: flag, help: flag, out: { type: "string", default: join(ROOT, "bin/look") } } });
 
 const told = {
   "Runtime.exceptionThrown": ({ exceptionDetails: { text, exception } }) => exception?.description ?? text,
@@ -73,7 +75,7 @@ async function take(browser, site, { name, hash, wait }, view) {
   const errors = [];
   const page = await browser.page((method, params) => {
     const error = told[method]?.(params);
-    if (error) errors.push(error);
+    if (error && !(options.flat && REFUSED.test(error))) errors.push(error);
   });
   const { phone } = options;
   await page.call("Emulation.setDeviceMetricsOverride", phone ? PHONE : DESK);
@@ -120,7 +122,7 @@ async function main() {
   };
   const { site, close: stop } = await serve();
   closers.push(stop);
-  const browser = await startChrome();
+  const browser = await startChrome(...(options.flat ? ["--disable-3d-apis"] : []));
   closers.push(browser.close);
   const taken = [];
   for (const each of shots) {

@@ -1,3 +1,4 @@
+import { catalog } from "./catalog.js";
 import { $, element, fill } from "./dom.js";
 import { pass } from "./share.js";
 import { say as tell } from "./voice.js";
@@ -15,10 +16,12 @@ export function front({ read, acts }) {
   const title = node.querySelector("h1");
   const line = element("p", { className: "front-line", ariaLive: "polite" });
   const ways = element("div", { className: "front-ways" });
+  const list = catalog(() => acts.reload());
   const foot = $("ways");
   const root = document.documentElement;
   let told = {};
   let on = false;
+  let plain = false;
   node.prepend(element("header", {}, brand, other));
   node.append(line);
   fill(foot, ways);
@@ -33,8 +36,16 @@ export function front({ read, acts }) {
     line.append(element("span", { textContent: words }));
   }
 
+  function flatten(to) {
+    plain = to;
+    root.classList.toggle("plain", to);
+    if (!to) list.node.remove();
+    else if (!node.contains(list.node)) node.append(list.node);
+  }
+
   function leave() {
     root.classList.remove("fronted");
+    flatten(false);
     node.inert = foot.inert = true;
     if (!on) return;
     on = false;
@@ -59,14 +70,20 @@ export function front({ read, acts }) {
     get on() {
       return on;
     },
+    get plain() {
+      return plain;
+    },
     holds: (target) => node.contains(target) || foot.contains(target),
     show(name, phase) {
       if (!name) return leave();
-      const { fronts, tie, next, early, loading } = read();
-      const text = fronts[name];
-      const now = { ...text, ...text.phases?.[phase] };
+      const { prefs, next, early, loading, trouble } = read();
+      const { tie } = prefs;
+      const text = prefs.ui.fronts[name];
+      flatten(Boolean(trouble) && name === "start");
+      const now = { ...text, ...text.phases?.[plain ? "plain" : phase] };
       if (name === "end" && early) now.ways = now.ways.map((each) => ({ ...each, main: each.to === "list" }));
-      if (loading) now.line = "";
+      if (loading && !plain) now.line = "";
+      if (plain) list.draw(prefs, now.note, trouble);
       const names = JSON.stringify(now.ways);
       on = true;
       root.classList.add("fronted");
@@ -79,6 +96,7 @@ export function front({ read, acts }) {
       told = { ...now, names };
     },
     key(name) {
+      if (plain) return;
       if (name === "Escape") acts.skip();
       if (WAYS[name]) acts.move(WAYS[name]);
     },

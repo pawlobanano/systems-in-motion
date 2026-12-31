@@ -32,6 +32,7 @@ node tools/look.mjs guard --phone --light --pl   # one lesson on a phone, light 
 node tools/look.mjs guard/2 --simple             # the same step with simpler graphics
 node tools/look.mjs guard/2@4.5                  # second 4.5 of the story
 node tools/look.mjs "guard/lab?guard=twice@6"    # a lab with a setting; an address of the page works too
+node tools/look.mjs start --flat                 # a browser with no WebGL
 node tools/look.mjs guard/2 --moments            # the events of the story with their seconds, no picture
 ```
 

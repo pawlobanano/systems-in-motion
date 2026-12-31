@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-visual">
-  <title>Systems in Motion</title>
-  <meta name="description" content="Watch systems fail. Then see what makes them hold. Interactive 3D lessons on the patterns behind reliable software. No sign-up. No tracking.">
+  <title>Systems in Motion: interactive 3D course on system design</title>
+  <meta name="description" content="Interactive 3D course on system design: load balancing, circuit breaker, thundering herd, transactional outbox. No sign-up. No tracking.">
+  <link rel="canonical" href="https://pawlobanano.github.io/systems-in-motion/">
   <meta name="theme-color" content="#080602">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Systems in Motion">
-  <meta property="og:title" content="Systems in Motion">
-  <meta property="og:description" content="Watch systems fail. Then see what makes them hold. Interactive 3D lessons on the patterns behind reliable software.">
+  <meta property="og:title" content="Systems in Motion: interactive 3D course on system design">
+  <meta property="og:description" content="Interactive 3D course on system design: load balancing, circuit breaker, thundering herd, transactional outbox. No sign-up. No tracking.">
   <meta property="og:url" content="https://pawlobanano.github.io/systems-in-motion/">
   <meta property="og:image" content="https://pawlobanano.github.io/systems-in-motion/preview.jpg">
   <meta property="og:image:width" content="1200">
@@ -139,6 +140,7 @@
     <link rel="modulepreload" href="focus.js">
     <link rel="modulepreload" href="form.js">
     <link rel="modulepreload" href="front.js">
+    <link rel="modulepreload" href="catalog.js">
     <link rel="modulepreload" href="glance.js">
     <link rel="modulepreload" href="hints.js">
     <link rel="modulepreload" href="hold.js">
@@ -456,10 +458,10 @@
       <button type="button" onclick="reload()">Load again</button>
     </div>
     <noscript>
-      <style>.spinner, .about { display: none; }</style>
+      <style>.spinner, .about, body > :not(.boot) { display: none; } .boot { overflow: auto; place-items: safe center; }</style>
       <div class="notice">
         <h2>Systems in Motion</h2>
-        <p>These interactive 3D lessons need JavaScript and WebGL 2.</p>
+        <p>These interactive 3D lessons need JavaScript.</p>
       </div>
     </noscript>
   </div>

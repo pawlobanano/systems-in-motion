@@ -14,7 +14,7 @@ export function hotkeys({ busy, escape, browse, help, face, lab, step, compare, 
       browse();
       return;
     }
-    if (face.on && !" ,.".includes(key)) return face.key(key);
+    if (face.on && (face.plain || !" ,.".includes(key))) return face.key(key);
     const range = target.matches?.('input[type="range"]');
     if (target.matches?.("input") && (!range || key.startsWith("Arrow"))) return;
     if (key === "?") help();

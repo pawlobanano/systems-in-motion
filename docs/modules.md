@@ -38,12 +38,13 @@ The player and the parts that start it.
 
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
-| `app.js` | The player: it puts all other parts together in a fixed order, starts the page, and changes the step. |  | `index.html` | 27 tests |
+| `app.js` | The player: it puts all other parts together in a fixed order, starts the page, and changes the step. |  | `index.html` | 29 tests |
 | `ahead.js` | Asks for the lesson of the address while the rest of the page loads. |  | `index.html` |  |
 | `bring.js` | Follows work that the reader waits for, a lesson that loads or the search for a new version: it comes, it shows, or it fails. | `bring` | `app.js` | `bring.test.mjs` |
 | `engine.js` | The world and the diorama of the page: the understudy first, then the real ones. A press that needs the scene waits here until it comes. Also puts the scene at rest at once. | `build` | `app.js` |  |
 | `understudy.js` | Stands in for the scene while the engine loads: the totals, the legend and the tape of the step, with no picture. The scene menu waits for its glass. | `understudy`, `shade` | `app.js`, `engine.js` | `understudy.test.mjs` |
 | `front.js` | The page with no panels, for the opening and the last page: its words, buttons, keys and free area. | `front` | `app.js` |  |
+| `catalog.js` | The course in words, for the opening with no scene: each lesson with its summary, and a note about the scene. | `catalog` | `front.js` |  |
 | `opening.js` | Joins the rules of the opening with the clock of the scene. | `opening` | `app.js` |  |
 | `tale.js` | The rules of the opening: its seconds, the slow stop, the lean of the handle and the answer of the reader. | 7 names | `opening.js` | `tale.test.mjs` |
 | `fade.js` | Melts one picture of the scene into the next one. A change of the camera, or another act of the reader, takes the old picture away sooner. | `clear`, `fade` | `app.js`, `diorama.js` | `fade.test.mjs` |
@@ -61,7 +62,7 @@ Where the reader is, and how an address says it.
 
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
-| `place.js` | The URL hash format, the line of all steps, labs and the last page, the start values of a lab and the scenes that one press reaches. | 10 names | 13 modules | 33 tests |
+| `place.js` | The URL hash format, the line of all steps, labs and the last page, the start values of a lab and the scenes that one press reaches. | 10 names | 14 modules | 33 tests |
 | `whereabouts.js` | Where the reader is: the step of the address, the values of each lab, the places before and after, and the place to come back to. | `whereabouts` | `ahead.js`, `app.js` | `whereabouts.test.mjs` |
 | `trail.js` | The last place of the reader, for the next visit, and the steps that the reader opened. | `trail` | `whereabouts.js` | `trail.test.mjs` |
 | `link.js` | Writes and reads the address of a moment. | `address`, `opened` | `visits.js` | `link.test.mjs` |
@@ -105,10 +106,10 @@ The panel with the text, the lines that lead to a moment, the push to the next p
 |---|---|---|---|---|
 | `settings.js` | What the reader set: language, view, theme, graphics, live numbers and labels, with the words that follow from them. | `LANGS`, `settings` | `app.js`, `switches.js` | `settings.test.mjs` |
 | `switches.js` | The three choices of the bar for view, language and appearance, the switch of simpler graphics, the row of the vibration, and what each one changes. | `switches` | `app.js` |  |
-| `words.js` | The UI text in Polish and English, and the number and plural formats. | `UI`, `NUMBERS`, `PLURALS`, `DATES`, `MONTHS` | 9 modules | 35 tests |
+| `words.js` | The UI text in Polish and English, and the number and plural formats. | `UI`, `NUMBERS`, `PLURALS`, `DATES`, `MONTHS` | 9 modules | 37 tests |
 | `hues.js` | The ground of each lesson in the scene, for both themes: page colour, floor, grid with print or pool of light, and the copper of the wires. `hues.css` holds the colours of the page. | `HUES` | `app.js`, `colours.js` | `film.test.mjs`, `ground.test.mjs`, `hues.test.mjs`, `roles.test.mjs` |
 | `colours.js` | Puts the theme and the colour of a lesson on the page, on the text panel and on the scene. | `colours` | `app.js` |  |
-| `emblem.js` | The emblem of each lesson: a drawing on a tile in the colour of the lesson for the bar, the lists and the way on. | `EMBLEMS`, `emblem` | `course.js`, `onward.js`, `outline.js`, `top.js` | `hues.test.mjs` |
+| `emblem.js` | The emblem of each lesson: a drawing on a tile in the colour of the lesson for the bar, the lists and the way on. | `EMBLEMS`, `emblem` | `catalog.js`, `course.js`, `onward.js`, `outline.js`, `top.js` | `hues.test.mjs` |
 | `tie.js` | The line-break rules: it ties a one-letter Polish word to the next word and a number to its unit of time, and finds hyphen names. | `tie`, `runs`, `cut` | `caption.js`, `lines.js`, `settings.js` | `facts.test.mjs`, `front.test.mjs`, `menu.test.mjs`, `note.test.mjs`, `tie.test.mjs` |
 | `letters.js` | The switch of the shortcuts of one character: while it is off, no key listener of the page gets them. | `muted`, `lettersOn`, `letters` | `app.js`, `keys.js` | `letters.test.mjs` |
 | `numbers.js` | Says when the totals, the legend and the live labels are written, and from which side of a comparison. | `numbers` | `app.js` |  |
@@ -371,7 +372,7 @@ The glass wheel over the scene.
 
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
-| `dom.js` | Small helpers that build DOM elements, links and scroll boxes. | `element`, `fill`, `link`, `edged`, `scroller` | 66 modules | `dom.test.mjs`, `drawer.test.mjs` |
+| `dom.js` | Small helpers that build DOM elements, links and scroll boxes. | `element`, `fill`, `link`, `edged`, `scroller` | 67 modules | `dom.test.mjs`, `drawer.test.mjs` |
 | `icons.js` | The UI icons (Lucide) and the lab cursors. | `GLYPHS`, `icon`, `cursor` | 32 modules | `guide.test.mjs`, `note.test.mjs`, `shapes.test.mjs` |
 
 ## Lessons
@@ -380,7 +381,7 @@ The guide tells [how to add one](guide.md#add-a-lesson).
 
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
-| `lessons/index.js` | The sections of the course in their order. `open` loads the file of a lesson, `ready` says that it is there. | `course`, `lessons`, `ready`, `open`, `local` | 19 modules | 58 tests |
+| `lessons/index.js` | The sections of the course in their order. `open` loads the file of a lesson, `ready` says that it is there. | `course`, `lessons`, `ready`, `open`, `local` | 20 modules | 60 tests |
 | `lessons/heads.js` | What the lists show of each lesson before its file is there. | `heads` | `lessons/index.js` | `heads.test.mjs` |
 | `lessons/notes.js` | Joins the model notes of all lessons. | `notes` | `model-note.js` | `lab.test.mjs`, `note.test.mjs` |
 | `lessons/load-balancing.js` | The lesson on load balancing, with its lab. Its scenes run on rates. | `default` | `lessons/index.js` | 8 tests |

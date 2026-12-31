@@ -113,11 +113,12 @@ let raised = false;
 let owed = false;
 let story;
 const face = front({
-  read: () => ({ fronts: prefs.ui.fronts, tie, next: prefs.other(), early: !lessons.every(spot.opened), loading: engine.loading }),
+  read: () => ({ prefs, next: prefs.other(), early: !lessons.every(spot.opened), loading: engine.loading, trouble: lost?.trouble() }),
   acts: {
     lang: () => tools.lang(prefs.other().lang),
     list: () => stack.browse(),
     skip: () => location.replace(spot.home()),
+    reload: () => window.reload(),
     solve() {
       const { lesson, index } = current();
       location.replace(href({ lesson, index: index + 1 }));
@@ -133,6 +134,7 @@ const engine = build({ ...understudy(), prefs, space });
 const stepBack = retreat();
 const homes = ({ front, lesson }) => (front ?? lesson.id) !== read && Boolean(engine.world.turned());
 const covered = () => stack.covered() || space.hidden();
+const meet = () => face.show(current().front, story.phase());
 const sleeper = slumber({
   engine,
   stops: () => lost.on(),
@@ -431,7 +433,7 @@ function render() {
     document.documentElement.classList.remove("comparing");
   }
   document.documentElement.lang = prefs.lang;
-  document.title = here.front ? "Systems in Motion" : `${lab ? `${prefs.ui.lab}: ${local(lesson.title, prefs.lang)}` : local(step.title, prefs.lang)} · Systems in Motion`;
+  document.title = here.front ? prefs.ui.course : `${lab ? `${prefs.ui.lab}: ${local(lesson.title, prefs.lang)}` : local(step.title, prefs.lang)} · Systems in Motion`;
 
   if (fresh) {
     if (here.front || face.on) rests.play();
@@ -441,7 +443,7 @@ function render() {
   if (link?.at) rests.stand();
   coat.lesson(lesson);
   const leaves = !here.front && face.holds(document.activeElement);
-  face.show(here.front, story.phase());
+  meet();
   const edge = switched ? sheet.edge() : 0;
   renderBar();
   const size = words.show(here, fresh, { linked: Boolean(link?.at) });
@@ -557,7 +559,7 @@ function start() {
     glide: seeker.to,
     gripped: seeker.gripped,
     calm: () => still.matches,
-    changed: () => face.show(current().front, story.phase()),
+    changed: meet,
   });
   engine.tick((dt) => seeker.tick(dt));
   engine.tick((dt) => story.tick(dt));
@@ -813,6 +815,7 @@ function start() {
     brings,
     sleeps: () => sleeper.on() && !stands(),
     hidden: covered,
+    plain: () => face.plain,
     middle: space.middle,
     coarse: () => coarse.matches,
     changed(state) {
@@ -822,6 +825,7 @@ function start() {
         versus.end();
         if (inLab) labs.contrast();
       }
+      if (face.on) meet();
       rest();
     },
   });
@@ -857,18 +861,15 @@ function start() {
     if (turn) world.turnTo(turn);
     coat.theme();
     engine.loading = false;
+    if (world.refused) lost.end();
     story.begin(rests.held(), current().front);
-    face.show(current().front, story.phase());
+    meet();
     renderScene(current(), true, null);
     ring.again();
     world.land();
     if (!story.open() && now) run.seek(now.t, now.opens);
     renderControls();
     rest();
-    if (world.refused) {
-      lost.end();
-      if (current().front === "start") face.key("Escape");
-    }
     $("stage").classList.remove("early");
     engine.asked?.();
     compares();

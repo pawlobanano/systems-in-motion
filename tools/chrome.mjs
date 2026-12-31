@@ -27,10 +27,10 @@ const listening = (child) =>
     });
   });
 
-export async function startChrome() {
+export async function startChrome(...flags) {
   const profile = mkdtempSync(join(tmpdir(), "look-"));
   const root = process.getuid?.() === 0 ? ["--no-sandbox"] : [];
-  const child = spawn(findChrome(), ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--hide-scrollbars", "--enable-unsafe-swiftshader", ...root, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  const child = spawn(findChrome(), ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--hide-scrollbars", "--enable-unsafe-swiftshader", ...flags, ...root, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
   const gone = new Promise((done) => child.once("exit", done));
   const socket = new WebSocket(await listening(child));
   await new Promise((done, fail) => Object.assign(socket, { onopen: done, onerror: fail }));

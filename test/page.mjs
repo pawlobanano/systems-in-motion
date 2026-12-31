@@ -13,6 +13,7 @@ const FAKES = {
         for (const name of ["ask", "compile", "land", "scrolls", "setTheme", "shade", "sleep", "tint", "turnTo", "turned"]) this[name] = idle;
         this.frames = 0;
         this.awake = true;
+        this.refused = Boolean(globalThis.flat);
       }
       shot() { return document.createElement("canvas"); }
       focus(marks, { trial, lens }) {

@@ -341,7 +341,7 @@ The mark of an idle sleep over a scene that runs, the same in every layout: a ve
 _Avoid_: banner, toast
 
 **Opening**:
-The page for a visitor with no saved place: one sentence, the scene with no panels, and the story of an order that gets lost. It stops after the crash, and the visitor pulls the time back.
+The page for a visitor with no saved place: one sentence, the scene with no panels, and the story of an order that gets lost. It stops after the crash, and the visitor pulls the time back. In a browser with no WebGL it has no story: it shows the lessons with their summaries.
 _Avoid_: intro, splash, landing page, onboarding
 
 **Last page**:

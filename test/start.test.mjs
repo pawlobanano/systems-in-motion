@@ -52,6 +52,14 @@ test("the opening has a still picture for each screen and theme, small enough to
   for (const screen of ["phone", "desk"]) for (const theme of ["dark", "light"]) assert.ok(readFileSync(file(`still-${screen}-${theme}.webp`)).length < 16e3, `${screen} ${theme}`);
 });
 
+test("the page has one title and one description everywhere, and names itself as the only address", () => {
+  assert.equal(page.match(/<title>([^<]+)<\/title>/)[1], UI.en.course);
+  assert.equal(meta("og:title"), UI.en.course);
+  assert.equal(meta("og:description"), meta("description"));
+  assert.equal(page.match(/<link rel="canonical" href="([^"]+)">/)[1], meta("og:url"));
+  assert.ok(UI.en.course.length <= 60 && UI.pl.course.length <= 70 && meta("description").length <= 160);
+});
+
 test("a link shows a picture that is in the published folder, with its true size", () => {
   const home = meta("og:url");
   const picture = meta("og:image");

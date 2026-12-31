@@ -99,6 +99,9 @@ func TestEachLinkHasAnAddress(t *testing.T) {
 		t.Fatalf("%d links", len(links))
 	}
 	for _, found := range links {
+		if strings.HasPrefix(found[1], "https://") {
+			continue
+		}
 		w := visit(h, "GET", "/"+found[1])
 		if w.Code != 200 || !strings.Contains(w.Header().Get("Cache-Control"), "immutable") {
 			t.Errorf("%s: status %d, Cache-Control %q", found[1], w.Code, w.Header().Get("Cache-Control"))

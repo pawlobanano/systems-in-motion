@@ -1,5 +1,6 @@
 export const UI = {
   pl: {
+    course: "Systems in Motion: interaktywny kurs 3D o projektowaniu systemów",
     lesson: "Lekcja",
     lab: "Laboratorium",
     labShort: "Lab",
@@ -352,6 +353,7 @@ export const UI = {
           falls: { line: "Serwis pada.", ways: [{ name: "Pomiń", to: "skip" }] },
           stopped: { line: "Cofnij czas i sprawdź, co poszło nie tak.", ways: [{ name: "Przejrzyj 5 lekcji", more: "53 min", to: "list" }, { name: "Zobacz rozwiązanie", to: "solve", next: true }] },
           whole: { line: "Serwis zapisał zamówienie i padł, zanim wysłał wiadomość. Magazyn nigdy się o nim nie dowie.", ways: [{ name: "Przejrzyj 5 lekcji", more: "53 min", to: "list" }, { name: "Zobacz rozwiązanie", to: "solve", main: true }] },
+          plain: { line: "Interaktywny kurs 3D o projektowaniu systemów. Bez konta i bez śledzenia.", ways: [], note: "Tutaj każda lekcja działa jako tekst, bez sceny 3D." },
         },
       },
       end: {
@@ -364,7 +366,7 @@ export const UI = {
     fit: { short: "Dopasuj", long: "Dopasuj widok do sceny" },
     home: { short: "Widok startowy", long: "Wróć do widoku startowego" },
     trouble: {
-      none: { title: "Scena 3D nie działa", text: "Przeglądarka nie daje stronie WebGL 2. Uruchom ją ponownie, włącz w jej ustawieniach akcelerację grafiki albo użyj innej przeglądarki." },
+      none: { title: "Scena 3D nie działa", text: "Przeglądarka nie daje stronie WebGL\u00a02. Uruchom ją ponownie, włącz w jej ustawieniach akcelerację grafiki albo użyj innej przeglądarki." },
       blocked: { title: "Przeglądarka zablokowała scenę 3D", text: "Stało się to po awarii grafiki. Zamknij tę kartę i uruchom przeglądarkę ponownie." },
       stopped: { title: "Scena 3D się zatrzymała", text: "Przeglądarka odebrała stronie grafikę. Po ponownym wczytaniu wrócisz w to samo miejsce.", button: "Wczytaj ponownie" },
       unloaded: { title: "Scena 3D się nie wczytała", text: "Wczytaj stronę ponownie za kilka minut. Jeśli to nie pomoże, użyj nowszej przeglądarki.", button: "Wczytaj ponownie" },
@@ -373,6 +375,7 @@ export const UI = {
     },
   },
   en: {
+    course: "Systems in Motion: interactive 3D course on system design",
     lesson: "Lesson",
     lab: "Lab",
     labShort: "Lab",
@@ -725,6 +728,7 @@ export const UI = {
           falls: { line: "The service crashes.", ways: [{ name: "Skip", to: "skip" }] },
           stopped: { line: "Pull time back and see what went wrong.", ways: [{ name: "Browse 5 lessons", more: "53 min", to: "list" }, { name: "See the solution", to: "solve", next: true }] },
           whole: { line: "The service saved the order, then crashed before it sent the message. The warehouse will never know.", ways: [{ name: "Browse 5 lessons", more: "53 min", to: "list" }, { name: "See the solution", to: "solve", main: true }] },
+          plain: { line: "Interactive 3D course on system design. No sign-up. No tracking.", ways: [], note: "Here each lesson works as text, without its 3D scene." },
         },
       },
       end: {
@@ -737,7 +741,7 @@ export const UI = {
     fit: { short: "Fit", long: "Fit the view to the scene" },
     home: { short: "Start view", long: "Go back to the start view" },
     trouble: {
-      none: { title: "The 3D scene cannot run", text: "The browser gives this page no WebGL 2. Restart it, turn on graphics acceleration in its settings, or use another browser." },
+      none: { title: "The 3D scene cannot run", text: "The browser gives this page no WebGL\u00a02. Restart it, turn on graphics acceleration in its settings, or use another browser." },
       blocked: { title: "The browser has blocked the 3D scene", text: "This follows a graphics failure. Close this tab and restart the browser." },
       stopped: { title: "The 3D scene has stopped", text: "The browser took the graphics away from the page. Load it again, and you are back in the same place.", button: "Load again" },
       unloaded: { title: "The 3D scene did not load", text: "Load the page again in a few minutes. If that does not help, use a newer browser.", button: "Load again" },

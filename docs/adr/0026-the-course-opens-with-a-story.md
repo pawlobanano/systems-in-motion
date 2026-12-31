@@ -15,7 +15,7 @@ The rules:
 - After the crash the buttons are "See the solution", which leads to step 2 of the same lesson, and "Browse 5 lessons · 53 min", which opens the list and says how much there is. It has a verb, because a number alone reads as a fact and not as a button. Under 400 px the minutes stand on a second line of that button, so the two buttons stay in one row. "See the solution" has a quiet button form from the start, so the way on is plain, and it gets its full colour when the visitor has pulled the time back before the crash. Before the crash there is "Skip", which opens the last place, or else the first lesson. `Esc` does the same.
 - A button of the opening takes the place of the opening in the history, so Back leaves the page. A lesson from the list is a new entry, so Back goes to the opening.
 - The reader arrives in the lesson with a running story, or with the still picture under reduced motion. Nothing of the opening stays: no pause and no pace.
-- A browser with no 3D scene goes from the opening to the first lesson, because the text there says something without the scene.
+- A browser with no 3D scene stays on the opening and gets the course in words: the title, one sentence, and the lessons with their summaries. No sentence of the story comes, because it tells about a picture that is not there. A lesson is a link to its first step, because the text there says something without the scene. `Esc` and the arrow keys do nothing there, because no story runs. Under the lessons a quiet note says why the scene is missing and what helps. The note has `data-nosnippet`, so a search result quotes the lessons and not the fault. The page scrolls as a plain page. The same page comes when the scene stops for good or does not load. When the graphics come back, the story takes its place again. It must do so before the scene takes the size of the stage: a stage with no height makes the camera "not a number". The robot of a search engine can have no WebGL, so this page is also what a search engine can read.
 - In a low window, for example at 200% or 400% zoom, the opening is a column that scrolls: the title, the scene, the sentence, the tape, the buttons. The tape has its room from the start, so the buttons do not move.
 - At the stop of the opening and of the last page `Space` tells the story one more time: the last picture melts into the second order (ADR 0032). The name of the main button is then "Play again". The bottom bar is hidden on both pages, so only the key reaches it.
 - With reduced motion the opening stands before the crash for 2.4 seconds and then fades to the crash. The handle does not lean.
@@ -52,6 +52,7 @@ The dock of a lab has no arrow, because its settings take the room. There the ke
 
 - The gesture card at the first visit: rejected. It teaches eight gestures before the reader has a use for one.
 - The first lesson at the first visit: rejected. Its first picture is a server that works, and the value of the course is a system that breaks.
+- The first step of the first lesson for a browser with no 3D scene: rejected. The reader then sees a message about an error in the middle of the page and one lesson of five, and the page has the title of that step.
 - A card "Where next" on the last arrow: rejected. It adds a press to the way that the reader has already chosen.
 
 ## Consequences

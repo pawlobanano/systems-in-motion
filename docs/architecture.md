@@ -42,7 +42,7 @@ sequenceDiagram
 - No state of the page is in the engine. So a press before the change is not lost.
 - `lessons/heads.js` has the names of all lessons. The lists and the search work before a lesson file is there.
 - After the first picture the page loads all lessons. From then on it needs no network.
-- When a part does not load, or the browser has no WebGL, a message in its place says so. The text works without the scene.
+- When a part does not load, or the browser has no WebGL, a message in its place says so. The text works without the scene, and the opening shows the lessons in words ([ADR 0026](adr/0026-the-course-opens-with-a-story.md)).
 
 ## The player
 
