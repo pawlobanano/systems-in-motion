@@ -1483,3 +1483,22 @@ body:has(.proof[open]) #grip {
     transform: translateY(100%);
   }
 }
+
+@media (min-height: 800px) and (max-width: 699px) {
+  :root:has(#lab[hidden]):has(#time:not([hidden])) {
+    --clears: 54px;
+    --raise: 30px;
+  }
+
+  :root.drawer-open[data-sheet="peek"]:has(#lab[hidden]):has(#time:not([hidden])) .caption {
+    --less: 0;
+
+    &.tall-title {
+      --less: -1;
+    }
+  }
+}
+
+:root.drawer-open:not([data-sheet="peek"], .no-scene, .no-text):has(#time:not([hidden])) #brief {
+  translate: 0 calc(-1 * clamp(0px, var(--clears) - (var(--sheet) - var(--peek)) / 2.5, var(--clears)));
+}
