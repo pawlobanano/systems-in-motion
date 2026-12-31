@@ -3,7 +3,7 @@ import { element, fill, link } from "./dom.js";
 import { VERSION } from "./version.js";
 
 const REPOSITORY = "https://github.com/pawlobanano/systems-in-motion";
-const AUTHOR = { name: "Paweł Banach", home: "https://pawlobanano.github.io" };
+export const AUTHOR = { name: "Paweł Banach", home: "https://pawlobanano.github.io" };
 const START = "#/start";
 
 export function colophon(box, { about, start, by, version, news, code }, tie, leave, offer) {

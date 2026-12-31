@@ -34,7 +34,7 @@ The rules:
 - The address in the bar goes back to the plain one when the time, a setting or the view changes, when play starts, or when the comparison closes. So the bar never names a moment that is not on the screen.
 - An open layer, for example a menu or the comparison, copies the address into an entry of its own. When the visit ends while a layer is open, the entry under it keeps the old address. The page makes that entry plain when it comes back to it. The state `{ layers: 0 }` marks such an entry, so the same address opens again when the reader enters it as a new one.
 - The place that the page remembers has no moment. An address with a moment wins over the remembered place, and its view is not saved.
-- The language is not in the address. The person who opens it gets the saved language, or the first language of the browser that the course has.
+- The language is not in the address. The person who opens it gets the saved language, or the first language of the browser that the course has. The pages of text are the exception: `/circuit-breaker/` and `/circuit-breaker/pl/` are addresses of their own, and [ADR 0037](0037-a-lesson-has-a-page-of-text.md) gives the reason. They are the same promise.
 - No hint comes over a moment that a link opened. The button "Start view" waits too, until the reader moves the camera or the time.
 
 `web/moments.js` gives the names and finds them, `web/link.js` writes and reads the address, and `web/visits.js` opens it and cleans the bar. `web/leads.js` joins the lines and the named shapes with the scene.

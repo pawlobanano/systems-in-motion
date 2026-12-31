@@ -29,8 +29,9 @@ Each module of `web/` has one job ([ADR 0015](adr/0015-small-modules-with-one-jo
 | `web/icon-*.png`, `web/screen-*.jpg` | The icons of the application and the pictures of its installation window. `docs/media/icon.svg` is the source of the icons. |
 | `web/.nojekyll` | An empty file. With it GitHub Pages sends the files as they are. |
 | `web/fonts/`, `web/libs/` | Work of other people, as published. [CREDITS.md](../CREDITS.md) gives the versions and the licences. |
+| `docs/pictures/` | The pictures of the pages of text: a wide and a narrow one for each step and one for the preview of a link, in each language ([ADR 0037](adr/0037-a-lesson-has-a-page-of-text.md)). |
 | `test/*.test.mjs` | The Node tests. The other files of `test/` are their helpers: `page.mjs` runs the whole page with a false document, `three.mjs` finds three.js for Node, `lessons.mjs` loads all lessons, `colour.mjs` measures colours, `rules.mjs` holds the rules of each story, and the `*-rival.mjs` files are second models of the labs that check the first ones. |
-| `tools/` | `look.mjs` takes pictures, with `shots.mjs`, `serve.mjs` and `chrome.mjs`. `still.mjs` makes the pictures of the scene that the site carries as files, with `studio.mjs`. `site.mjs` makes the commit that goes out, with `leaving.js` for a version with no worker, and `icon.mjs` the icons of the application. `map.mjs` writes the columns of this map. |
+| `tools/` | `look.mjs` takes pictures, with `shots.mjs`, `serve.mjs` and `chrome.mjs`. `still.mjs` makes the pictures of the scene that the site carries as files, and `pictures.mjs` those of the pages of text, both with `studio.mjs`. `site.mjs` makes the commit that goes out, with `pages.mjs` and `page.css` for the pages of text and `leaving.js` for a version with no worker, and `icon.mjs` the icons of the application. `map.mjs` writes the columns of this map. |
 
 ## The page
 
@@ -62,7 +63,7 @@ Where the reader is, and how an address says it.
 
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
-| `place.js` | The URL hash format, the line of all steps, labs and the last page, the start values of a lab and the scenes that one press reaches. | 10 names | 14 modules | 33 tests |
+| `place.js` | The URL hash format, the line of all steps, labs and the last page, the start values of a lab and the scenes that one press reaches. | 10 names | 14 modules | 34 tests |
 | `whereabouts.js` | Where the reader is: the step of the address, the values of each lab, the places before and after, and the place to come back to. | `whereabouts` | `ahead.js`, `app.js` | `whereabouts.test.mjs` |
 | `trail.js` | The last place of the reader, for the next visit, and the steps that the reader opened. | `trail` | `whereabouts.js` | `trail.test.mjs` |
 | `link.js` | Writes and reads the address of a moment. | `address`, `opened` | `visits.js` | `link.test.mjs` |
@@ -96,7 +97,7 @@ The panel with the text, the lines that lead to a moment, the push to the next p
 | `field.js` | The open model note over the page: how it grows out of the chip, its height, the focus, the back button of the phone, and when it covers the scene. | `grown`, `covers`, `field` | `model-note.js`, `room.js` | `field.test.mjs` |
 | `citations.js` | What the sources view shows for a step. | `citations` | `layers.js` | `citations.test.mjs` |
 | `refs.js` | Computes the reference numbers and the markers. | `TAKEAWAY`, `refs`, `label`, `markers` | `caption.js`, `citations.js` | `caption.test.mjs`, `refs.test.mjs` |
-| `proof.js` | The sources view. | `proof` | `layers.js` | `start.test.mjs` |
+| `proof.js` | The sources view. | `quoteLink`, `proof` | `layers.js` | `start.test.mjs` |
 | `check.js` | Asks `/check` for the "Check now" button. | `check` | `layers.js` |  |
 | `copy.js` | The copy icon beside a step title and beside a quote, and the plain text that it copies. The link button uses it too. | `plain`, `cite`, `write`, `copier` | `caption.js`, `proof.js`, `share.js` | `copy.test.mjs` |
 
@@ -106,7 +107,7 @@ The panel with the text, the lines that lead to a moment, the push to the next p
 |---|---|---|---|---|
 | `settings.js` | What the reader set: language, view, theme, graphics, live numbers and labels, with the words that follow from them. | `LANGS`, `settings` | `app.js`, `switches.js` | `settings.test.mjs` |
 | `switches.js` | The three choices of the bar for view, language and appearance, the switch of simpler graphics, the row of the vibration, and what each one changes. | `switches` | `app.js` |  |
-| `words.js` | The UI text in Polish and English, and the number and plural formats. | `UI`, `NUMBERS`, `PLURALS`, `DATES`, `MONTHS` | 9 modules | 37 tests |
+| `words.js` | The UI text in Polish and English, and the number and plural formats. | `UI`, `NUMBERS`, `PLURALS`, `DATES`, `MONTHS` | 9 modules | 38 tests |
 | `hues.js` | The ground of each lesson in the scene, for both themes: page colour, floor, grid with print or pool of light, and the copper of the wires. `hues.css` holds the colours of the page. | `HUES` | `app.js`, `colours.js` | `film.test.mjs`, `ground.test.mjs`, `hues.test.mjs`, `roles.test.mjs` |
 | `colours.js` | Puts the theme and the colour of a lesson on the page, on the text panel and on the scene. | `colours` | `app.js` |  |
 | `emblem.js` | The emblem of each lesson: a drawing on a tile in the colour of the lesson for the bar, the lists and the way on. | `EMBLEMS`, `emblem` | `catalog.js`, `course.js`, `onward.js`, `outline.js`, `top.js` | `hues.test.mjs` |
@@ -341,7 +342,7 @@ The glass wheel over the scene.
 | `tray.js` | Opens and closes the menus of the top bar: the option lists and the menu `[☰]`. | `tray` | `app.js` | `tray.test.mjs` |
 | `outline.js` | The lesson menu. The foot with the sentence about the course, the install link and the author stands after the last lesson and scrolls with the list. The update row and the switch of the shortcuts stand under them and do not scroll. | `outline` | `layers.js` |  |
 | `search.js` | The search rules of the lesson menu: a hit in a title comes before a hit in a summary or in a step text. | `find` | `outline.js` | `search.test.mjs` |
-| `colophon.js` | The sentence about the course, the author, the version and the link, for the lesson menu and the lesson sheet. | `colophon` | `course.js`, `outline.js` |  |
+| `colophon.js` | The sentence about the course, the author, the version and the link, for the lesson menu and the lesson sheet. | `AUTHOR`, `colophon` | `course.js`, `outline.js` | `site.test.mjs` |
 | `version.js` | The version of the course. | `VERSION` | `colophon.js` | `course.test.mjs`, `version.test.mjs` |
 | `install.js` | Keeps the offer of the browser to install the course, and says if the page can be installed now, how, and if the course is installed. | `install` | `app.js` | `install.test.mjs` |
 | `safari.js` | Tells Safari on an iPhone, an iPad and a Mac from all other browsers. | `safari` | `install.js` | `safari.test.mjs` |
@@ -381,9 +382,9 @@ The guide tells [how to add one](guide.md#add-a-lesson).
 
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
-| `lessons/index.js` | The sections of the course in their order. `open` loads the file of a lesson, `ready` says that it is there. | `course`, `lessons`, `ready`, `open`, `local` | 20 modules | 60 tests |
+| `lessons/index.js` | The sections of the course in their order. `open` loads the file of a lesson, `ready` says that it is there. | `course`, `lessons`, `ready`, `open`, `local` | 20 modules | 61 tests |
 | `lessons/heads.js` | What the lists show of each lesson before its file is there. | `heads` | `lessons/index.js` | `heads.test.mjs` |
-| `lessons/notes.js` | Joins the model notes of all lessons. | `notes` | `model-note.js` | `lab.test.mjs`, `note.test.mjs` |
+| `lessons/notes.js` | Joins the model notes of all lessons. | `notes` | `model-note.js` | `lab.test.mjs`, `note.test.mjs`, `pages.test.mjs` |
 | `lessons/load-balancing.js` | The lesson on load balancing, with its lab. Its scenes run on rates. | `default` | `lessons/index.js` | 8 tests |
 | `lessons/load-balancing-notes.js` | The model notes of that lesson. | `single`, `pool`, `checks`, `lab` | `lessons/notes.js` |  |
 | `lessons/circuit-breaker.js` | The lesson on the circuit breaker, with its lab. Its scenes have `calls`. | `default` | `lessons/index.js` | 9 tests |

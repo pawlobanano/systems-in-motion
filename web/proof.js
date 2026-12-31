@@ -9,7 +9,7 @@ const EDGE = 5;
 
 const encode = (words) => encodeURIComponent(words.join(" ")).replaceAll("-", "%2D");
 
-function quoteLink(url, quote, lead = EDGE) {
+export function quoteLink(url, quote, lead = EDGE) {
   const words = quote.trim().split(/\s+/);
   const text = words.length > WHOLE ? `${encode(words.slice(0, lead))},${encode(words.slice(Math.max(lead, words.length - EDGE)))}` : encode(words);
   return `${url}${url.includes("#") ? "" : "#"}:~:text=${text}`;

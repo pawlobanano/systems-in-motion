@@ -348,6 +348,10 @@ _Avoid_: intro, splash, landing page, onboarding
 The end of the course. It comes after the last lab when the reader has opened each lesson. It has the form of the opening and plays the same crash with the solution.
 _Avoid_: outro, summary
 
+**Page of text**:
+A lesson as plain HTML at an address of its own, for example `/circuit-breaker/`, with a picture of each step. `tools/site.mjs` makes it when the site goes out. It is no part of the course on the screen (ADR 0037).
+_Avoid_: article, landing page, static version
+
 **Way on**:
 The links at the end of the last step and of a lab: the lab, the next lesson or the last page. The arrow and the arrow keys go the same way.
 _Avoid_: call to action, next steps

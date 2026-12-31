@@ -4,9 +4,9 @@ The site is the folder `web/`, with no build. GitHub Pages sends it from the bra
 
 ## Publish your own copy
 
-Put your GitHub account in the place of `pawlobanano`: in the commands below, in the two addresses `og:url` and `og:image` in `web/index.html`, in the links of `SECURITY.md` and `CONTRIBUTING.md`, in the `module` line of `go.mod`, in the `go run` command of `README.md`, and in the `go run` and `git clone` commands of `docs/guide.md`. Commit this change. A shared link to your copy shows the page and the picture of these addresses.
+Put your GitHub account in the place of `pawlobanano`: in the commands below, in the three addresses `canonical`, `og:url` and `og:image` in `web/index.html`, in the links of `SECURITY.md` and `CONTRIBUTING.md`, in the `module` line of `go.mod`, in the `go run` command of `README.md`, and in the `go run` and `git clone` commands of `docs/guide.md`. Commit this change. A shared link to your copy shows the page and the picture of these addresses, and the pages of text take their addresses from `og:url`.
 
-The name of the repository is a part of the address too. When yours is not `systems-in-motion`, put it into the commands, into `og:url` and `og:image`, and into `id` in `web/manifest.webmanifest`. The `id` is the whole path after the host, with a `/` at both ends, and only `/` for a page at the root of a host. Two pages of one host with the same `id` are one application for a browser. `test/manifest.test.mjs` fails when `id` and `og:url` do not fit. The list of files for offline use needs no change: the command that publishes makes it.
+The name of the repository is a part of the address too. When yours is not `systems-in-motion`, put it into the commands, into `canonical`, `og:url` and `og:image`, and into `id` in `web/manifest.webmanifest`. The `id` is the whole path after the host, with a `/` at both ends, and only `/` for a page at the root of a host. Two pages of one host with the same `id` are one application for a browser. `test/manifest.test.mjs` fails when `id` and `og:url` do not fit. The list of files for offline use needs no change: the command that publishes makes it.
 
 The foot of the lesson list links to the original as a credit. The version there is a link to its [CHANGELOG.md](../CHANGELOG.md). When your copy has version numbers of its own, change `REPOSITORY` in `web/colophon.js` too.
 
@@ -28,7 +28,7 @@ git push origin main
 site=$(node tools/site.mjs) && git push -f origin "$site":refs/heads/gh-pages
 ```
 
-The second line makes one commit with the files of `web/` from the last commit, and puts it in the place of the old `gh-pages`. The history stays in `main`. `tools/site.mjs` changes one file: it writes the list of all files into `worker.js`, for the readers who installed the course ([ADR 0036](adr/0036-an-installed-course-keeps-a-snapshot.md)). It pushes nothing and leaves your files and branches as they are. When it fails, nothing goes out.
+The second line makes one commit with the files of `web/` from the last commit, and puts it in the place of the old `gh-pages`. The history stays in `main`. `tools/site.mjs` adds the pages of text with the pictures of `docs/pictures/` and `sitemap.xml`, and it puts the links to them into `index.html` ([ADR 0037](adr/0037-a-lesson-has-a-page-of-text.md)). Then it writes the list of all files into `worker.js`, for the readers who installed the course ([ADR 0036](adr/0036-an-installed-course-keeps-a-snapshot.md)). It pushes nothing and leaves your files and branches as they are. All content comes from the commit. Only the tool with `tools/page.css` comes from the disk, so commit a change there before you publish. When it fails, nothing goes out.
 
 Visitors get the new site after at most twenty minutes: ten on GitHub and ten in the browser. An installed course gets it in the background and offers it in the lesson list. Keep `web/.nojekyll`: it tells GitHub to send the files as they are.
 
@@ -41,6 +41,16 @@ site=$(node tools/site.mjs v1.1.0) && git push -f origin "$site":refs/heads/gh-p
 ```
 
 **Always publish with this tool.** A worker in an installed course stays when the site goes. It asks for `worker.js` and gets out only when that file tells it to. For a version with no worker, the tool puts a worker there that removes the copies and then itself. The same is true when the course leaves this address for good: put the file `tools/leaving.js` there with the name `worker.js`, and keep it for years.
+
+### The pages of text
+
+Look at a page before it goes out: write the files into a folder with the command of the next section, start any static server there, and open `/circuit-breaker/`. After a change of the look of a scene, run `node tools/pictures.mjs` first and commit the pictures. With a part of a name it takes only those pictures, for example `node tools/pictures.mjs guard-2`.
+
+A search engine finds `sitemap.xml` by a line in the `robots.txt` at the root of the host. For a project page of GitHub this file belongs to the repository `<account>.github.io`:
+
+```
+Sitemap: https://pawlobanano.github.io/systems-in-motion/sitemap.xml
+```
 
 ### Another host
 

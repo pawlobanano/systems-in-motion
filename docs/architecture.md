@@ -186,7 +186,7 @@ The binary listens on `127.0.0.1`. It has no accounts, no cookies, no database a
 
 ## Publication as plain files
 
-A static host gets the folder `web/`, under any path, because all addresses in it are relative. Only `worker.js` differs: `tools/site.mjs` puts the list of files into it. The addresses have no hashes, so a new version comes when the cache of the host ends. [publish.md](publish.md) gives the steps.
+A static host gets the folder `web/`, under any path, because all addresses in it are relative. Two files differ: `tools/site.mjs` puts the list of files into `worker.js` and the links to the pages of text into `index.html`. It also adds these pages, one for each lesson and language ([ADR 0037](adr/0037-a-lesson-has-a-page-of-text.md)). The addresses have no hashes, so a new version comes when the cache of the host ends. [publish.md](publish.md) gives the steps.
 
 ## What is simple on purpose, and the limits
 

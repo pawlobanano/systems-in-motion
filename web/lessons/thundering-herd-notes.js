@@ -80,8 +80,8 @@ export default {
         kind: "real",
         head: { pl: "Czy masz to już włączone", en: "You may already have it" },
         text: {
-          pl: "**Varnish** łączy takie żądania domyślnie, ale żądanie z **ciasteczkiem** domyślnie omija cache. Na stronie wspólnej dla wszystkich usuń ciasteczko z żądania. W **nginx** trzeba włączyć proxy_cache_lock, a chroni on tylko nowy wpis. Ustawienia dla wpisu, który wygasł, są w notatce kroku 3.",
-          en: "**Varnish** joins such requests by default, but a request with a **cookie** skips the cache by default. For a page that is the same for everyone, remove the cookie from the request. In **nginx** you have to switch on proxy_cache_lock, and it protects only a new entry. The settings for an entry that expired are in the note of step 3.",
+          pl: "**Varnish** łączy takie żądania domyślnie, ale żądanie z **ciasteczkiem** domyślnie omija cache. Na stronie wspólnej dla wszystkich usuń ciasteczko z żądania. W **nginx** trzeba włączyć proxy_cache_lock, a chroni on tylko nowy wpis. Ustawienia dla wpisu, który wygasł, są w kroku 3.",
+          en: "**Varnish** joins such requests by default, but a request with a **cookie** skips the cache by default. For a page that is the same for everyone, remove the cookie from the request. In **nginx** you have to switch on proxy_cache_lock, and it protects only a new entry. The settings for an entry that expired are in step 3.",
         },
       },
       {

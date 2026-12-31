@@ -49,6 +49,7 @@ Put the lesson into each list of the [guide, step 2](../../../docs/guide.md#add-
 
 - Some tests use "Load balancing" as their example, with its number of steps and its titles. Change the expected value there.
 - `test/calls.test.mjs`, `test/herds.test.mjs` and `test/barriers.test.mjs` hold the written results of each step. Write those of the new step by hand.
+- `docs/pictures/` holds a wide and a narrow picture of each step for the page of text. `node tools/pictures.mjs <id>` takes them.
 - `README.md` holds the number of quotes, pages and minutes in its texts and in the pictures of `docs/media/`. No test compares them with the lessons.
 
 **Done** when `node --test "test/*.test.mjs"` and `go test ./...` pass. A failing test names the list, the word or the moment. Repair the lesson and keep the rule that the name of the test says.
