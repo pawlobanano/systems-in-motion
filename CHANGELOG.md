@@ -2,6 +2,22 @@
 
 What each version brings, the newest first. The numbers follow [Semantic Versioning](docs/publish.md#a-version).
 
+## v1.4.2
+
+2026-12-31
+
+### What is new
+
+- **When the page cannot start,** for example on a broken line, it shows the lessons with links to their pages of text. A search engine can read them too.
+- **The row "New version of the course" is gone.** A new version comes by itself.
+
+### Commits
+
+- feat(offline): remove the update row [`4ba8a3f`](https://github.com/pawlobanano/systems-in-motion/commit/4ba8a3f137d6ce30209a6e17b0b41a37561e3615)
+- fix(site): show the lessons when the start fails [`2a272f3`](https://github.com/pawlobanano/systems-in-motion/commit/2a272f33776a991a61c42149be76dc34a8bbaeac)
+
+All changes: [v1.4.1...v1.4.2](https://github.com/pawlobanano/systems-in-motion/compare/v1.4.1...v1.4.2)
+
 ## v1.4.1
 
 2026-12-31
