@@ -127,3 +127,11 @@ test("a second setting waits for the scene, opens one time, and does not outlive
   }
   assert.equal(begun.length, 1);
 });
+
+test("the link to a moment sends the name of its step in the text, because a chat shows only the course", () => {
+  const here = () => ({ lesson: { id: "guard" }, index: 2 });
+  const visit = visits({ here, run: { loop: () => ({ events: [{ kind: "start", t: 0, seen: 0 }], length: 9 }) }, place: () => 2, ring() {}, ringAt() {}, look: () => ({ view: "iso" }), named: ({ index }) => `step ${index}` });
+  const { title, text, url } = visit.link();
+  assert.deepEqual([title, text, url.split("?")[1]], [document.title, `step ${here().index}`, "at=start+2&view=45"]);
+  assert.deepEqual([visit.page().text, visit.page().url.includes("?")], [text, false]);
+});

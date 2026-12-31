@@ -41,7 +41,7 @@ After the installation the browser loads all files of the course to the device. 
 
 A new version comes in the background. The lesson list then shows the row "New version of the course", and a press loads it. If you do not press the row, the new version comes later: close all windows of the course and start it again.
 
-After the first finished lesson one hint names the way to the link. It comes one time, and a press on it goes there. The foot of the lesson list shows the version of the course, and the version is a link to what is new. [ADR 0035](adr/0035-the-lesson-list-offers-the-installation.md) gives the rules of the link, and [ADR 0036](adr/0036-an-installed-course-keeps-a-snapshot.md) those of the offline use.
+After the first finished lesson one hint names the way to the link. It comes one time, and a press on it goes there. In the installed course "Share the course" stands in the place of the link. The foot of the lesson list shows the version of the course, and the version is a link to what is new. [ADR 0035](adr/0035-the-lesson-list-offers-the-installation.md) gives the rules of the link, and [ADR 0036](adr/0036-an-installed-course-keeps-a-snapshot.md) those of the offline use.
 
 ## Use
 
@@ -82,6 +82,8 @@ After the first finished lesson one hint names the way to the link. It comes one
 | Click on a line of "Watch for" | The story goes to the moment of the line and stands, and the shape of the line gets a ring. A second click plays on. |
 | Click on an underlined name in a paragraph | A ring shows that shape for 3 seconds. |
 | Click on "Link to this moment", or on the chain after the name of the event | Copy a link to this moment. |
+| Click on the chain beside the title | Copy a link to the step, or to the lab with its present settings. On a phone the chain opens the share sheet. |
+| Click on "Copy the step text", under the last paragraph | Copy the whole text of the step with its sources. |
 
 In the lab of "Load balancing", the cursor over a server is a hammer or a wrench. A click breaks or repairs that server. A click with `Shift` slows it down, or gives it its speed back. On a phone the two are buttons on the card of the server.
 
@@ -93,7 +95,7 @@ The lab of "The thundering herd problem" also works in this way. "Herd" tests th
 
 The lab of "A guard in front of the application" also works in this way. "Threshold" tests the guard, "Waiting" the pages and "Failure" the database.
 
-In the labs of "Circuit breaker" and "The thundering herd problem" the button "Compare" puts a second setting beside the present one at the same second. A glass rod divides the scene. Drag it over a shape to see what changes there. The totals show both numbers, left and right. On the tape an event of one side has the colour of that side. Press a setting to put it on the marked side, or press a name beside the grip to mark a side. The comparison opens in a pause at the result when the two sides are equal at that second. The chain button copies an address that opens the same two settings at the same second.
+In the labs of "Circuit breaker" and "The thundering herd problem" the button "Compare" puts a second setting beside the present one at the same second. A glass rod divides the scene. Drag it over a shape to see what changes there. The totals show both numbers, left and right. On the tape an event of one side has the colour of that side. Press a setting to put it on the marked side, or press a name beside the grip to mark a side. The comparison opens in a pause at the result when the two sides are equal at that second. The chain above the tape copies an address that opens the same two settings at the same second.
 
 ### Phone
 

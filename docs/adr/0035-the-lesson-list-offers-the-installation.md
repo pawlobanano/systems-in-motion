@@ -17,7 +17,7 @@ The link shows only while a press on it leads to an installation. `web/install.j
 | Chrome, Edge and other Chromium browsers | From the event `beforeinstallprompt` on | Opens the window of the browser |
 | Safari on an iPhone, an iPad and a Mac | Always, on a Mac from Safari 17 on | Opens a card with the steps by hand, because Safari has no call for it |
 | Firefox and all others | No link | |
-| The window of the installed application | No link | |
+| The window of the installed application | "Share the course" in its place ([ADR 0038](0038-the-chain-sends-what-is-on-the-screen.md)) | Passes the address of the course on |
 
 - `install.js` listens at its top level, and `app.js` imports it with a static import. So the event cannot come before the listener. `preventDefault()` keeps Chrome on Android from its own offer, so the reader gets one offer and not two.
 - One event gives one question. After a refusal Chrome sends a new event at once. The link waits half a second for it and then goes away.

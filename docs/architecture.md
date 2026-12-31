@@ -154,7 +154,7 @@ sequenceDiagram
   Note over P: one load at the same address
 ```
 
-`offers.js` says what the update row and the install link show, and what a press on them does. `tools/site.mjs` writes the list of files at the publication, so the worker of the repository has an empty list and keeps nothing.
+`offers.js` says what the update row and the place of the install link show, and what a press on them does. `tools/site.mjs` writes the list of files at the publication, so the worker of the repository has an empty list and keeps nothing.
 
 ## Languages
 

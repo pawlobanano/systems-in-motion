@@ -120,7 +120,7 @@ const offered = () => {
   const offer = { shown: null, heard: [], pressed: [], read: () => offer.shown, follow: (run) => offer.heard.push(run), press: (leave) => offer.pressed.push(leave) };
   return offer;
 };
-const offer = { version: offered(), installation: offered() };
+const offer = { version: offered(), invitation: offered() };
 const tell = ({ heard }) => heard.forEach((run) => run());
 const read = ({ id, steps }) => steps.map((_, i) => id === here.lesson.id && i === 0);
 const sheet = course({ read: () => ({ lang: "pl", ui: UI.pl, here, read, tie: (text) => text }), go: (place) => gone.push(href(place)), allow: () => true, calm: () => false, changed() {}, offer });
@@ -171,7 +171,7 @@ test("a new version stands in its own row above the foot, the installation in th
   const [link] = dialog.all("offer-link");
   assert.equal(card.children.indexOf(row), card.children.length - 2);
   assert.ok(card.children.at(-1).contains(link));
-  for (const [node, own] of [[row, offer.version], [link, offer.installation]]) {
+  for (const [node, own] of [[row, offer.version], [link, offer.invitation]]) {
     const [, name, line] = node.children;
     const now = (shown) => {
       own.shown = shown;
@@ -189,14 +189,14 @@ test("a new version stands in its own row above the foot, the installation in th
 
 test("the hint opens the sheet at the link of the installation, and at the present step when the link is gone", () => {
   const [link] = dialog.all("offer-link");
-  offer.installation.shown = { glyph: "install", name: "one", line: "two" };
+  offer.invitation.shown = { glyph: "install", name: "one", line: "two" };
   sheet.open("install");
   assert.equal(document.activeElement, link);
   assert.ok(link.names.has("sought"));
   for (const { type, run } of link.inside) if (type === "blur") run();
   assert.ok(!link.names.has("sought"));
   sheet.close();
-  offer.installation.shown = null;
+  offer.invitation.shown = null;
   sheet.open("install");
   assert.equal(document.activeElement.ariaCurrent, "step");
 });
@@ -411,4 +411,18 @@ test("the summary of a lesson fits the two lines of the list in both languages",
 
 test("the line on what breaks fits one row of a phone in both languages", () => {
   for (const { id, trouble } of lessons) for (const lang of ["pl", "en"]) assert.ok(trouble[lang].length > 0 && trouble[lang].length <= 44, `${id} ${lang}`);
+});
+
+test("a screen reader hears what the press on the link in the foot did, and nothing else", () => {
+  sheet.open();
+  const heard = () => dialog.all("voice").map(({ textContent }) => textContent).filter(Boolean);
+  const { invitation } = offer;
+  invitation.shown = { glyph: "link", name: "one", line: "" };
+  tell(invitation);
+  assert.deepEqual(heard(), []);
+  invitation.shown = { glyph: "check", name: "two", line: "", told: true };
+  tell(invitation);
+  assert.deepEqual(heard(), ["two"]);
+  invitation.shown = null;
+  tell(invitation);
 });

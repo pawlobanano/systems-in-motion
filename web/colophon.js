@@ -17,5 +17,5 @@ export function colophon(box, { about, start, by, version, news, code }, tie, le
     },
   });
   const release = Object.assign(link(`${REPOSITORY}/blob/main/CHANGELOG.md#v${VERSION.replaceAll(".", "")}`, `${version} ${VERSION}`), { title: news });
-  fill(box, element("div", { className: "outline-by" }, element("p", { textContent: tie(about) }), first), offer, element("div", { className: "outline-by" }, element("span", {}, `${by} `, link(AUTHOR.home, AUTHOR.name), " · ", release), link(REPOSITORY, tie(code))));
+  fill(box, element("div", { className: "outline-by" }, element("p", { textContent: tie(about) }), first), offer.node, offer.heard, element("div", { className: "outline-by" }, element("span", {}, `${by} `, link(AUTHOR.home, AUTHOR.name), " · ", release), link(REPOSITORY, tie(code))));
 }

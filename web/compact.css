@@ -883,8 +883,7 @@ body:has(.proof[open]) #grip {
     }
   }
 
-  .eyebrow > :not(.word),
-  .title .copy {
+  .eyebrow > :not(.word) {
     opacity: 0;
     visibility: hidden;
   }
@@ -920,6 +919,11 @@ body:has(.proof[open]) #grip {
   .caption:not(.tall-title) {
     --less: 1;
   }
+}
+
+:root.drawer-open:not([data-sheet="full"], .no-scene, .no-text):has(#time:not([hidden])) .title .copy {
+  opacity: 0;
+  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: no-preference) {

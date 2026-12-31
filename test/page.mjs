@@ -43,7 +43,7 @@ const pen = new Proxy({}, { get: (own, key) => own[key] ?? (key === "measureText
 class Box {
   constructor(id = "") {
     Object.assign(this, { id, children: [], dataset: {}, style: { removeProperty: idle, setProperty: idle, getPropertyValue: () => "" }, classes: new Set(), heard: {}, inside: {}, textContent: "", offsetWidth: 0 });
-    this.setAttribute = this.removeAttribute = this.remove = this.focus = this.after = this.getAttribute = this.scrollTo = idle;
+    this.setAttribute = this.removeAttribute = this.remove = this.focus = this.after = this.getAttribute = this.scrollTo = this.select = idle;
   }
 
   set className(names) {
@@ -151,7 +151,7 @@ class Box {
   }
 }
 
-export const media = { calm: false };
+export const media = { calm: false, touch: false };
 const boxes = new Map();
 export const box = (id) => boxes.get(id) ?? boxes.set(id, new Box(id)).get(id);
 box("folded").closest = () => box("tray");
@@ -208,7 +208,7 @@ Object.assign(globalThis, {
   addEventListener: (type, hear) => win.addEventListener(type, hear),
   matchMedia: (query) => ({
     get matches() {
-      return media.calm && query.includes("reduced-motion");
+      return (media.calm && query.includes("reduced-motion")) || (media.touch && query === "(pointer: coarse)");
     },
     addEventListener: idle,
   }),

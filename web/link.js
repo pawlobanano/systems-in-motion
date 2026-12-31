@@ -17,7 +17,7 @@ export function address(place, { values, compare, at, view, turn }) {
   const set = place.lab ? used(place.lesson.lab, values).map(({ id }) => [id, values[id]]) : [];
   const parts = [...set, ["compare", compare], ["at", at], ["view", view === "iso" && "45"], ["turn", turn?.join()]];
   const query = parts.filter(([, value]) => value).map(([name, value]) => `${name}=${encode(value)}`);
-  return `${href(place)}?${query.join("&")}`;
+  return [href(place), ...(query.length ? [query.join("&")] : [])].join("?");
 }
 
 function chosen({ options, min, max }, value) {

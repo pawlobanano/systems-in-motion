@@ -30,6 +30,7 @@ apart.addEventListener("change", tell);
 
 export const install = {
   done: () => done || inside(),
+  inside,
   way() {
     if (inside()) return "";
     return offer || asks ? "prompt" : byHand;

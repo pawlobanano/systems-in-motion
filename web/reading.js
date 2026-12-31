@@ -4,7 +4,7 @@ import { lessons, local } from "./lessons/index.js";
 import { ahead } from "./onward.js";
 import { href } from "./place.js";
 
-export function reading({ prefs, filled, chosen, opened, pause, touch, sheet, guides }) {
+export function reading({ prefs, filled, chosen, opened, pause, touch, sheet, guides, link }) {
   const box = $("caption");
   let told = "";
 
@@ -24,7 +24,7 @@ export function reading({ prefs, filled, chosen, opened, pause, touch, sheet, gu
       }
       const here = filled(place);
       const words = text(here);
-      caption(next, words, prefs.ui, prefs.lang, false);
+      caption(next, words, prefs.ui, prefs.lang, { stays: false, link });
       next.classList.toggle("still", pause.rests(here.step) && Boolean(words.alt));
       guides().ahead(here, prefs.lang);
       crowd(next);
@@ -39,7 +39,7 @@ export function reading({ prefs, filled, chosen, opened, pause, touch, sheet, gu
       const { size } = sheet();
       box.classList.toggle("still", opens);
       if (words !== told) {
-        caption(box, own, prefs.ui, prefs.lang, stays);
+        caption(box, own, prefs.ui, prefs.lang, { stays, link });
         $("grip").setAttribute("aria-label", prefs.ui.sheet.grip);
         crowd(box);
         told = words;

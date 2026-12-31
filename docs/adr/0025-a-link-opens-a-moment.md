@@ -59,5 +59,5 @@ The rules:
 
 ## Consequences
 
-- "Load balancing" runs on rates and has no events, so it has no lines that lead and no link to a moment.
+- "Load balancing" runs on rates and has no events, so it has no lines that lead and no link to a moment. The chain beside its title sends the step or the lab ([ADR 0038](0038-the-chain-sends-what-is-on-the-screen.md)).
 - When the browser refuses to copy, the address stands selected in a field over the line above the tape.

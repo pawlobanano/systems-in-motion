@@ -9,7 +9,7 @@ import { modal } from "./modal.js";
 import { href } from "./place.js";
 import { find } from "./search.js";
 
-export function outline(read, closed, letters, { version, installation }) {
+export function outline(read, closed, letters, offer) {
   const field = element("input", { type: "text", className: "outline-input", autocomplete: "off", spellcheck: false, role: "combobox", ariaExpanded: "true", ariaAutoComplete: "list" });
   field.setAttribute("aria-controls", "outline-list");
   const shut = element("button", { type: "button", className: "outline-close", hidden: true, onclick: () => frame.close() }, icon("x"));
@@ -23,8 +23,8 @@ export function outline(read, closed, letters, { version, installation }) {
   const toggle = element("button", { type: "button", className: "outline-letters", role: "switch", onclick: () => flip() }, names, state);
   const dialog = element("dialog", { className: "outline" });
   const way = { dialog, shut: () => frame.close(), leaves: () => field.focus() };
-  const renewal = offerButton({ look: "offer-row", offer: version, ...way });
-  const invitation = offerButton({ look: "offer-link", offer: installation, ...way });
+  const renewal = offerButton({ look: "offer-row", offer: offer.version, ...way });
+  const invitation = offerButton({ look: "offer-link", offer: offer.invitation, ...way });
   const pane = element("div", { className: "outline-pane" }, astray, list, status, foot);
   dialog.append(element("div", { className: "outline-box" }, element("label", { className: "outline-field" }, icon("search"), field), shut, pane, renewal.node, element("footer", { className: "outline-keys" }, keys, toggle)));
   dialog.setAttribute("aria-describedby", "outline-astray");
@@ -124,7 +124,7 @@ export function outline(read, closed, letters, { version, installation }) {
     astray.textContent = why === "astray" ? context.tie(context.text.astray) : "";
     field.ariaLabel = context.text.search;
     field.placeholder = context.text.search;
-    colophon(foot, context.text, context.tie, () => frame.close(), invitation.node);
+    colophon(foot, context.text, context.tie, () => frame.close(), invitation);
     renewal.draw();
     invitation.draw();
     keys.textContent = context.text.keys;

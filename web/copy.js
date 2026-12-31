@@ -40,6 +40,13 @@ export function write(box, text) {
   );
 }
 
+export function worded(name, ui, text) {
+  const copy = copier(name, ui, text);
+  copy.classList.add("worded");
+  copy.children[0].append(element("span", { className: "link-words" }, name));
+  return copy;
+}
+
 export function copier(name, ui, text, glyph = "copy", missed) {
   const button = element("button", { type: "button", title: name, ariaLabel: name }, icon(glyph), icon("check"));
   const said = element("span", { role: "status" });

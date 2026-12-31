@@ -1,6 +1,6 @@
 import { catalog } from "./catalog.js";
 import { $, element, fill } from "./dom.js";
-import { pass } from "./share.js";
+import { course, pass } from "./share.js";
 import { say as tell } from "./voice.js";
 
 const EDGE = 8;
@@ -54,7 +54,7 @@ export function front({ read, acts }) {
   }
 
   async function share(button, { done, failed, text }, name) {
-    const result = await pass(node, { title: "Systems in Motion", text, url: new URL("./", location.href).href });
+    const result = await pass(node, course(text));
     if (!result) return;
     button.textContent = { done, failed }[result];
     tell(button.textContent);

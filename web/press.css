@@ -35,7 +35,7 @@ html {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .pressed:not(.outline-row, .line, .course-tile, .course-head, .offer-row, .offer-link, .model-chip, .list button, .tray .tool, a:not(.brand)) {
+  .pressed:not(.outline-row, .line, .course-tile, .course-head, .offer-row, .offer-link, .worded button, .model-chip, .list button, .tray .tool, a:not(.brand)) {
     scale: 0.96;
   }
 }

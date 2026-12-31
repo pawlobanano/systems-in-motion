@@ -280,6 +280,10 @@ _Avoid_: line, hint, jump, bookmark
 The first mention of a shape in the paragraphs of a step. A press shows the hoop at that shape and does not move the time.
 _Avoid_: link, keyword, term
 
+**Chain**:
+The sign of a link. Beside the title it sends the step or the lab, and above the tape the moment.
+_Avoid_: share icon, share button
+
 **Link to a moment**:
 An address that opens a step or a lab in a pause at one moment, with its settings, its view and its comparison (ADR 0025).
 _Avoid_: deep link, permalink, share link
@@ -377,7 +381,7 @@ The list of lessons on a touch screen: a sheet from the bottom with a tile for e
 _Avoid_: drawer, bottom navigation
 
 **Install link**:
-The line in the foot of the lesson menu and of the lesson sheet that installs the course as an application. It shows only while the browser can do it.
+The line in the foot of the lesson menu and of the lesson sheet that installs the course as an application. It shows only while the browser can do it. In the installed application "Share the course" stands in its place.
 _Avoid_: install banner, install row, PWA prompt
 
 **Update row**:

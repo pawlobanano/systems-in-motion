@@ -206,6 +206,14 @@ input[type="range"] {
   min-height: 44px;
 }
 
+.worded button {
+  min-height: 44px;
+}
+
+.worded button::after {
+  inset: 0 -14px;
+}
+
 .offer-link {
   margin: 0 -14px;
   padding: 0 14px;

@@ -210,6 +210,11 @@ function remains() {
   return loop && !stands() ? loop.length - run.now().t : Infinity;
 }
 
+function named({ lesson, lab, step }) {
+  const [course, part] = [lesson.title, step.title].map((words) => local(words, prefs.lang));
+  return lab ? `${prefs.ui.lab}: ${course}` : `${part} · ${course}`;
+}
+
 function goesOn() {
   taught.did("push");
   if (inLab) taught.did("onward");
@@ -217,7 +222,7 @@ function goesOn() {
 
 const widens = ending(() => prefs.ui);
 const model = modelNote({ prefs, space, sheet: () => sheet, allow: () => stack.open("note"), changed: rest });
-const words = reading({ ...spot, prefs, pause: rests, touch: touchWords, sheet: () => sheet, guides: () => guides });
+const words = reading({ ...spot, prefs, pause: rests, touch: touchWords, sheet: () => sheet, guides: () => guides, link: () => visit.page() });
 
 function renderBar() {
   const { lesson, lab } = current();
@@ -433,7 +438,7 @@ function render() {
     document.documentElement.classList.remove("comparing");
   }
   document.documentElement.lang = prefs.lang;
-  document.title = here.front ? prefs.ui.course : `${lab ? `${prefs.ui.lab}: ${local(lesson.title, prefs.lang)}` : local(step.title, prefs.lang)} · Systems in Motion`;
+  document.title = here.front ? prefs.ui.course : `${lab ? named(here) : local(step.title, prefs.lang)} · Systems in Motion`;
 
   if (fresh) {
     if (here.front || face.on) rests.play();
@@ -548,6 +553,7 @@ function start() {
     ring,
     ringAt: guides.ringAt,
     look: () => ({ values: chosen(current().lesson), compare: versus.second, view: prefs.view, turn: engine.world.turned() }),
+    named,
   });
   story = opening({
     run,

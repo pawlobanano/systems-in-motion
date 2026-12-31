@@ -4,7 +4,7 @@ import { href } from "./place.js";
 
 const SAME = 0.02;
 
-export function visits({ here, run, place, ring, ringAt, look }) {
+export function visits({ here, run, place, ring, ringAt, look, named }) {
   const { classList } = document.documentElement;
   const spent = new Set();
   let time = null;
@@ -16,6 +16,14 @@ export function visits({ here, run, place, ring, ringAt, look }) {
     ring("link");
     classList.remove("arrived", "posed");
   }
+
+  function plain() {
+    const { values, compare } = look();
+    return address(here(), { values, compare });
+  }
+
+  const moment = () => address(here(), { at: tell(run.loop(), place()), ...look() });
+  const sent = (hash) => ({ title: document.title, text: named(here()), url: new URL(`./${hash}`, location.href).href });
 
   const tidy = () => history.replaceState(history.state, "", href(here()));
 
@@ -69,8 +77,7 @@ export function visits({ here, run, place, ring, ringAt, look }) {
     draw(now) {
       if (time !== null && (!now.stands || Math.abs(now.time - time) > SAME)) leave();
     },
-    link() {
-      return { title: document.title, url: new URL(address(here(), { at: tell(run.loop(), place()), ...look() }), location.href).href };
-    },
+    link: () => sent(moment()),
+    page: () => sent(plain()),
   };
 }

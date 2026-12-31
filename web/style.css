@@ -1907,6 +1907,7 @@ body:has(.outline[open]) .where {
 }
 
 .title {
+  position: relative;
   display: flex;
   gap: 8px;
 }
@@ -1918,6 +1919,10 @@ body:has(.outline[open]) .where {
 .title .copy {
   z-index: 1;
   margin-top: 10px;
+}
+
+.title .address {
+  inset: 0 0 auto;
 }
 
 .copy {
@@ -1963,6 +1968,40 @@ body:has(.outline[open]) .where {
 .copy.done .icon + .icon {
   visibility: visible;
   color: var(--ping);
+}
+
+.worded {
+  display: flex;
+  height: auto;
+  color: var(--muted);
+}
+
+.worded :is(button, [role="status"]) {
+  font: 400 13px/20px var(--sans);
+}
+
+.worded button {
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.worded .link-words {
+  text-decoration: underline var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.worded:has([role="status"]:not(:empty)) .link-words {
+  display: none;
+}
+
+.worded [role="status"]:not(:empty) {
+  position: static;
+  align-self: center;
+  width: auto;
+  height: auto;
+  margin-left: 8px;
+  clip-path: none;
 }
 
 .copy textarea {

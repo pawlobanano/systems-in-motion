@@ -1,9 +1,10 @@
-import { copier, plain } from "./copy.js";
+import { plain, worded } from "./copy.js";
 import { element, fill, link, scroller } from "./dom.js";
 import { icon } from "./icons.js";
 import { ways } from "./onward.js";
 import { local } from "./lessons/index.js";
 import { TAKEAWAY, markers, refs } from "./refs.js";
+import { chain } from "./share.js";
 import { cut, runs, tie } from "./tie.js";
 
 function whole(text, lang) {
@@ -35,12 +36,13 @@ export function page({ lesson, index, lab, step }, ui, lang, touch, ahead = []) 
     sources: !lab && index === lesson.steps.length - 1 ? order.map((source) => lesson.sources[source]) : null,
     ahead: lab || index === lesson.steps.length - 1 ? ahead : [],
     copy: lab ? ui.copy.lab : ui.copy.step,
+    send: { ...ui.time.link, ...(lab ? ui.send.lab : ui.send.step), label: "" },
     cited: order.filter((source) => step.proof?.some((item) => item.source === source)).map((source) => lesson.sources[source]),
     rows: lab ? [] : steps[index],
   };
 }
 
-export function caption(box, p, ui, lang, stays) {
+export function caption(box, p, ui, lang, { stays, link: make }) {
   const top = stays ? box.querySelector(".scroll").scrollTop : 0;
   const alt = p.alt && element("p", { className: "alt" }, ...whole(p.alt, lang));
   const text = (words, part) => noted(words, p.rows, part, ui, lang);
@@ -57,13 +59,14 @@ export function caption(box, p, ui, lang, stays) {
     element(
       "div",
       { className: stays ? "reveal stays" : "reveal" },
-      element("div", { className: "title" }, element("h1", {}, ...whole(p.title, lang)), copier(p.copy, ui.copy, plain(p, ui))),
+      element("div", { className: "title" }, element("h1", {}, ...whole(p.title, lang)), chain(make, p.send)),
       scroller(
         p.takeaway && element("div", { className: "point" }, icon("bulb"), element("div", {}, element("strong", { textContent: ui.point }), element("p", {}, ...text(p.takeaway, TAKEAWAY)))),
         p.lead && element("p", { className: "lead" }, ...whole(p.lead, lang)),
         p.lead && alt,
         p.watch.length > 0 && element("div", { className: "watch" }, element("strong", {}, icon("eye"), ui.watch), !p.lead && alt, element("ul", {}, ...p.watch.map((words) => element("li", {}, ...whole(words, lang))))),
         element("div", { className: "body" }, ...p.body.map((words, i) => element("p", {}, ...text(words, i)))),
+        worded(p.copy, ui.copy, plain(p, ui)),
         p.ahead.length > 0 && element("nav", { className: "ahead", ariaLabel: ui.onward.name }, element("strong", {}, icon("right"), ui.onward.name), ...ways(p.ahead)),
         p.sources?.length > 0 && element("div", { className: "sources" }, element("strong", {}, icon("quote"), ui.sources), element("ol", {}, ...p.sources.map((s) => element("li", { lang: "en" }, link(s.url, s.title))))),
       ),

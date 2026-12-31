@@ -156,7 +156,7 @@ button.line:focus-visible::before {
   display: none;
 }
 
-.share input {
+.address {
   position: absolute;
   z-index: 1;
   inset: 3px 0 auto;
@@ -231,7 +231,7 @@ button.line:focus-visible::before {
 }
 
 @media (pointer: coarse) {
-  .share input {
+  .address {
     font-size: 16px;
   }
 
