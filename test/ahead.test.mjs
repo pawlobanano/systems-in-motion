@@ -9,7 +9,7 @@ const names = (source, pattern) => [...source.matchAll(pattern)].map(([, name]) 
 const { imports } = JSON.parse(page.match(/<script type="importmap">([^<]*)<\/script>/)[1]);
 const asked = (id) => names(page.match(new RegExp(`<template id="${id}">([^]*?)</template>`))[1], /<link rel="modulepreload" href="([^"]+)">/g);
 const entries = names(page, /<script type="module" src="([^"]+)"/g);
-const engine = names(text("app.js").match(/enter\(await Promise.all\((.*)\)\);/)[1], /import\("\.\/([^"]+)"\)/g);
+const engine = names(text("app.js").match(/const parts = await Promise.all\((.*)\);/)[1], /import\("\.\/([^"]+)"\)/g);
 
 function chain(roots, seen = new Set()) {
   const walk = (name) => {

@@ -9,7 +9,7 @@ const OURS = `sim:${SCOPE}#`;
 const own = read("web/worker.js");
 const full = own.replace('VERSION = "";', 'VERSION = "two";').replace("FILES = {};", 'FILES = { "./": "sha256-page", "app.js": "sha256-app" };');
 
-function start(source, { kept = {}, names = [], broken = false } = {}) {
+function start(source, { kept = {}, names = [], broken = false, ...own } = {}) {
   const heard = {};
   const log = { gone: [], added: [], opened: [], asked: [], skips: 0, left: 0 };
   const caches = {
@@ -35,7 +35,7 @@ function start(source, { kept = {}, names = [], broken = false } = {}) {
     caches,
     Request,
     Response,
-    registration: { scope: SCOPE, unregister: async () => log.left++ },
+    registration: { scope: SCOPE, ...own, unregister: async () => log.left++ },
     fetch: async ({ url }) => `network ${url}`,
     skipWaiting: () => log.skips++,
     addEventListener: (type, act) => (heard[type] = act),
@@ -70,6 +70,14 @@ test("a new version clears only the old snapshots of its own address", async () 
   const { send, gone } = start(full, { names: [`${OURS}one`, `${OURS}two`, "sim:https://site.test/#one", "sim:https://site.test/course/fork/#one", "other"] });
   await send("activate");
   assert.deepEqual(gone, [`${OURS}one`]);
+});
+
+test("a version that takes over while a newer one loads or waits clears nothing, because that one fills its snapshot", async () => {
+  for (const newer of [{ installing: {} }, { waiting: {} }]) {
+    const { send, gone } = start(full, { names: [`${OURS}one`, `${OURS}two`, `${OURS}three`], ...newer });
+    await send("activate");
+    assert.deepEqual(gone, []);
+  }
 });
 
 test("the page and its other name come from one file of the snapshot, with any query, and the worker reads the file whole first", async () => {

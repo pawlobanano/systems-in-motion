@@ -168,6 +168,12 @@ export class Sheet {
     if (moving || this.height !== height) this.settled(this.height);
   }
 
+  stay(height, size) {
+    this.apply(height, size);
+    this.fit();
+    this.settled(this.height);
+  }
+
   glide(from) {
     const to = this.size;
     const root = document.documentElement;

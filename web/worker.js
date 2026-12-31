@@ -12,6 +12,7 @@ async function fill() {
 }
 
 async function clear() {
+  if (registration.installing || registration.waiting) return;
   const names = await caches.keys();
   await Promise.all(names.filter((name) => name.startsWith(OURS) && name !== NAME).map((name) => caches.delete(name)));
 }

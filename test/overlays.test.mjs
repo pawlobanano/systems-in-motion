@@ -87,6 +87,11 @@ test("the card of the news opens over the lesson menu, closes nothing and waits 
   for (const other of ["sources", "keys", "install", "tour", "upright"]) assert.equal(scene({ open: [other] }).stack.open("news"), false, other);
 });
 
+test("a new version waits while something stands open over the lesson, and not for the circle of the end", () => {
+  for (const other of ["card", "note", "tray", "list", "sources", "keys", "install", "tour", "wheel", "upright"]) assert.equal(scene({ open: [other] }).stack.refused("change"), true, other);
+  assert.equal(scene({ open: ["encore"] }).stack.refused("change"), false);
+});
+
 test("the card of the installation closes the hover card, the tap card and the tray, and waits for another dialog", () => {
   const { stack, log } = scene();
   assert.equal(stack.open("install"), true);

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { offline } from "../web/offline.js";
 
-const DAY = 24 * 60 * 60 * 1000;
+const HOUR = 60 * 60 * 1000;
 const HERE = "#/circuit-breaker/2";
 
 class Target {
@@ -41,6 +41,7 @@ let log;
 let registration;
 let workers;
 let page;
+let free;
 
 function start({ installed = true, controlled = true, vendor = "Google Inc.", mark = null, type = "navigate" } = {}) {
   Object.assign(workers, { controller: controlled ? registration.active : null });
@@ -50,10 +51,11 @@ function start({ installed = true, controlled = true, vendor = "Google Inc.", ma
     history: { replaceState: (state, title, url) => log.push(url) },
     location: { reload: () => log.push("reload") },
     performance: { getEntriesByType: () => [{ type }] },
-    setTimeout: (run) => late.push(run),
+    setTimeout: (run, wait) => late.push(Object.assign(run, { wait })),
+    clearTimeout: (id) => id && delete late[id - 1],
   });
   Object.defineProperty(globalThis, "navigator", { value: { serviceWorker: workers, vendor, storage: { persist: async () => log.push("persist") } }, configurable: true });
-  return offline({ installed: () => installed });
+  return offline({ installed: () => installed, able: () => free, leave: () => log.push("leave") });
 }
 
 function arrives(state = "installing") {
@@ -72,6 +74,7 @@ const settle = () => new Promise((done) => setImmediate(done));
 beforeEach((t) => {
   now = 1e12;
   late = [];
+  free = true;
   log = [];
   t.mock.method(Date, "now", () => now);
   registration = Object.assign(new Target(), { installing: null, waiting: null, active: new Worker("activated"), update: async () => log.push("update") });
@@ -112,7 +115,7 @@ test("a browser with no workers, and one that refuses the worker, leave the page
   await start().start();
   workers = undefined;
   Object.defineProperty(globalThis, "navigator", { value: { vendor: "Google Inc." }, configurable: true });
-  const kept = offline({ installed: () => true });
+  const kept = offline({ installed: () => true, able: () => free, leave() {} });
   await kept.start();
   assert.deepEqual([log, kept.seeks(true), kept.waits()], [[], false, false]);
 });
@@ -144,8 +147,8 @@ test("a new version tells the row when it waits, and a press takes it", async ()
   await settle();
   assert.equal(over, true);
   log.length = 0;
-  kept.load();
-  assert.deepEqual(log, ["reload"]);
+  kept.load(HERE);
+  assert.deepEqual(log, [HERE, "reload"]);
 });
 
 test("a version that does not take over ends the wait and keeps the offer", async () => {
@@ -173,7 +176,7 @@ test("a window whose version another window replaced keeps the offer, and its pr
   assert.deepEqual([kept.waits(), await kept.take()], [true, true]);
 });
 
-test("a page that comes back asks for a new version one time a day, and again after a dead network", async () => {
+test("a page that comes back asks for a new version one time an hour, and again after a dead network", async () => {
   await start().start();
   log.length = 0;
   const back = async (after) => {
@@ -182,7 +185,7 @@ test("a page that comes back asks for a new version one time a day, and again af
     await settle();
     return log.splice(0);
   };
-  assert.deepEqual(await back(DAY - 1), []);
+  assert.deepEqual(await back(HOUR - 1), []);
   page.hidden = true;
   assert.deepEqual(await back(1), []);
   page.hidden = false;
@@ -190,7 +193,7 @@ test("a page that comes back asks for a new version one time a day, and again af
   registration.update = () => Promise.reject(new Error("no network"));
   assert.deepEqual(await back(0), []);
   registration.update = update;
-  assert.deepEqual([await back(0), await back(0), await back(DAY)], [["update"], [], ["update"]]);
+  assert.deepEqual([await back(0), await back(0), await back(HOUR)], [["update"], [], ["update"]]);
 });
 
 test("only a page of the worker looks for an unknown address, and not after its own reload", () => {
@@ -232,4 +235,102 @@ test("the search ends with no new version, with a broken one, with a dead networ
 
   workers.getRegistration = async () => undefined;
   assert.equal(await start().seek(), false);
+});
+
+const AWAY = 3000;
+const goes = (hidden) => {
+  page.hidden = hidden;
+  page.send("visibilitychange");
+};
+const rests = () => late.findLast((run) => run?.wait === AWAY);
+
+async function waiting() {
+  registration.waiting = new Worker("installed");
+  await start().start();
+  log.length = 0;
+  return registration.waiting;
+}
+
+test("a version that waits takes over some seconds after the reader left, and the page loads again", async () => {
+  const worker = await waiting();
+  assert.equal(rests(), undefined);
+  goes(true);
+  rests()();
+  assert.deepEqual([worker.said, log], [["take"], []]);
+  worker.turn("activated");
+  await settle();
+  assert.deepEqual(log, ["leave"]);
+});
+
+test("a version that comes while the reader is away takes over too", async () => {
+  await start().start();
+  goes(true);
+  assert.equal(rests(), undefined);
+  const worker = arrives();
+  waits(worker);
+  rests()();
+  assert.deepEqual(worker.said, ["take"]);
+});
+
+test("a version that takes over at once, because no window has the old worker, comes at the next absence too", async () => {
+  const kept = start({ controlled: false });
+  await kept.start();
+  const worker = arrives();
+  worker.turn("activated");
+  registration.installing = null;
+  assert.equal(kept.waits(), true);
+  goes(true);
+  rests()();
+  await settle();
+  assert.equal(log.at(-1), "leave");
+});
+
+test("a short look at another window changes nothing", async () => {
+  const worker = await waiting();
+  goes(true);
+  goes(false);
+  assert.equal(rests(), undefined);
+  assert.deepEqual(worker.said, []);
+});
+
+test("a reader who comes back before the version took over keeps the page, and it loads at the next absence", async () => {
+  const worker = await waiting();
+  goes(true);
+  rests()();
+  goes(false);
+  registration.waiting = null;
+  worker.turn("activated");
+  workers.send("controllerchange");
+  await settle();
+  assert.deepEqual(log, []);
+  goes(true);
+  rests()();
+  await settle();
+  assert.deepEqual(log, ["leave"]);
+});
+
+test("the version waits while a load would lose something, before it takes over and after", async () => {
+  const worker = await waiting();
+  free = false;
+  goes(true);
+  rests()();
+  assert.deepEqual(worker.said, []);
+  free = true;
+  rests()();
+  free = false;
+  worker.turn("activated");
+  await settle();
+  assert.deepEqual([worker.said, log], [["take"], []]);
+});
+
+test("a window that still loads while another one takes the new version starts again, so it mixes no two versions", async () => {
+  const kept = start();
+  workers.send("controllerchange");
+  assert.deepEqual(log.splice(0), ["reload"]);
+  registration.waiting = new Worker("installed");
+  await kept.seek();
+  log.length = 0;
+  kept.take();
+  workers.send("controllerchange");
+  assert.deepEqual([log, kept.waits()], [[], true]);
 });

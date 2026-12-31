@@ -1,6 +1,7 @@
 import { travel } from "./back.js";
 import { lessons, ready } from "./lessons/index.js";
-import { bare, beside, fresh, href, known, onward, views, where } from "./place.js";
+import { settings } from "./link.js";
+import { bare, beside, href, known, onward, views, where } from "./place.js";
 import { trail } from "./trail.js";
 
 export function whereabouts(lead) {
@@ -8,12 +9,13 @@ export function whereabouts(lead) {
   const newcomer = !way.last();
   const choices = new Map();
   let last = null;
+  let past = {};
   const home = () => way.last() || href({ lesson: lessons[0], index: 0 });
   const strays = (opens) => !known(location.hash, lessons) || (opens && bare(location.hash) && Boolean(way.last()));
   const wanted = () => where(location.hash, lessons, newcomer);
 
   function chosen({ id, lab }) {
-    if (!choices.has(id)) choices.set(id, fresh(lab));
+    if (!choices.has(id)) choices.set(id, settings(lab, past[id] ?? {}));
     return choices.get(id);
   }
 
@@ -44,6 +46,7 @@ export function whereabouts(lead) {
     go,
     home,
     keep: way.keep,
+    kept: () => ({ ...past, ...Object.fromEntries(choices) }),
     near,
     opened,
     read: way.read,
@@ -52,6 +55,10 @@ export function whereabouts(lead) {
     step(delta) {
       const to = near(delta);
       if (to) go(to);
+    },
+    take(labs) {
+      past = labs;
+      for (const { id, lab } of lessons) if (choices.has(id)) Object.assign(choices.get(id), settings(lab, { ...choices.get(id), ...past[id] }));
     },
     waits() {
       const { lesson } = wanted();

@@ -384,8 +384,12 @@ _Avoid_: drawer, bottom navigation
 The line in the foot of the lesson menu and of the lesson sheet that installs the course as an application. It shows only while the browser can do it. In the installed application "Share the course" stands in its place.
 _Avoid_: install banner, install row, PWA prompt
 
+**Silent change**:
+The change of an installed course to a new version while it is out of sight. The page loads one time, and the reader comes back to the same second and the same line.
+_Avoid_: auto update, refresh
+
 **Update row**:
-The row in the lesson menu and in the lesson sheet that says that a new version of the course waits. It does not scroll with the lessons. A press loads it.
+The row in the lesson menu and in the lesson sheet that says that a new version of the course waits. It does not scroll with the lessons. A press does the change at once.
 _Avoid_: update banner, toast
 
 **News card**:

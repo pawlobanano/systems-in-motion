@@ -39,7 +39,7 @@ The player and the parts that start it.
 
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
-| `app.js` | The player: it puts all other parts together in a fixed order, starts the page, and changes the step. |  | `index.html` | 30 tests |
+| `app.js` | The player: it puts all other parts together in a fixed order, starts the page, and changes the step. |  | `index.html` | 33 tests |
 | `ahead.js` | Asks for the lesson of the address while the rest of the page loads. |  | `index.html` |  |
 | `bring.js` | Follows work that the reader waits for, a lesson that loads or the search for a new version: it comes, it shows, or it fails. | `bring` | `app.js` | `bring.test.mjs` |
 | `engine.js` | The world and the diorama of the page: the understudy first, then the real ones. A press that needs the scene waits here until it comes. Also puts the scene at rest at once. | `build` | `app.js` |  |
@@ -66,13 +66,14 @@ Where the reader is, and how an address says it.
 | `place.js` | The URL hash format, the line of all steps, labs and the last page, the start values of a lab and the scenes that one press reaches. | 10 names | 14 modules | 34 tests |
 | `whereabouts.js` | Where the reader is: the step of the address, the values of each lab, the places before and after, and the place to come back to. | `whereabouts` | `ahead.js`, `app.js` | `whereabouts.test.mjs` |
 | `trail.js` | The last place of the reader, for the next visit, and the steps that the reader opened. | `trail` | `whereabouts.js` | `trail.test.mjs` |
-| `link.js` | Writes and reads the address of a step, a lab or a moment, and takes only settings that the lab knows. | `address`, `opened` | `visits.js` | `link.test.mjs` |
+| `link.js` | Writes and reads the address of a step, a lab or a moment, and takes only settings that the lab knows. | `address`, `settings`, `opened` | `visits.js`, `whereabouts.js` | `link.test.mjs` |
 | `moments.js` | The names of the moments: from an event to its name, from a name to its time, and which line is on. | `names`, `find`, `tell`, `moments`, `lit` | `lines.js`, `visits.js` | `moments.test.mjs` |
 | `visits.js` | Opens the moment of an address, keeps its second setting until the scene is there, and puts the plain address back when the reader goes on, also in the entry under a layer. It also gives the addresses that go out. | `visits` | `app.js` | `visit.test.mjs` |
+| `comeback.js` | What a change to a new version gives back: it writes the place of the reader down, puts it back after the load, and says when the change must wait. | `comeback` | `app.js` | `record.test.mjs` |
 | `share.js` | The chain: it shares or copies an address, or shows it in a field when the browser refuses. It also passes the course on. | `course`, `pass`, `chain`, `share` | `app.js`, `caption.js`, `front.js`, `offers.js` |  |
 | `back.js` | Back and the open layers: an open list, sources view, card of keys, gesture card, model note, settings tray, scene menu or comparison, and a text panel that covers the scene, has its own entry in the history, so Back closes it and keeps the step. | `travel`, `layer`, `layered`, `watch` | 10 modules | `back.test.mjs`, `modal.test.mjs`, `tour.test.mjs`, `tray.test.mjs`, `visit.test.mjs` |
 | `onward.js` | The links of the way on at the end of the text. | `ahead`, `ways` | `caption.js`, `reading.js` | `onward.test.mjs` |
-| `prefs.js` | The storage of the browser, and the rules of the theme and of the live numbers. | `recall`, `load`, `save`, `shows`, `flip`, `scheme` | `app.js`, `buzz.js`, `letters.js`, `settings.js`, `trail.js` | `prefs.test.mjs` |
+| `prefs.js` | The storage of the browser, and the rules of the theme and of the live numbers. | `recall`, `load`, `save`, `shows`, `flip`, `scheme` | `app.js`, `buzz.js`, `comeback.js`, `letters.js`, `settings.js`, `trail.js` | `prefs.test.mjs` |
 
 ## Text of a step
 
@@ -308,7 +309,7 @@ What a pointer, a finger or a key does on a shape and on a button.
 | `press.js` | The one press state of every button and link: it marks the pressed one, and `press.css` draws it. | `press` | `app.js` | `press.test.mjs` |
 | `ghost.js` | Drops the one click that follows a drag or a tap that already acted, when it comes less than 600 ms after it. | `ghost` | 8 modules | `ghost.test.mjs` |
 | `buzz.js` | The vibration words: it owns their lengths, gaps and switch, and it vibrates only for a finger. | `buzzer`, `touch`, `buzz` | 8 modules | `buzz.test.mjs` |
-| `focus.js` | The focus rules: a button that the keyboard reached takes `Space`, the focus goes back to the control that opened a dialog or the scene menu, and it stays in a part of the dock that is drawn again. | `follow`, `takesSpace`, `held`, `goOn`, `wayBack`, `steady` | 8 modules | `focus.test.mjs`, `modal.test.mjs`, `retreat.test.mjs` |
+| `focus.js` | The focus rules: a button that the keyboard reached takes `Space`, the focus goes back to the control that opened a dialog or the scene menu, and it stays in a part of the dock that is drawn again. | `follow`, `takesSpace`, `held`, `goOn`, `wayBack`, `steady` | 9 modules | `focus.test.mjs`, `modal.test.mjs`, `retreat.test.mjs` |
 | `hotkeys.js` | The keys of the page. A key goes to an open layer or to a text field first. | `hotkeys` | `app.js` | `hotkeys.test.mjs`, `keys.test.mjs` |
 
 ## The scene menu
@@ -352,7 +353,7 @@ The glass wheel over the scene.
 | `install-card.js` | The install card with the steps for Safari. | `installCard` | `layers.js` |  |
 | `news-card.js` | The card with what is new, which the version opens. | `newsCard` | `layers.js` |  |
 | `news.js` | The lines of that card, in both languages, with their version and date. | `NEWS` | `news-card.js` | `share.test.mjs` |
-| `offline.js` | Starts the worker for an installed course, looks for a new version, waits until it takes over, and loads the page. | `offline` | `app.js` | `offline.test.mjs` |
+| `offline.js` | Starts the worker for an installed course, looks for a new version, and changes to it out of sight or at a press. | `offline` | `app.js` | `offline.test.mjs` |
 | `worker.js` | The worker: it keeps the snapshot of one version and answers from it. The browser starts it, and no module imports it. `tools/site.mjs` writes its list of files at the publication ([ADR 0036](adr/0036-an-installed-course-keeps-a-snapshot.md)). |  | `offline.js` | `site.test.mjs`, `worker.test.mjs` |
 | `course.js` | The lesson sheet of a touch screen: the rows, the tiles under the finger, the pull and the keys. | `course` | `layers.js` | `course.test.mjs` |
 | `lift.js` | A pull up on the bottom bar. | `lift` | `layers.js` |  |
@@ -376,7 +377,7 @@ The glass wheel over the scene.
 
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
-| `dom.js` | Small helpers that build DOM elements, links and scroll boxes. | `element`, `fill`, `link`, `edged`, `scroller` | 69 modules | `dom.test.mjs`, `drawer.test.mjs` |
+| `dom.js` | Small helpers that build DOM elements, links and scroll boxes. | `element`, `fill`, `link`, `edged`, `scroller` | 70 modules | `dom.test.mjs`, `drawer.test.mjs` |
 | `icons.js` | The UI icons (Lucide) and the lab cursors. | `GLYPHS`, `icon`, `cursor` | 32 modules | `guide.test.mjs`, `note.test.mjs`, `shapes.test.mjs` |
 
 ## Lessons
@@ -385,10 +386,10 @@ The guide tells [how to add one](guide.md#add-a-lesson).
 
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
-| `lessons/index.js` | The sections of the course in their order. `open` loads the file of a lesson, `ready` says that it is there. | `course`, `lessons`, `ready`, `open`, `local` | 20 modules | 62 tests |
+| `lessons/index.js` | The sections of the course in their order. `open` loads the file of a lesson, `ready` says that it is there. | `course`, `lessons`, `ready`, `open`, `local` | 20 modules | 65 tests |
 | `lessons/heads.js` | What the lists show of each lesson before its file is there. | `heads` | `lessons/index.js` | `heads.test.mjs` |
 | `lessons/notes.js` | Joins the model notes of all lessons. | `notes` | `model-note.js` | `lab.test.mjs`, `note.test.mjs`, `pages.test.mjs` |
-| `lessons/load-balancing.js` | The lesson on load balancing, with its lab. Its scenes run on rates. | `default` | `lessons/index.js` | 8 tests |
+| `lessons/load-balancing.js` | The lesson on load balancing, with its lab. Its scenes run on rates. | `default` | `lessons/index.js` | 9 tests |
 | `lessons/load-balancing-notes.js` | The model notes of that lesson. | `single`, `pool`, `checks`, `lab` | `lessons/notes.js` |  |
 | `lessons/circuit-breaker.js` | The lesson on the circuit breaker, with its lab. Its scenes have `calls`. | `default` | `lessons/index.js` | 9 tests |
 | `lessons/circuit-breaker-notes.js` | The model notes of that lesson. | `default` | `lessons/notes.js` |  |
@@ -398,5 +399,5 @@ The guide tells [how to add one](guide.md#add-a-lesson).
 | `lessons/guard-lab.js` | The lab of that lesson: the tests, their settings and the words. | `tests`, `lab` | `lessons/guard.js` |  |
 | `lessons/guard-shapes.js` | The shapes and the links that the steps and the lab of that lesson share. | 11 names | `lessons/guard-lab.js`, `lessons/guard.js` |  |
 | `lessons/guard-notes.js` | The model notes of that lesson. | `notes` | `lessons/notes.js` |  |
-| `lessons/transactional-outbox.js` | The lesson on the transactional outbox, with its lab. Its scenes have a `story`, also the ones of the opening. | `default` | `lessons/index.js` | 11 tests |
+| `lessons/transactional-outbox.js` | The lesson on the transactional outbox, with its lab. Its scenes have a `story`, also the ones of the opening. | `default` | `lessons/index.js` | 13 tests |
 | `lessons/transactional-outbox-notes.js` | The model notes of that lesson. | `interrupted`, `marking`, `repeating`, `committing`, `waiting`, `testing` | `lessons/notes.js` |  |

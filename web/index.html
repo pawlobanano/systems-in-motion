@@ -89,6 +89,11 @@
       if (boot && !boot.classList.contains("gone")) boot.className = "boot stuck";
     }
     addEventListener("error", stuck, true);
+    function renew() {
+      var boot = document.getElementById("boot");
+      if (!boot || !boot.classList.contains("gone")) location.reload();
+    }
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("controllerchange", renew);
     function reload() {
       var workers = navigator.serviceWorker;
       function load() {
@@ -125,6 +130,7 @@
     <link rel="modulepreload" href="caption.js">
     <link rel="modulepreload" href="cards.js">
     <link rel="modulepreload" href="colours.js">
+    <link rel="modulepreload" href="comeback.js">
     <link rel="modulepreload" href="hues.js">
     <link rel="modulepreload" href="cue.js">
     <link rel="modulepreload" href="dissolve.js">

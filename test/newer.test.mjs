@@ -107,7 +107,8 @@ test("a press on the row waits under the same sign, and opens the list again whe
   await press();
   turn("activated");
   await settled();
-  assert.deepEqual(log, ["take", "take", ["load", HERE]]);
+  assert.deepEqual(log, ["take", "take", ["load", `${HERE}?at=start&view=45`]]);
+  assert.equal(JSON.parse(sessionStorage.getItem("sim:return")).address, `${HERE}?at=start&view=45`);
 });
 
 test("the hint of the installation comes one time ever, so it waits while the new version loads", async (t) => {

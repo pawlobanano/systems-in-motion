@@ -85,13 +85,26 @@ test("a page that cannot start says so, and a page that runs does not", () => {
   const classes = new Set(["boot"]);
   const boot = { className: "boot", classList: { contains: (name) => classes.has(name) } };
   let fail;
-  runInNewContext(page.match(/<script>(\s*function stuck[^<]*)<\/script>/)[1], { document: { getElementById: () => boot }, addEventListener: (_, hear) => (fail = hear) });
+  runInNewContext(page.match(/<script>(\s*function stuck[^<]*)<\/script>/)[1], { document: { getElementById: () => boot }, addEventListener: (_, hear) => (fail = hear), navigator: {} });
   classes.add("gone");
   fail();
   assert.equal(boot.className, "boot");
   classes.delete("gone");
   fail();
   assert.equal(boot.className, "boot stuck");
+});
+
+test("a page whose worker changes before it stands starts again, and one that stands goes on", () => {
+  const [, script] = page.match(/<script>(\s*function stuck[^<]*)<\/script>/);
+  const loads = (boot) => {
+    let [count, change] = [0, null];
+    const serviceWorker = { addEventListener: (type, run) => type === "controllerchange" && (change = run) };
+    runInNewContext(script, { document: { getElementById: () => boot }, addEventListener() {}, location: { reload: () => count++ }, navigator: { serviceWorker } });
+    change();
+    return count;
+  };
+  const stands = (on) => ({ classList: { contains: () => on } });
+  assert.deepEqual([loads(null), loads(stands(false)), loads(stands(true))], [1, 1, 0]);
 });
 
 test("the button of a page that did not start takes a newer version first", async () => {

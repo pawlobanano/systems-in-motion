@@ -11,6 +11,7 @@ export function pause(calm) {
     stands,
     stops: () => stands() || gripped,
     held: () => held,
+    paused: () => paused,
     gripped: () => gripped,
     rests: (step) => paused || still(step),
     hold: (step) => (held = still(step)),

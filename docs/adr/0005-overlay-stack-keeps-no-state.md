@@ -40,6 +40,7 @@ The stack calls on each overlay only the methods that its rows use:
 ## Consequences
 
 - The card of the news opens over the lesson list and closes nothing. When the reader closes it, the list and the focus are where they were.
+- `change` is no overlay. Its row of refusals says what a new version waits for ([ADR 0036](0036-an-installed-course-keeps-a-snapshot.md)). The circle at the end of a story is not in it, because the load gives the end back.
 - Rows that close nothing (a view change and a language change) stay in the table. So each asymmetry is visible and changes in one place.
 - Escape takes the circle of the end away and then goes on through the Escape order, so it does both.
 - Escape closes the model note when it stands over the page. It does not close the note that shares the left column of the wide layout, because that note is a panel and covers nothing.

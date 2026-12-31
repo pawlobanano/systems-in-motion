@@ -157,7 +157,8 @@ export const box = (id) => boxes.get(id) ?? boxes.set(id, new Box(id)).get(id);
 box("folded").closest = () => box("tray");
 const win = new Box();
 const kept = {};
-const visits = [{ url: "", state: null }];
+const store = (kept) => ({ getItem: (key) => kept[key] ?? null, setItem: (key, value) => (kept[key] = value) });
+const visits = [{ url: globalThis.address ?? "", state: null }];
 let beat;
 
 Object.assign(globalThis, {
@@ -167,6 +168,7 @@ Object.assign(globalThis, {
     body: new Box(),
     head: new Box(),
     fonts: { load: async () => [] },
+    hidden: Boolean(globalThis.unseen),
     hasFocus: () => true,
     createElement: () => new Box(),
     createElementNS: () => new Box(),
@@ -202,7 +204,10 @@ Object.assign(globalThis, {
     },
   },
   dispatchEvent: ({ type, ...event }) => win.send(type, event),
-  localStorage: { getItem: (key) => kept[key] ?? null, setItem: (key, value) => (kept[key] = value) },
+  localStorage: store(kept),
+  sessionStorage: store({ ...globalThis.session }),
+  scrollY: 0,
+  scrollTo: idle,
   innerWidth: 1440,
   innerHeight: 900,
   addEventListener: (type, hear) => win.addEventListener(type, hear),

@@ -39,7 +39,7 @@ You can install the course as an application, with its own icon and its own wind
 
 After the installation the browser loads all files of the course to the device. From then on the course works with no network. Safari is the exception: there the application needs the network.
 
-A new version comes in the background. The lesson list then shows the row "New version of the course", and a press loads it. If you do not press the row, the new version comes later: close all windows of the course and start it again.
+A new version comes by itself. The course loads it in the background and changes to it while the course is out of sight. You come back to the same step and the same second. The change waits while a menu, a card or a comparison is open. The row "New version of the course" in the lesson list does the change at once. [ADR 0036](adr/0036-an-installed-course-keeps-a-snapshot.md) gives the rules.
 
 After the first finished lesson one hint names the way to the link. It comes one time, and a press on it goes there. In the installed course "Share the course" stands in the place of the link. The foot of the lesson list shows the version of the course. A press on it opens a card with what is new. [ADR 0035](adr/0035-the-lesson-list-offers-the-installation.md) gives the rules of the link, and [ADR 0036](adr/0036-an-installed-course-keeps-a-snapshot.md) those of the offline use.
 

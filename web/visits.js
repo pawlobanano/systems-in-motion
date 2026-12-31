@@ -77,6 +77,8 @@ export function visits({ here, run, place, ring, ringAt, look, named }) {
     draw(now) {
       if (time !== null && (!now.stands || Math.abs(now.time - time) > SAME)) leave();
     },
+    plain,
+    moment,
     link: () => sent(moment()),
     page: () => sent(plain()),
   };

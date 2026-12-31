@@ -33,6 +33,7 @@ const RULES = {
     tour: ["list", "sources", "keys", "install", "upright"],
     wheel: ["list", "sources", "keys", "install", "upright"],
     news: ["sources", "keys", "install", "tour", "upright"],
+    change: ["card", "note", "tray", "list", "sources", "keys", "install", "tour", "wheel", "upright"],
     tip: ["card", "note", "tray", "list", "sources", "keys", "install", "tour", "upright", "encore"],
     encore: ["card", "tray", "list", "sources", "keys", "install", "tour", "wheel", "upright"],
   },

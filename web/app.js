@@ -4,6 +4,7 @@ import { bring } from "./bring.js";
 import { crowd } from "./caption.js";
 import { cards } from "./cards.js";
 import { colours } from "./colours.js";
+import { comeback } from "./comeback.js";
 import { cue } from "./cue.js";
 import { dissolve } from "./dissolve.js";
 import { controls, steps } from "./dock.js";
@@ -85,7 +86,7 @@ const { stands } = rests;
 const spot = whereabouts(() => versus?.on && versus.lead);
 const { chosen, current, near, step } = spot;
 const brings = bring(() => lost.show());
-const kept = offline({ installed: install.done });
+const kept = offline({ installed: install.done, able: () => returns.able(), leave: () => kept.load(returns.keep()) });
 const shortcuts = letters(() => {
   renderBar();
   renderControls();
@@ -98,6 +99,7 @@ let bar;
 let ring;
 let guides;
 let visit;
+let returns;
 let sharing;
 let seeker;
 let pages;
@@ -700,7 +702,7 @@ function start() {
     door,
     install,
     kept,
-    renew: () => brings.ask(kept.take, (taken) => (taken ? kept.load() : stack.browse())),
+    renew: () => brings.ask(kept.take, (taken) => (taken ? kept.load(returns.keep()) : stack.browse())),
     asked: () => taught.did("install"),
     preview: () => preview(radial.items(), engine.lens),
   });
@@ -837,7 +839,10 @@ function start() {
   });
   sleeper.start();
   model.watch();
+  returns = comeback({ engine, run: own, rests, spot, sheet: () => sheet, space, stack: () => stack, visit, versus: () => versus, prefs, tried: labs.tried, busy: () => Boolean(brings.state()) });
+  returns.first();
   arrive(true);
+  returns.text();
   $("boot").classList.add("gone");
   turn.check();
   return function enter([{ World }, { Diorama }, { glass }, { double }]) {
@@ -874,6 +879,7 @@ function start() {
     ring.again();
     world.land();
     if (!story.open() && now) run.seek(now.t, now.opens);
+    returns.scene();
     renderControls();
     rest();
     $("stage").classList.remove("early");
@@ -905,7 +911,9 @@ try {
   document.head.append($("engine").content);
   await new Promise((done) => setTimeout(done, APPEAR));
   if (next) open(next).catch(console.warn);
-  enter(await Promise.all([import("./world.js"), import("./diorama.js"), import("./glass.js"), import("./double.js")]));
+  const parts = await Promise.all([import("./world.js"), import("./diorama.js"), import("./glass.js"), import("./double.js")]);
+  await returns.seen();
+  enter(parts);
   settle();
 } catch (error) {
   fail(error);

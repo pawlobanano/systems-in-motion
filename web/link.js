@@ -1,5 +1,5 @@
 import { second } from "./pair.js";
-import { fresh, href } from "./place.js";
+import { href } from "./place.js";
 
 const encode = (value) => encodeURIComponent(value).replaceAll("%2C", ",").replaceAll("%2B", "+");
 
@@ -26,12 +26,15 @@ function chosen({ options, min, max }, value) {
   return value && Number.isInteger(count) && count >= min && count <= max ? count : undefined;
 }
 
+export function settings({ controls }, given) {
+  return Object.fromEntries(controls.map((control) => [control.id, chosen(control, given[control.id]) ?? control.start]));
+}
+
 export function opened(hash, { lab, lesson }) {
   const [, query] = hash.split("?");
   if (!query) return null;
   const given = Object.fromEntries(query.split("&").map((part) => part.split("=").map(decode)));
-  const set = lab ? lesson.lab.controls.map((control) => [control.id, chosen(control, given[control.id])]).filter(([, value]) => value !== undefined) : [];
-  const values = lab ? { ...fresh(lesson.lab), ...Object.fromEntries(set) } : {};
+  const values = lab ? settings(lesson.lab, given) : {};
   const turn = given.turn?.split(",").map(Number) ?? [];
   return {
     values,
