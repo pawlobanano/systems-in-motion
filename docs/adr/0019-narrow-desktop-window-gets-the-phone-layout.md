@@ -13,7 +13,7 @@ So a window with a fine pointer narrower than 1040 px gets the phone layout, in 
 ## Consequences
 
 - The numbers of the layout are in one place: the media of the `compact.css` link in `web/index.html`. The scripts ask the layout from the page (`room.js` `frame()`), not from the window width.
-- Inside `compact.css`, `(min-width: 700px) and (min-height: 501px), (pointer: fine) and (min-width: 700px), (pointer: fine) and (orientation: landscape)` holds the card form. A phone never gets it.
+- Inside `compact.css`, `(min-width: 700px) and (min-height: 501px), (pointer: fine) and (min-width: 700px), (pointer: fine) and (orientation: landscape)` holds the card form. A phone never gets it. From 700 to 799 px the settings of a lab have a row of their own under the buttons, as on a phone: in one row the last setting lies under the reset button. A window lower than 560 px keeps one row, because the scene needs the height.
 - A drag of the window edge across 1040 px switches the panels in one frame. `world.resize()` keeps the scene in its place on the screen at every resize and then glides to the new fit in 0.5 s. With reduced motion a change of the window size goes to the new fit in one step. Both paths draw the new frame at once, so the scene does not go dark.
 - A screen dialog in the card form covers the scene, so the scene sleeps while it is open, as in the phone layout.
 - A laptop with a touch screen reports a fine pointer, so a narrow window on it gets the mouse form.

@@ -1502,3 +1502,18 @@ body:has(.proof[open]) #grip {
 :root.drawer-open:not([data-sheet="peek"], .no-scene, .no-text):has(#time:not([hidden])) #brief {
   translate: 0 calc(-1 * clamp(0px, var(--clears) - (var(--sheet) - var(--peek)) / 2.5, var(--clears)));
 }
+
+@media (min-width: 700px) and (max-width: 799px) and (min-height: 560px) {
+  :root:has(#lab:not([hidden]) .settings) {
+    --dock: 104px;
+  }
+
+  .dock:has(#lab:not([hidden]) .settings) {
+    flex-wrap: wrap;
+  }
+
+  .dock:has(#lab:not([hidden]) .settings) .settings {
+    order: 2;
+    flex: 1 0 100%;
+  }
+}
