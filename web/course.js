@@ -27,10 +27,8 @@ export function course({ read, go, allow, calm, changed, offer, news }) {
   const astray = element("p", { className: "astray", id: "course-astray" });
   const rows = edged(element("div", { className: "course-rows" }));
   const dialog = element("dialog", { className: "course" }, veil);
-  const way = { dialog, shut: () => sink(), leaves: () => card.focus(), changed: () => resize() };
-  const renewal = offerButton({ look: "offer-row", offer: offer.version, ...way });
-  const invitation = offerButton({ look: "offer-link", offer: offer.invitation, ...way });
-  const card = element("div", { className: "course-card", tabIndex: -1, autofocus: true }, element("i", { className: "course-grip" }), astray, rows, renewal.node, foot);
+  const invitation = offerButton({ dialog, offer, shut: () => sink(), leaves: () => card.focus(), changed: () => resize() });
+  const card = element("div", { className: "course-card", tabIndex: -1, autofocus: true }, element("i", { className: "course-grip" }), astray, rows, foot);
   dialog.append(card);
   dialog.setAttribute("aria-describedby", "course-astray");
   document.body.append(dialog);
@@ -103,7 +101,6 @@ export function course({ read, go, allow, calm, changed, offer, news }) {
     list.forEach((row) => tell(row));
     fill(rows, ...list.map(({ node }) => node));
     colophon(foot, ui, { tie, leave: sink, offer: invitation, news });
-    renewal.draw();
     invitation.draw();
   }
 

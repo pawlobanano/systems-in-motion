@@ -71,6 +71,13 @@ function waits(worker) {
 
 const settle = () => new Promise((done) => setImmediate(done));
 
+const AWAY = 3000;
+const goes = (hidden) => {
+  page.hidden = hidden;
+  page.send("visibilitychange");
+};
+const rests = () => late.findLast((run) => run?.wait === AWAY);
+
 beforeEach((t) => {
   now = 1e12;
   late = [];
@@ -100,7 +107,7 @@ test("WebKit and the page of the program get no worker", async () => {
   for (const place of [{ vendor: "Apple Computer, Inc." }, { mark: {} }]) {
     const kept = start(place);
     await kept.start();
-    assert.deepEqual([log, kept.seeks(true), kept.waits()], [[], false, false]);
+    assert.deepEqual([log, kept.seeks(true)], [[], false]);
   }
 });
 
@@ -117,26 +124,22 @@ test("a browser with no workers, and one that refuses the worker, leave the page
   Object.defineProperty(globalThis, "navigator", { value: { vendor: "Google Inc." }, configurable: true });
   const kept = offline({ installed: () => true, able: () => free, leave() {} });
   await kept.start();
-  assert.deepEqual([log, kept.seeks(true), kept.waits()], [[], false, false]);
+  assert.deepEqual([log, kept.seeks(true)], [[], false]);
 });
 
 test("the first snapshot is no new version", async () => {
   registration.active = null;
-  const kept = start({ controlled: false });
-  await kept.start();
+  await start({ controlled: false }).start();
   waits(arrives());
-  assert.equal(kept.waits(), false);
+  goes(true);
+  assert.equal(rests(), undefined);
 });
 
-test("a new version tells the row when it waits, and a press takes it", async () => {
+test("a take ends when the new version is active, and the load goes to the wanted address", async () => {
   const kept = start();
-  const told = [];
-  kept.follow(() => told.push(kept.waits()));
   await kept.start();
   const worker = arrives();
-  assert.equal(kept.waits(), false);
   waits(worker);
-  assert.deepEqual([kept.waits(), told.at(-1)], [true, true]);
   let over = null;
   kept.take().then((taken) => (over = taken));
   assert.deepEqual(worker.said, ["take"]);
@@ -151,29 +154,29 @@ test("a new version tells the row when it waits, and a press takes it", async ()
   assert.deepEqual(log, [HERE, "reload"]);
 });
 
-test("a version that does not take over ends the wait and keeps the offer", async () => {
+test("a version that does not take over ends the wait, and the next absence tries again", async () => {
   for (const end of [() => late.at(-1)(), (worker) => worker.turn("redundant")]) {
     registration.waiting = new Worker("installed");
     const kept = start();
     await kept.start();
     const over = kept.take();
     end(registration.waiting);
-    assert.deepEqual([await over, kept.waits()], [false, true]);
+    assert.equal(await over, false);
+    late.length = 0;
+    goes(true);
+    assert.ok(rests());
   }
 });
 
-test("a version that waited before this start shows at once", async () => {
-  registration.waiting = new Worker("installed");
-  const kept = start();
-  await kept.start();
-  assert.equal(kept.waits(), true);
-});
-
-test("a window whose version another window replaced keeps the offer, and its press waits for nothing", async () => {
-  const kept = start();
-  await kept.start();
+test("a window whose version another window replaced loads at the next absence and sends no word", async () => {
+  await start().start();
+  log.length = 0;
   workers.send("controllerchange");
-  assert.deepEqual([kept.waits(), await kept.take()], [true, true]);
+  assert.deepEqual(log, []);
+  goes(true);
+  rests()();
+  await settle();
+  assert.deepEqual(log, ["leave"]);
 });
 
 test("a page that comes back asks for a new version one time an hour, and again after a dead network", async () => {
@@ -237,13 +240,6 @@ test("the search ends with no new version, with a broken one, with a dead networ
   assert.equal(await start().seek(), false);
 });
 
-const AWAY = 3000;
-const goes = (hidden) => {
-  page.hidden = hidden;
-  page.send("visibilitychange");
-};
-const rests = () => late.findLast((run) => run?.wait === AWAY);
-
 async function waiting() {
   registration.waiting = new Worker("installed");
   await start().start();
@@ -273,12 +269,10 @@ test("a version that comes while the reader is away takes over too", async () =>
 });
 
 test("a version that takes over at once, because no window has the old worker, comes at the next absence too", async () => {
-  const kept = start({ controlled: false });
-  await kept.start();
+  await start({ controlled: false }).start();
   const worker = arrives();
   worker.turn("activated");
   registration.installing = null;
-  assert.equal(kept.waits(), true);
   goes(true);
   rests()();
   await settle();
@@ -332,5 +326,7 @@ test("a window that still loads while another one takes the new version starts a
   log.length = 0;
   kept.take();
   workers.send("controllerchange");
-  assert.deepEqual([log, kept.waits()], [[], true]);
+  assert.deepEqual(log, []);
+  goes(true);
+  assert.ok(rests());
 });

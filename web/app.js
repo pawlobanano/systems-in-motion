@@ -701,8 +701,6 @@ function start() {
     staged: engine.staged,
     door,
     install,
-    kept,
-    renew: () => brings.ask(kept.take, (taken) => (taken ? kept.load(returns.keep()) : stack.browse())),
     asked: () => taught.did("install"),
     preview: () => preview(radial.items(), engine.lens),
   });

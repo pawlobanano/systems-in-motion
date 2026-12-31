@@ -6,7 +6,6 @@ import { UI } from "../web/words.js";
 let own;
 let log;
 let late;
-let version;
 let invitation;
 
 const phone = { share: null };
@@ -19,16 +18,14 @@ function device({ share, writes = true }) {
 
 beforeEach(() => {
   log = [];
-  own = { way: "", waits: false, taken: true, inside: false };
+  own = { way: "", taken: true, inside: false };
   late = [];
-  ({ version, invitation } = offers({
+  invitation = offers({
     words: { ui: UI.pl, tie: (text) => text },
     install: { way: () => own.way, inside: () => own.inside, follow: () => log.push("installation"), ask: async () => own.taken },
-    kept: { waits: () => own.waits, follow: () => log.push("version") },
-    renew: () => log.push("renew"),
     asked: () => log.push("asked"),
     steps: () => log.push("steps"),
-  }));
+  });
 });
 
 const leave = (then) => {
@@ -43,14 +40,6 @@ test("the link offers the installation in the words of this browser, and nothing
   assert.deepEqual(invitation.read(), { glyph: "install", name, line: anywhere });
   own.way = "iphone";
   assert.deepEqual(invitation.read(), { glyph: "install", name, line: apart });
-});
-
-test("the row offers a new version only while one waits", () => {
-  assert.equal(version.read(), null);
-  own.waits = true;
-  assert.deepEqual(version.read(), { glyph: "renew", ...UI.pl.update });
-  version.press(leave);
-  assert.deepEqual(log, ["leave", "renew"]);
 });
 
 test("a press asks the browser, and the list closes only when the reader agrees", async () => {
@@ -73,10 +62,9 @@ test("in Safari the list closes and the steps open", () => {
   assert.deepEqual(log, ["asked", "leave", "steps"]);
 });
 
-test("each place hears of its own offer", () => {
+test("the link hears when the browser gives its offer or takes it back", () => {
   invitation.follow(() => {});
-  version.follow(() => {});
-  assert.deepEqual(log, ["installation", "version"]);
+  assert.deepEqual(log, ["installation"]);
 });
 
 const { share } = UI.pl.outline;

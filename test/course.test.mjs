@@ -117,12 +117,11 @@ const { VERSION } = await import("../web/version.js");
 let here = { lab: false, lesson: lessons[1], index: 1 };
 const gone = [];
 let told = 0;
-const offered = () => {
-  const offer = { shown: null, heard: [], pressed: [], read: () => offer.shown, follow: (run) => offer.heard.push(run), press: (leave) => offer.pressed.push(leave) };
-  return offer;
-};
-const offer = { version: offered(), invitation: offered() };
-const tell = ({ heard }) => heard.forEach((run) => run());
+const offer = { shown: null, heard: [], pressed: [], read: () => offer.shown, follow: (run) => offer.heard.push(run), press: (leave) => offer.pressed.push(leave) };
+function tell(shown) {
+  offer.shown = shown;
+  offer.heard.forEach((run) => run());
+}
 const read = ({ id, steps }) => steps.map((_, i) => id === here.lesson.id && i === 0);
 const sheet = course({ read: () => ({ lang: "pl", ui: UI.pl, here, read, tie: (text) => text }), go: (place) => gone.push(href(place)), allow: () => true, calm: () => false, changed() {}, offer, news: () => (told += 1) });
 const dialog = document.body.children[0];
@@ -167,50 +166,43 @@ test("the sheet has each step and each lab, the present step, the read steps and
   assert.equal(told, 1);
 });
 
-test("a new version stands in its own row above the foot, the installation in the foot, and each one goes away with its offer", () => {
+test("the link of the installation stands in the foot, and it goes away with the offer", () => {
   sheet.open();
-  const [row] = dialog.all("offer-row");
   const [link] = dialog.all("offer-link");
-  assert.equal(card.children.indexOf(row), card.children.length - 2);
   assert.ok(card.children.at(-1).contains(link));
-  for (const [node, own] of [[row, offer.version], [link, offer.invitation]]) {
-    const [, name, line] = node.children;
-    const now = (shown) => {
-      own.shown = shown;
-      tell(own);
-      return [node.hidden, name.textContent, line.textContent];
-    };
-    assert.equal(node.hidden, true);
-    assert.deepEqual(now({ glyph: "install", name: "one", line: "two" }), [false, "one", "two"]);
-    assert.deepEqual([row, link].map(({ hidden }) => hidden), [node !== row, node !== link]);
-    node.focus();
-    assert.equal(now(null)[0], true);
-    assert.equal(document.activeElement, card);
-  }
+  const [, name, line] = link.children;
+  const now = (shown) => {
+    tell(shown);
+    return [link.hidden, name.textContent, line.textContent];
+  };
+  assert.equal(link.hidden, true);
+  assert.deepEqual(now({ glyph: "install", name: "one", line: "two" }), [false, "one", "two"]);
+  link.focus();
+  assert.equal(now(null)[0], true);
+  assert.equal(document.activeElement, card);
 });
 
 test("the hint opens the sheet at the link of the installation, and at the present step when the link is gone", () => {
   const [link] = dialog.all("offer-link");
-  offer.invitation.shown = { glyph: "install", name: "one", line: "two" };
+  offer.shown = { glyph: "install", name: "one", line: "two" };
   sheet.open("install");
   assert.equal(document.activeElement, link);
   assert.ok(link.names.has("sought"));
   for (const { type, run } of link.inside) if (type === "blur") run();
   assert.ok(!link.names.has("sought"));
   sheet.close();
-  offer.invitation.shown = null;
+  offer.shown = null;
   sheet.open("install");
   assert.equal(document.activeElement.ariaCurrent, "step");
 });
 
 const grow = (tall, shown) => {
   card.offsetHeight = tall;
-  offer.version.shown = shown;
-  tell(offer.version);
+  tell(shown);
 };
 
-test("the sheet takes its new height when the row comes or goes while it is open", () => {
-  const shown = { glyph: "renew", name: "one", line: "two" };
+test("the sheet takes its new height when the link comes or goes while it is open", () => {
+  const shown = { glyph: "install", name: "one", line: "two" };
   sheet.open();
   grow(TALL + 60, shown);
   settle();
@@ -226,13 +218,13 @@ test("the sheet takes its new height when the row comes or goes while it is open
   grow(TALL, null);
 });
 
-test("a finger that roams over the lessons keeps its place when the row comes", () => {
+test("a finger that roams over the lessons keeps its place when the link comes", () => {
   sheet.pull({ pointerId: 1, clientX: 40, clientY: 780, timeStamp: now });
   move([40, 780], [40, 420], 20);
   move([40, 420], [150, 420]);
   settle();
   shift = -ROW;
-  grow(TALL + 60, { glyph: "renew", name: "one", line: "two" });
+  grow(TALL + 60, { glyph: "install", name: "one", line: "two" });
   move([150, 420], [151, 420], 1);
   fire("pointerup", 151, 420);
   assert.deepEqual(gone, [`#/${lessons[2].id}/3`]);
@@ -240,12 +232,12 @@ test("a finger that roams over the lessons keeps its place when the row comes", 
   grow(TALL, null);
 });
 
-test("a press on the update row closes the sheet first, and then the new version loads", () => {
+test("a press on the link closes the sheet first, and then the steps of the installation open", () => {
   sheet.open();
   settle();
-  dialog.all("offer-row")[0].onclick();
+  dialog.all("offer-link")[0].onclick();
   const log = [];
-  offer.version.pressed.pop()(() => log.push(dialog.open));
+  offer.pressed.pop()(() => log.push(dialog.open));
   assert.deepEqual(log, []);
   settle();
   assert.deepEqual(log, [false]);
@@ -418,13 +410,9 @@ test("the line on what breaks fits one row of a phone in both languages", () => 
 test("a screen reader hears what the press on the link in the foot did, and nothing else", () => {
   sheet.open();
   const heard = () => dialog.all("voice").map(({ textContent }) => textContent).filter(Boolean);
-  const { invitation } = offer;
-  invitation.shown = { glyph: "link", name: "one", line: "" };
-  tell(invitation);
+  tell({ glyph: "link", name: "one", line: "" });
   assert.deepEqual(heard(), []);
-  invitation.shown = { glyph: "check", name: "two", line: "", told: true };
-  tell(invitation);
+  tell({ glyph: "check", name: "two", line: "", told: true });
   assert.deepEqual(heard(), ["two"]);
-  invitation.shown = null;
-  tell(invitation);
+  tell(null);
 });

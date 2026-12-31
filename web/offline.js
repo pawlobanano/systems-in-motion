@@ -13,7 +13,6 @@ const reloaded = () => performance.getEntriesByType("navigation")[0]?.type === "
 export function offline({ installed, able, leave }) {
   const { serviceWorker, storage, vendor } = navigator;
   const workers = vendor === APPLE || document.querySelector('meta[name="check"]') ? undefined : serviceWorker;
-  const heard = new Set();
   let own = null;
   let asked = Date.now();
   let replaced = false;
@@ -22,12 +21,7 @@ export function offline({ installed, able, leave }) {
   let timer = 0;
 
   const waits = () => replaced || Boolean(own?.waiting && own.active);
-  const hear = (worker) => worker?.addEventListener("statechange", tell);
-
-  function tell() {
-    heard.forEach((run) => run());
-    rest();
-  }
+  const hear = (worker) => worker?.addEventListener("statechange", rest);
 
   function rest() {
     clearTimeout(timer);
@@ -53,7 +47,7 @@ export function offline({ installed, able, leave }) {
       if (own.active) overtakes(own.installing);
       hear(own.installing);
     });
-    tell();
+    rest();
   }
 
   async function ask() {
@@ -75,7 +69,7 @@ export function offline({ installed, able, leave }) {
   workers?.addEventListener("controllerchange", () => {
     if (!begun && !taking) return location.reload();
     replaced = true;
-    tell();
+    rest();
   });
   document.addEventListener("visibilitychange", () => {
     rest();
@@ -83,8 +77,6 @@ export function offline({ installed, able, leave }) {
   });
 
   return {
-    follow: (run) => heard.add(run),
-    waits,
     async start() {
       begun = true;
       if (!workers || !(installed() || workers.controller)) return;

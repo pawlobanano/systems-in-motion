@@ -386,11 +386,7 @@ _Avoid_: install banner, install row, PWA prompt
 
 **Silent change**:
 The change of an installed course to a new version while it is out of sight. The page loads one time, and the reader comes back to the same second and the same line.
-_Avoid_: auto update, refresh
-
-**Update row**:
-The row in the lesson menu and in the lesson sheet that says that a new version of the course waits. It does not scroll with the lessons. A press does the change at once.
-_Avoid_: update banner, toast
+_Avoid_: auto update, refresh, update row
 
 **News card**:
 The card that the version in the foot of the lesson list opens. It has one to three lines about the last version that a reader can notice.

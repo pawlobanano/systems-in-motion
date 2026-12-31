@@ -31,10 +31,10 @@ A worker is a promise with no end date. It answers for the site before the site 
 
 - The browser looks for a new `worker.js` at each start. The page also asks when it comes back to the front after an hour or more. An application on a phone wakes from memory and can stay open for weeks.
 - The new version fills its own snapshot and then waits. It takes over by itself when all windows of the course are closed.
-- **The version changes while nobody looks.** When the page is out of sight for 3 seconds and a version waits, the page sends the word `take` to the waiting worker and loads again one time. Nothing tells of it. A page in sight never loads again without a press.
+- **The version changes while nobody looks.** When the page is out of sight for 3 seconds and a version waits, the page sends the word `take` to the waiting worker and loads again one time. Nothing tells of it. A page in sight never loads again by itself.
 - **The change loses nothing.** The next section says how, and when it waits.
-- While a version waits, a row in the lesson list says so. A press does the same change at once. The row is the way out for a reader whose page never goes out of sight.
-- The new worker takes over when the old one has no more work. This takes about a second, but on a busy computer Chrome 159 took 30 seconds. So the page shows the sign that a lesson loads, and it waits 35 seconds at most. Then the list opens again with the row. A reader who goes to another place ends the wait.
+- A page that never goes out of sight keeps its version until its window closes. The reader misses nothing by that.
+- The new worker takes over when the old one has no more work. This takes about a second, but on a busy computer Chrome 159 took 30 seconds. So the page waits 35 seconds at most. After that the next absence tries again.
 - An old page sends `take` to a newer worker. So each future worker must know this word.
 - One change replaces the version for all windows. Another window in sight keeps its loaded page, and it loads again when it goes out of sight.
 - **A window that still loads during a change starts again.** Its first files come from the old version and its last ones from the new version, and such a mix can stop the page. The head of `index.html` looks for this until the text stands, and `web/offline.js` until the scene stands.
@@ -68,7 +68,7 @@ The version in the foot of the lesson list opens a card over the list. The card 
 
 A shared address works ([ADR 0025](0025-a-link-opens-a-moment.md)), also when it names a lesson that is newer than the snapshot. So the page looks for a new version before it says that the address is not in the course. It shows the last place of the reader and the sign that a lesson loads.
 
-- With a new version, the page takes it and loads again at the wanted address. The reader asked for this address, so this load needs no press. The sign stays until the new worker takes over, with the same limit as for the row.
+- With a new version, the page takes it and loads again at the wanted address. The reader asked for this address, so the page loads in sight here. The sign stays until the new worker takes over, 35 seconds at most.
 - With no new version, the sentence comes after one answer of the network. A dead network fails at once, and one that never answers gets 4 seconds. The files of a new version get 30 seconds.
 - After that load the page does not look again, so it cannot go round in a circle.
 - A reader who goes to another place in the meantime ends the search. The page then stays there, also when the new worker takes over later.
@@ -97,7 +97,7 @@ A browser can delete the data of a site when the device is full. In the applicat
 - The list as a file of the repository: rejected. Each edit of `web/` then needs a command, and a copy of the course with another address breaks its own list with no sign.
 - `skipWaiting()` at the installation: rejected. An open page of the old version then gets files of the new one.
 - A message or a window about a new version: rejected. The version does not matter in the middle of a lesson, and a message asks for the attention that the silent change saves.
-- Only the row, with no silent change: rejected. A version then waits until the reader opens the list, and a phone can show the old one for weeks.
+- A row in the lesson list that offers the new version: rejected. The reader comes to learn and not to look after an application. Alone, the row also leaves the old version on a phone for weeks. Beside the silent change it has no job.
 - A load at the start, before the reader does anything: rejected. The files need some seconds, and the reader reads by then.
 - A lock between the windows, so that only the last one changes: rejected. A forgotten tab would then keep the application on the old version.
 - A wait while a lab is changed or a moment is held: rejected, where an address can hold them. Many readers leave in a pause, and the version would wait for good.

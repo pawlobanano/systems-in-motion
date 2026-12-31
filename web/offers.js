@@ -2,18 +2,12 @@ import { course, pass } from "./share.js";
 
 const SAID = 2000;
 
-export function offers({ words, install, kept, renew, asked, steps }) {
+export function offers({ words, install, asked, steps }) {
   const { tie } = words;
   const said = (glyph, name, line = "") => ({ glyph, name: tie(name), line: tie(line) });
   const heard = new Set();
   let result = "";
   let timer = 0;
-
-  const version = {
-    read: () => (kept.waits() ? said("renew", words.ui.update.name, words.ui.update.line) : null),
-    follow: (run) => kept.follow(run),
-    press: (leave) => leave(renew),
-  };
 
   function tell(next) {
     result = next;
@@ -48,7 +42,8 @@ export function offers({ words, install, kept, renew, asked, steps }) {
   };
 
   const present = () => (install.inside() ? sharing : installation);
-  const invitation = {
+
+  return {
     read: () => present().read(),
     follow(run) {
       heard.add(run);
@@ -56,6 +51,4 @@ export function offers({ words, install, kept, renew, asked, steps }) {
     },
     press: (leave, box) => present().press(leave, box),
   };
-
-  return { version, invitation };
 }

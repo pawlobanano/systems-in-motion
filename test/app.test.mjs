@@ -52,11 +52,10 @@ test("an address of no lesson opens the list and leaves the bar", () => {
   assert.ok(!list.open);
 });
 
-test("in the lesson menu the update row stands still, and the link of the installation scrolls with the foot", () => {
+test("in the lesson menu the link of the installation scrolls with the foot", () => {
   key("/");
   const menu = document.body.children.find((at) => at.classes?.has("outline"));
-  const [pane, foot, row, link] = ["outline-pane", "outline-foot", "offer-row", "offer-link"].map((name) => menu.all().find((at) => at.classes.has(name)));
-  assert.ok(row && !pane.contains(row));
+  const [pane, foot, link] = ["outline-pane", "outline-foot", "offer-link"].map((name) => menu.all().find((at) => at.classes.has(name)));
   assert.ok(pane.contains(foot) && foot.contains(link));
   menu.close();
 });

@@ -21,7 +21,7 @@ Each module of `web/` has one job ([ADR 0015](adr/0015-small-modules-with-one-jo
 | `web/touch.css` | The touch rules: 44 px touch zones in the phone layout, no hover and no key hints. |
 | `web/course.css` | The lesson sheet. |
 | `web/first.css` | The opening, the last page, the links of the way on and the look of a hint. |
-| `web/install.css` | The link in the foot, the update row, the install card and the news card. |
+| `web/install.css` | The link in the foot, the install card and the news card. |
 | `web/lines.css`, `web/pin.css`, `web/hold.css`, `web/compare.css`, `web/press.css`, `web/ending.css`, `web/encore.css` | The look of the modules with these names: the lines, the facts card, the ring on a thing, the comparison, the press, the main button at the end of a story, and the circle with its blur. |
 | `web/still-*.webp` | The first frame of the opening, out of focus. It stands in the place of the scene until the engine is in. |
 | `web/preview.jpg`, `web/favicon.svg` | The picture of a link to the page, 1200 x 630, and the icon. |
@@ -342,14 +342,14 @@ The glass wheel over the scene.
 | `top.js` | Writes the top bar, and hides the icons of the two modes when they cut the lesson name. | `squeeze`, `top` | `app.js` | `top.test.mjs` |
 | `choice.js` | A value button of the top bar with its list of options, which can end with a switch, the switch row, and the icon buttons. | `tool`, `toggle`, `choice` | `switches.js`, `top.js` |  |
 | `tray.js` | Opens and closes the menus of the top bar: the option lists and the menu `[☰]`. | `tray` | `app.js` | `tray.test.mjs` |
-| `outline.js` | The lesson menu. The foot with the sentence about the course, the install link and the author stands after the last lesson and scrolls with the list. The update row and the switch of the shortcuts stand under them and do not scroll. | `outline` | `layers.js` |  |
+| `outline.js` | The lesson menu. The foot with the sentence about the course, the install link and the author stands after the last lesson and scrolls with the list. The switch of the shortcuts stands under them and does not scroll. | `outline` | `layers.js` |  |
 | `search.js` | The search rules of the lesson menu: a hit in a title comes before a hit in a summary or in a step text. | `find` | `outline.js` | `search.test.mjs` |
 | `colophon.js` | The foot of the lesson menu and of the lesson sheet: the sentence about the course, the author, the version and the link to the code. | `REPOSITORY`, `AUTHOR`, `colophon` | `course.js`, `news-card.js`, `outline.js` | `site.test.mjs` |
 | `version.js` | The version of the course. | `VERSION` | `colophon.js` | `course.test.mjs`, `share.test.mjs`, `version.test.mjs` |
 | `install.js` | Keeps the offer of the browser to install the course, and says if the page can be installed now, how, if the course is installed, and if this is its own window. | `install` | `app.js` | `install.test.mjs` |
 | `safari.js` | Tells Safari on an iPhone, an iPad and a Mac from all other browsers. | `safari` | `install.js` | `safari.test.mjs` |
-| `offer-button.js` | The button for an offer in the lesson menu and in the lesson sheet, in two looks: the update row and the link in the foot. | `offerButton` | `course.js`, `outline.js` |  |
-| `offers.js` | Says what the update row and the link in the foot offer, and what a press on each one does. The link installs the course, and in the installed course it passes the course on. | `offers` | `layers.js` | `offers.test.mjs` |
+| `offer-button.js` | The link in the foot of the lesson menu and of the lesson sheet. | `offerButton` | `course.js`, `outline.js` |  |
+| `offers.js` | Says what the link in the foot offers, and what a press on it does. The link installs the course, and in the installed course it passes the course on. | `offers` | `layers.js` | `offers.test.mjs` |
 | `install-card.js` | The install card with the steps for Safari. | `installCard` | `layers.js` |  |
 | `news-card.js` | The card with what is new, which the version opens. | `newsCard` | `layers.js` |  |
 | `news.js` | The lines of that card, in both languages, with their version and date. | `NEWS` | `news-card.js` | `share.test.mjs` |

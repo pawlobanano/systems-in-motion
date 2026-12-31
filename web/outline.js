@@ -22,11 +22,9 @@ export function outline(read, closed, letters, offer, news) {
   const names = element("span");
   const toggle = element("button", { type: "button", className: "outline-letters", role: "switch", onclick: () => flip() }, names, state);
   const dialog = element("dialog", { className: "outline" });
-  const way = { dialog, shut: () => frame.close(), leaves: () => field.focus() };
-  const renewal = offerButton({ look: "offer-row", offer: offer.version, ...way });
-  const invitation = offerButton({ look: "offer-link", offer: offer.invitation, ...way });
+  const invitation = offerButton({ dialog, offer, shut: () => frame.close(), leaves: () => field.focus() });
   const pane = element("div", { className: "outline-pane" }, astray, list, status, foot);
-  dialog.append(element("div", { className: "outline-box" }, element("label", { className: "outline-field" }, icon("search"), field), shut, pane, renewal.node, element("footer", { className: "outline-keys" }, keys, toggle)));
+  dialog.append(element("div", { className: "outline-box" }, element("label", { className: "outline-field" }, icon("search"), field), shut, pane, element("footer", { className: "outline-keys" }, keys, toggle)));
   dialog.setAttribute("aria-describedby", "outline-astray");
   document.body.append(dialog);
   let context = null;
@@ -125,7 +123,6 @@ export function outline(read, closed, letters, offer, news) {
     field.ariaLabel = context.text.search;
     field.placeholder = context.text.search;
     colophon(foot, context.ui, { tie: context.tie, leave: () => frame.close(), offer: invitation, news });
-    renewal.draw();
     invitation.draw();
     keys.textContent = context.text.keys;
     names.textContent = context.text.letters;

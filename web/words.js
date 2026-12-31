@@ -125,7 +125,6 @@ export const UI = {
       off: "wył.",
     },
     news: { name: "Co nowego", version: "Wersja", all: "Wszystkie wersje (po angielsku)" },
-    update: { name: "Nowa wersja kursu", line: "Wczytaj ją teraz i wróć w to samo miejsce" },
     install: {
       name: "Zainstaluj kurs",
       anywhere: "działa też bez internetu",
@@ -505,7 +504,6 @@ export const UI = {
       off: "off",
     },
     news: { name: "What is new", version: "Version", all: "All versions" },
-    update: { name: "New version of the course", line: "Load it now and keep your place" },
     install: {
       name: "Install the course",
       anywhere: "it works offline too",

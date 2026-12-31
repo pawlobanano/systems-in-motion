@@ -4,6 +4,7 @@ import { beforeEach, test } from "node:test";
 const NEW = "#/a-new-lesson/2";
 const HERE = "#/thundering-herd/2";
 const LAB = "#/load-balancing/lab";
+const AWAY = 3000;
 
 class Target {
   heard = {};
@@ -25,14 +26,13 @@ Object.defineProperty(globalThis, "navigator", { value: { vendor: "", userAgent:
 const { box, go, key, run } = await import("./page.mjs");
 const { UI } = await import("../web/words.js");
 const late = [];
-Object.assign(globalThis, { setTimeout: (run) => late.push(run) });
+Object.assign(globalThis, { setTimeout: (run, wait) => late.push(Object.assign(run, { wait })) });
 location.reload = () => log.push(["load", location.hash]);
 
 const settled = () => new Promise(setImmediate);
 const words = (root) => [root.textContent, ...root.children.flatMap(words)].filter(Boolean);
 const signs = () => document.body.children.filter((at) => at.classes?.has("sleep")).flatMap(words);
 const list = document.body.children.find((at) => at.classes?.has("outline"));
-const row = () => list.all().find((at) => at.classes.has("offer-row"));
 
 function newVersion() {
   const worker = Object.assign(new Target(), { state: "installed", postMessage: (word) => log.push(word) });
@@ -67,7 +67,7 @@ test("a new version that never takes over ends in the sentence that the address 
   assert.ok(!list.open);
   late.at(-1)();
   await settled();
-  assert.deepEqual([list.open, signs(), log, row().hidden], [true, [], ["take"], false]);
+  assert.deepEqual([list.open, signs(), log], [true, [], ["take"]]);
   assert.ok(list.all().find(({ id }) => id === "outline-astray").textContent);
 });
 
@@ -90,25 +90,22 @@ test("a reader who goes on before the search ends does not take the new version"
   assert.deepEqual(log, []);
 });
 
-test("a press on the row waits under the same sign, and opens the list again when nothing comes", async () => {
+test("out of sight the page takes the new version with no sign, and loads at the address of what is on the screen", async () => {
   const turn = newVersion();
-  const press = async () => {
-    key("/");
-    row().onclick();
-    list.send("close");
-    await settled();
+  const look = (hidden) => {
+    document.hidden = hidden;
+    document.send("visibilitychange");
   };
-  await press();
-  assert.deepEqual([log, signs()], [["take"], [UI.pl.opens]]);
-  late.at(-1)();
+  look(true);
+  late.findLast(({ wait }) => wait === AWAY)();
   await settled();
-  assert.deepEqual([list.open, signs()], [true, []]);
-  list.close();
-  await press();
+  assert.deepEqual([log, signs().includes(UI.pl.opens)], [["take"], false]);
   turn("activated");
   await settled();
-  assert.deepEqual(log, ["take", "take", ["load", `${HERE}?at=start&view=45`]]);
+  assert.deepEqual(log, ["take", ["load", `${HERE}?at=start&view=45`]]);
   assert.equal(JSON.parse(sessionStorage.getItem("sim:return")).address, `${HERE}?at=start&view=45`);
+  look(false);
+  dispatchEvent({ type: "scroll" });
 });
 
 test("the hint of the installation comes one time ever, so it waits while the new version loads", async (t) => {

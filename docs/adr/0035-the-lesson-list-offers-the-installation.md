@@ -24,7 +24,6 @@ The link shows only while a press on it leads to an installation. `web/install.j
 - `appinstalled` takes the link away. A change of `display-mode` does too, because Chrome on a computer moves the open tab into the new window with no reload. `fullscreen` is not in the test: Firefox gives this mode to a normal window on the full screen.
 - An iPad says that it is a Mac. Only its touch points tell them apart (`web/safari.js`).
 - The words after the dot say what the reader gets in this browser. Safari has only the window, so they make no other promise there ([ADR 0036](0036-an-installed-course-keeps-a-snapshot.md)).
-- A new version has a row of its own, and it does not scroll with the lessons. In the lesson sheet it stands above the foot, in the lesson menu under it. It comes seldom, and it is useful at that moment, so it may take the room.
 
 ## The card for Safari
 

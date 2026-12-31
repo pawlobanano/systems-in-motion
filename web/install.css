@@ -1,26 +1,3 @@
-.offer-row {
-  flex: none;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 1px 12px;
-  width: 100%;
-  margin-top: auto;
-  padding: 11px 20px;
-  border: 0;
-  border-top: 1px solid var(--line);
-  background: none;
-  color: var(--muted);
-  text-align: left;
-}
-
-.offer-row:not([hidden]) + .outline-foot {
-  margin-top: 0;
-}
-
-.offer-row:focus-visible {
-  outline-offset: -2px;
-}
-
 .offer-link {
   display: flex;
   align-items: center;
@@ -65,38 +42,7 @@
   outline-offset: 0;
 }
 
-.offer-row .offer-tile {
-  grid-row: 1 / span 2;
-  align-self: center;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  background: var(--tint);
-  color: var(--word);
-}
-
-.offer-row svg {
-  width: 19px;
-  height: 19px;
-}
-
-.offer-row b {
-  color: var(--text);
-  font: 600 15px/20px var(--sans);
-  letter-spacing: -0.01em;
-}
-
-.offer-row small {
-  font: 400 13px/18px var(--sans);
-}
-
 @media (hover: hover) {
-  .offer-row:hover {
-    background: color-mix(in srgb, var(--text) 5%, transparent);
-  }
-
   .offer-link:hover {
     color: var(--text);
   }

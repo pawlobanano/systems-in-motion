@@ -1,12 +1,12 @@
 import { element, fill } from "./dom.js";
 import { icon } from "./icons.js";
 
-export function offerButton({ look, dialog, offer, shut, leaves, changed = () => {} }) {
-  const tile = element("span", { className: "offer-tile" });
+export function offerButton({ dialog, offer, shut, leaves, changed = () => {} }) {
+  const tile = element("span");
   const name = element("b");
   const line = element("small");
   const heard = element("span", { className: "voice", role: "status" });
-  const node = element("button", { type: "button", className: look, hidden: true, onclick: () => offer.press(leave, dialog) }, tile, name, line);
+  const node = element("button", { type: "button", className: "offer-link", hidden: true, onclick: () => offer.press(leave, dialog) }, tile, name, line);
 
   function leave(then) {
     if (then) dialog.addEventListener("close", then, { once: true });

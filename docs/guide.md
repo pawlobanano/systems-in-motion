@@ -39,7 +39,7 @@ You can install the course as an application, with its own icon and its own wind
 
 After the installation the browser loads all files of the course to the device. From then on the course works with no network. Safari is the exception: there the application needs the network.
 
-A new version comes by itself. The course loads it in the background and changes to it while the course is out of sight. You come back to the same step and the same second. The change waits while a menu, a card or a comparison is open. The row "New version of the course" in the lesson list does the change at once. [ADR 0036](adr/0036-an-installed-course-keeps-a-snapshot.md) gives the rules.
+A new version comes by itself. The course loads it in the background and changes to it while the course is out of sight. You come back to the same step and the same second. The change waits while a menu, a card or a comparison is open. [ADR 0036](adr/0036-an-installed-course-keeps-a-snapshot.md) gives the rules.
 
 After the first finished lesson one hint names the way to the link. It comes one time, and a press on it goes there. In the installed course "Share the course" stands in the place of the link. The foot of the lesson list shows the version of the course. A press on it opens a card with what is new. [ADR 0035](adr/0035-the-lesson-list-offers-the-installation.md) gives the rules of the link, and [ADR 0036](adr/0036-an-installed-course-keeps-a-snapshot.md) those of the offline use.
 
@@ -68,7 +68,7 @@ After the first finished lesson one hint names the way to the link. It comes one
 | `←` `→` `Home` `End` on the grip of the rod | Move the border between the two settings. |
 | Hold the mouse button or `Space` on a setting that is off | Show that setting at the same second. The release brings the chosen one back. |
 | `F` | Large scene on or off. The scene gets the full window, and the bars step back after 2 seconds with no use. The pointer at the top or bottom edge, a finger or `Tab` to a button brings them back. In the phone layout, the text panel goes between peek and half. |
-| `/` | The lesson menu with search. Each lesson has one small square for each step, in the colour of its chapter. A full square is a step that the reader opened. `Tab` goes from the search field to the foot under the last lesson: the opening, the installation, the author, the version and the code. Then it goes to the update row. |
+| `/` | The lesson menu with search. Each lesson has one small square for each step, in the colour of its chapter. A full square is a step that the reader opened. `Tab` goes from the search field to the foot under the last lesson: the opening, the installation, the author, the version and the code. |
 | `Tab` to the last row, then `Space`, in the lesson menu | Turns the shortcuts of one character off or on: `R`, `L`, `F`, `C`, `E`, `Q`, `/`, `?`, `,` and `.`. |
 | Hold `Q`, or hold the right mouse button on the scene | The scene menu (a wheel). A quick press leaves it open. The pie button in the top bar opens it too. On a phone the pie row of the menu opens it. |
 | `?`, or the `?` button | The card with all keys and the gestures of the mouse and the trackpad. It has a button that shows the scene menu again. On a phone the button opens the gesture card. |

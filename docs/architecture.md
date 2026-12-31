@@ -147,13 +147,13 @@ sequenceDiagram
   W->>N: is there a new worker.js?
   Note over W: the new version fills its snapshot and waits
   W-->>P: a new version waits
-  Note over P: out of sight for 3 seconds, or a press on the update row
+  Note over P: out of sight for 3 seconds
   P->>W: take over
   W-->>P: the new version is active
   Note over P: one load at the address of what is on the screen
 ```
 
-`comeback.js` keeps what the address does not hold, for example the place in the text, and says when the change must wait. `offers.js` says what the update row and the place of the install link show, and what a press on them does. The version in the foot of the list opens the card of `news-card.js` with the lines of `news.js`. `tools/site.mjs` writes the list of files at the publication, so the worker of the repository has an empty list and keeps nothing.
+`comeback.js` keeps what the address does not hold, for example the place in the text, and says when the change must wait. `offers.js` says what the place of the install link shows, and what a press on it does. The version in the foot of the list opens the card of `news-card.js` with the lines of `news.js`. `tools/site.mjs` writes the list of files at the publication, so the worker of the repository has an empty list and keeps nothing.
 
 ## Languages
 

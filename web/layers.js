@@ -13,7 +13,7 @@ import { overlays } from "./overlays.js";
 import { href } from "./place.js";
 import { proof } from "./proof.js";
 
-export function layers({ prefs, spot, shortcuts, touch, coarse, calm, space, face, shapes, model, encore, tray, wheel, turn, quiet, changed, staged, door, preview, install, kept, renew, asked }) {
+export function layers({ prefs, spot, shortcuts, touch, coarse, calm, space, face, shapes, model, encore, tray, wheel, turn, quiet, changed, staged, door, preview, install, asked }) {
   const { current, read } = spot;
   const tour = guide({
     allow: () => stack.open("tour"),
@@ -24,7 +24,7 @@ export function layers({ prefs, spot, shortcuts, touch, coarse, calm, space, fac
   });
   const show = staged(() => tour.show());
   const manual = installCard(() => ({ way: install.way(), text: prefs.ui.install, tie: prefs.tie, close: prefs.ui.proof.close }), changed);
-  const offer = offers({ words: prefs, install, kept, renew, asked, steps: () => cover(manual, "install") });
+  const offer = offers({ words: prefs, install, asked, steps: () => cover(manual, "install") });
   const news = newsCard(() => prefs, changed);
   const tellNews = () => cover(news, "news");
   const list = outline(
