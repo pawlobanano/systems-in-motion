@@ -99,7 +99,7 @@ test("the list of the course holds each file that the page can ask for, and leav
   const { FILES } = stamp(file(hash, "worker.js"));
   const all = files(hash).map((name) => (name === "index.html" ? "./" : name));
   const left = all.filter((name) => !FILES[name]);
-  assert.deepEqual(left.filter((name) => !/(^|\/)(\.|LICENSE|OFL-)/.test(name)), ["preview.jpg", "screen-narrow.jpg", "screen-wide.jpg", "worker.js"]);
+  assert.deepEqual(left.filter((name) => !/(^|\/)(\.|LICENSE|OFL-)/.test(name)), ["preview.jpg", "screen-narrow-breaker.jpg", "screen-narrow-herd.jpg", "screen-narrow.jpg", "screen-wide.jpg", "worker.js"]);
   assert.ok(Object.keys(FILES).every((name) => /^[\w./-]+$/.test(name)));
   const page = readFileSync(join(root, "web/index.html"), "utf8");
   const styles = all.filter((name) => name.endsWith(".css")).map((name) => file(hash, name)).join("");

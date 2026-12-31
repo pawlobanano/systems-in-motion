@@ -30,7 +30,7 @@ Each module of `web/` has one job ([ADR 0015](adr/0015-small-modules-with-one-jo
 | `web/.nojekyll` | An empty file. With it GitHub Pages sends the files as they are. |
 | `web/fonts/`, `web/libs/` | Work of other people, as published. [CREDITS.md](../CREDITS.md) gives the versions and the licences. |
 | `test/*.test.mjs` | The Node tests. The other files of `test/` are their helpers: `page.mjs` runs the whole page with a false document, `three.mjs` finds three.js for Node, `lessons.mjs` loads all lessons, `colour.mjs` measures colours, `rules.mjs` holds the rules of each story, and the `*-rival.mjs` files are second models of the labs that check the first ones. |
-| `tools/` | `look.mjs` takes pictures, with `shots.mjs`, `serve.mjs` and `chrome.mjs`. `still.mjs` makes the pictures of the scene that the site carries as files, `site.mjs` the commit that goes out, with `leaving.js` for a version with no worker, and `icon.mjs` the icons of the application. `map.mjs` writes the columns of this map. |
+| `tools/` | `look.mjs` takes pictures, with `shots.mjs`, `serve.mjs` and `chrome.mjs`. `still.mjs` makes the pictures of the scene that the site carries as files, with `studio.mjs`. `site.mjs` makes the commit that goes out, with `leaving.js` for a version with no worker, and `icon.mjs` the icons of the application. `map.mjs` writes the columns of this map. |
 
 ## The page
 

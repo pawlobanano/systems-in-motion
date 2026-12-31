@@ -40,7 +40,7 @@ The hint waits until the reader has opened each step of one lesson and goes on t
 - `orientation` is `portrait`. An Android phone then keeps the application upright. Android ignores it on a large screen from version 16 on. An iPhone ignores it too: there the application turns, and the turn message shows ([ADR 0008](0008-no-landscape-layout-on-phones.md)).
 - The two colours are the ground of the dark theme, because the page is dark for a reader with no saved theme. A manifest holds one colour for all readers.
 - The icon fills its whole square. The pin and the knot stay in the circle that no mask cuts, and a mask can take only a part of the cloth and of the wall. So one picture of 512 px serves as `any` and as `maskable`. `node tools/icon.mjs` makes the files from one source.
-- The two screenshots give the large installation window of Chrome in place of the small one. `node tools/still.mjs` takes them.
+- The four screenshots give the large installation window of Chrome in place of the small one: one for a computer and three for a phone, each one from another lesson. `node tools/still.mjs` takes them. Chrome draws the rest of this window.
 
 ## Considered options
 
@@ -57,6 +57,7 @@ The hint waits until the reader has opened each step of one lesson and goes on t
 
 ## Consequences
 
+- A content blocker can cut `<link rel="manifest">` out of the page, for example the lists "Annoyances" and "Mobile App Banners" of AdGuard on Android. The event then never comes, and the link does not show. The page does not work around it: the reader chose the blocker.
 - The page of the program on `localhost` has the link too. An application from there opens only while the program runs.
 - A new icon after a release needs a new file name, because an installed application on a computer keeps the picture of an old address. An iPhone keeps the first icon for good.
 - On an iPhone the lower part of the bottom bar lies in the zone of the home indicator. We accept this: a tap there hits the right button, and iOS hides the indicator while the page is still. With `viewport-fit=cover` the page could keep the zone free, but the scene and the text would lose 34 px of height.

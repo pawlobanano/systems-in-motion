@@ -53,8 +53,10 @@ test("each icon has the size that the manifest names, and no part of it is trans
   for (const icon of [...manifest.icons, { src, sizes }]) assert.deepEqual(png(icon.src), { sizes: icon.sizes, opaque: true }, icon.src);
 });
 
-test("the large window of Chrome has a picture for a computer and one for a phone, in the sizes that it takes", () => {
-  assert.deepEqual(manifest.screenshots.map(({ form_factor }) => form_factor), ["wide", "narrow"]);
+test("the large window of Chrome has a picture for a computer and three for a phone, in the sizes that it takes", () => {
+  assert.deepEqual(manifest.screenshots.map(({ form_factor }) => form_factor), ["wide", "narrow", "narrow", "narrow"]);
+  const narrow = manifest.screenshots.filter(({ form_factor }) => form_factor === "narrow");
+  assert.equal(new Set(narrow.map(({ sizes }) => sizes)).size, 1);
   for (const { src, sizes, label } of manifest.screenshots) {
     assert.equal(jpeg(src), sizes, src);
     assert.ok(label);

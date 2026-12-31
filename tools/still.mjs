@@ -1,8 +1,9 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { findChrome, startChrome } from "./chrome.mjs";
-import { ROOT, TIPS, close, closers, serve } from "./serve.mjs";
+import { ROOT, close, closers, serve } from "./serve.mjs";
+import { BARE, open, save, shot, styled } from "./studio.mjs";
 
 const SCREENS = {
   desk: { size: { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false }, view: "iso", clip: { x: 240, y: 118, width: 960, height: 566 }, small: [480, 283] },
@@ -10,11 +11,12 @@ const SCREENS = {
 };
 const CARD = { size: { width: 1440, height: 900, deviceScaleFactor: 2, mobile: false }, clip: { x: 72, y: 90, width: 4000 / 3, height: 700, scale: 0.45 } };
 const FRAMES = {
-  wide: { hash: "#/circuit-breaker/2", view: "iso", scale: 1 },
-  narrow: { hash: "#/load-balancing/3", view: "front", scale: 1.5 },
+  "screen-wide.jpg": { hash: "#/circuit-breaker/2", view: "iso", scale: 1 },
+  "screen-narrow.jpg": { hash: "#/load-balancing/3", view: "front", scale: 1.5 },
+  "screen-narrow-breaker.jpg": { hash: "#/circuit-breaker/2", view: "front", scale: 1.5 },
+  "screen-narrow-herd.jpg": { hash: "#/thundering-herd/1", view: "front", scale: 1.5 },
 };
 const HALO = { light: { near: 2, soft: 4, pool: 0 }, dark: { near: 3, soft: 7, pool: 1.5 } };
-const BARE = "body > :not(.stage), body > * > *, .labels { visibility: hidden !important } .stage canvas { visibility: visible !important }";
 const WORDS = `
   .card { position: fixed; top: 90px; left: 72px; zoom: 1.1111; z-index: 99; visibility: visible !important; padding: 196px 0 0 74px; color: #fff; font-family: var(--sans) }
   .card * { visibility: visible !important; margin: 0 }
@@ -23,12 +25,7 @@ const WORDS = `
   .card h1 { margin: 34px 0 22px; font-size: 57px; font-weight: 650; letter-spacing: -0.03em }
   .card div { color: var(--quiet); font-size: 36px; line-height: 44px }`;
 const TEXT = `<p><img src="favicon.svg">Systems in Motion</p><h1>Watch systems fail.</h1><div>Then see what<br>makes them hold.</div>`;
-const LOAD = 60;
 const REST = 5;
-const READY = `document.getElementById("boot")?.classList.contains("gone") && !document.getElementById("stage").classList.contains("early")`;
-
-const styled = (css) => `document.head.append(Object.assign(document.createElement("style"), { textContent: ${JSON.stringify(css)} }))`;
-
 const FREEZE = `(async () => {
   const { Diorama } = await import("./diorama.js");
   const { tick } = Diorama.prototype;
@@ -86,29 +83,7 @@ async function compose({ shapes, bare, small: [width, height], near, soft, pool 
   return out.canvas.toDataURL("image/webp", 0.62).split(",")[1];
 }
 
-async function open(browser, url, { size, theme, view }) {
-  const page = await browser.page();
-  await page.call("Emulation.setDeviceMetricsOverride", size);
-  await page.call("Emulation.setTouchEmulationEnabled", { enabled: size.mobile });
-  await page.call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-  await page.call("Page.addScriptToEvaluateOnNewDocument", { source: `Object.assign(localStorage, ${JSON.stringify({ "sim:theme": theme, "sim:view": view, "sim:lang": "en", "sim:tips": TIPS })})` });
-  await page.call("Page.navigate", { url });
-  for (const end = Date.now() + LOAD * 1000; !(await page.run(`Boolean(${READY})`)); await sleep(100)) if (Date.now() > end) throw new Error(`The page did not start: ${url}`);
-  await sleep(1500);
-  return page;
-}
-
 const bare = (page) => page.run(styled(BARE));
-
-async function shot(page, options) {
-  await sleep(500);
-  return (await page.call("Page.captureScreenshot", options)).data;
-}
-
-const save = (name, data) => {
-  writeFileSync(join(ROOT, "web", name), Buffer.from(data, "base64"));
-  console.log(`web/${name}`);
-};
 
 try {
   findChrome();
@@ -125,22 +100,22 @@ try {
       const shapes = await shot(page, options);
       await page.run("held.root.visible = false; held.world.ask()");
       const ground = await shot(page, options);
-      save(`still-${screen}-${theme}.webp`, await page.run(`(${compose})(${JSON.stringify({ shapes, bare: ground, small, ...HALO[theme] })})`));
+      save(`web/still-${screen}-${theme}.webp`, await page.run(`(${compose})(${JSON.stringify({ shapes, bare: ground, small, ...HALO[theme] })})`));
       await page.close();
     }
   const page = await open(browser, `${site}#/load-balancing/3`, { size: CARD.size, theme: "dark", view: "iso" });
   await bare(page);
   await page.run(styled(WORDS));
   await page.run(`document.body.append(Object.assign(document.createElement("div"), { className: "card", innerHTML: ${JSON.stringify(TEXT)} }))`);
-  save("preview.jpg", await shot(page, { format: "jpeg", quality: 88, clip: CARD.clip }));
+  save("web/preview.jpg", await shot(page, { format: "jpeg", quality: 88, clip: CARD.clip }));
   await page.close();
   for (const { src, sizes, form_factor } of JSON.parse(readFileSync(join(ROOT, "web/manifest.webmanifest"))).screenshots) {
-    const { hash, view, scale } = FRAMES[form_factor];
+    const { hash, view, scale } = FRAMES[src];
     const [width, height] = sizes.split("x").map((side) => side / scale);
     const size = { width, height, deviceScaleFactor: scale, mobile: form_factor === "narrow" };
     const page = await open(browser, site + hash, { size, theme: "dark", view });
     await sleep(REST * 1000);
-    save(src, await shot(page, { format: "jpeg", quality: 82 }));
+    save(`web/${src}`, await shot(page, { format: "jpeg", quality: 82 }));
     await page.close();
   }
 } catch (error) {

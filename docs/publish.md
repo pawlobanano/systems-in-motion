@@ -88,7 +88,7 @@ A browser can install the site as an application ([ADR 0035](adr/0035-the-lesson
 - **The icon.** Its source is `docs/media/icon.svg`, or in its place a PNG file `icon.png` in the same folder, with 1024 px or more. It fills the whole square, with no transparent part, and all that matters stays in a circle of 80% of the width. Then run `node tools/icon.mjs`. It writes the PNG files that the manifest and `web/index.html` name. The mark of the browser tab and of the top bar, `web/favicon.svg`, is a drawing of its own. Change it by hand, then run `node tools/still.mjs`, because `web/preview.jpg` shows it.
 - **A new icon after a release** also needs new file names in the manifest, in `web/index.html` and in `assets_test.go`. An installed application on a computer does not load an old address again. Delete the old files.
 - **The name under the icon** is `name` in the manifest. The manifest has no `short_name`, so a search for the first letters finds the application. A phone cuts the end of the name under the icon.
-- **The two pictures** of the installation window come from `node tools/still.mjs`.
+- **The four pictures** of the installation window come from `node tools/still.mjs`.
 
 After a change here, look at the application in Chrome: **DevTools**, **Application**, **Manifest** shows each error. Then install it one time from the public address on a phone. An address in the home network does not work: a browser installs only from `https` and from `localhost`.
 
