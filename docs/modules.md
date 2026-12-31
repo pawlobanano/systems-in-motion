@@ -21,7 +21,7 @@ Each module of `web/` has one job ([ADR 0015](adr/0015-small-modules-with-one-jo
 | `web/touch.css` | The touch rules: 44 px touch zones in the phone layout, no hover and no key hints. |
 | `web/course.css` | The lesson sheet. |
 | `web/first.css` | The opening, the last page, the links of the way on and the look of a hint. |
-| `web/install.css` | The link in the foot, the update row and the install card. |
+| `web/install.css` | The link in the foot, the update row, the install card and the news card. |
 | `web/lines.css`, `web/pin.css`, `web/hold.css`, `web/compare.css`, `web/press.css`, `web/ending.css`, `web/encore.css` | The look of the modules with these names: the lines, the facts card, the ring on a thing, the comparison, the press, the main button at the end of a story, and the circle with its blur. |
 | `web/still-*.webp` | The first frame of the opening, out of focus. It stands in the place of the scene until the engine is in. |
 | `web/preview.jpg`, `web/favicon.svg` | The picture of a link to the page, 1200 x 630, and the icon. |
@@ -107,7 +107,7 @@ The panel with the text, the lines that lead to a moment, the push to the next p
 |---|---|---|---|---|
 | `settings.js` | What the reader set: language, view, theme, graphics, live numbers and labels, with the words that follow from them. | `LANGS`, `settings` | `app.js`, `switches.js` | `settings.test.mjs` |
 | `switches.js` | The three choices of the bar for view, language and appearance, the switch of simpler graphics, the row of the vibration, and what each one changes. | `switches` | `app.js` |  |
-| `words.js` | The UI text in Polish and English, and the number and plural formats. | `UI`, `NUMBERS`, `PLURALS`, `DATES`, `MONTHS` | 9 modules | 39 tests |
+| `words.js` | The UI text in Polish and English, and the number and plural formats. | `UI`, `NUMBERS`, `PLURALS`, `DATES`, `MONTHS` | 10 modules | 39 tests |
 | `hues.js` | The ground of each lesson in the scene, for both themes: page colour, floor, grid with print or pool of light, and the copper of the wires. `hues.css` holds the colours of the page. | `HUES` | `app.js`, `colours.js` | `film.test.mjs`, `ground.test.mjs`, `hues.test.mjs`, `roles.test.mjs` |
 | `colours.js` | Puts the theme and the colour of a lesson on the page, on the text panel and on the scene. | `colours` | `app.js` |  |
 | `emblem.js` | The emblem of each lesson: a drawing on a tile in the colour of the lesson for the bar, the lists and the way on. | `EMBLEMS`, `emblem` | `catalog.js`, `course.js`, `onward.js`, `outline.js`, `top.js` | `hues.test.mjs` |
@@ -336,19 +336,22 @@ The glass wheel over the scene.
 |---|---|---|---|---|
 | `layers.js` | The dialogs, the lists and the tour, what opens each one, and the open layers for the close rules. | `layers` | `app.js` |  |
 | `overlays.js` | The close rules of the overlays as one table. | `overlays` | `layers.js` | `overlays.test.mjs` |
-| `modal.js` | The dialog frame of the lesson menu, the sources view and the cards: its size, place and close rules. | `modal` | `course.js`, `install-card.js`, `keys.js`, `outline.js`, `proof.js` | `modal.test.mjs` |
+| `modal.js` | The dialog frame of the lesson menu, the sources view and the cards: its size, place and close rules. | `modal` | `course.js`, `keys.js`, `outline.js`, `proof.js`, `slip.js` | `modal.test.mjs` |
+| `slip.js` | A small card in the middle of the window, with a title and a close button. | `slip` | `install-card.js`, `news-card.js` |  |
 | `top.js` | Writes the top bar, and hides the icons of the two modes when they cut the lesson name. | `squeeze`, `top` | `app.js` | `top.test.mjs` |
 | `choice.js` | A value button of the top bar with its list of options, which can end with a switch, the switch row, and the icon buttons. | `tool`, `toggle`, `choice` | `switches.js`, `top.js` |  |
 | `tray.js` | Opens and closes the menus of the top bar: the option lists and the menu `[☰]`. | `tray` | `app.js` | `tray.test.mjs` |
 | `outline.js` | The lesson menu. The foot with the sentence about the course, the install link and the author stands after the last lesson and scrolls with the list. The update row and the switch of the shortcuts stand under them and do not scroll. | `outline` | `layers.js` |  |
 | `search.js` | The search rules of the lesson menu: a hit in a title comes before a hit in a summary or in a step text. | `find` | `outline.js` | `search.test.mjs` |
-| `colophon.js` | The foot of the lesson menu and of the lesson sheet: the sentence about the course, the author, the version and the link to the code. | `AUTHOR`, `colophon` | `course.js`, `outline.js` | `site.test.mjs` |
-| `version.js` | The version of the course. | `VERSION` | `colophon.js` | `course.test.mjs`, `version.test.mjs` |
+| `colophon.js` | The foot of the lesson menu and of the lesson sheet: the sentence about the course, the author, the version and the link to the code. | `REPOSITORY`, `AUTHOR`, `colophon` | `course.js`, `news-card.js`, `outline.js` | `site.test.mjs` |
+| `version.js` | The version of the course. | `VERSION` | `colophon.js` | `course.test.mjs`, `share.test.mjs`, `version.test.mjs` |
 | `install.js` | Keeps the offer of the browser to install the course, and says if the page can be installed now, how, if the course is installed, and if this is its own window. | `install` | `app.js` | `install.test.mjs` |
 | `safari.js` | Tells Safari on an iPhone, an iPad and a Mac from all other browsers. | `safari` | `install.js` | `safari.test.mjs` |
 | `offer-button.js` | The button for an offer in the lesson menu and in the lesson sheet, in two looks: the update row and the link in the foot. | `offerButton` | `course.js`, `outline.js` |  |
 | `offers.js` | Says what the update row and the link in the foot offer, and what a press on each one does. The link installs the course, and in the installed course it passes the course on. | `offers` | `layers.js` | `offers.test.mjs` |
 | `install-card.js` | The install card with the steps for Safari. | `installCard` | `layers.js` |  |
+| `news-card.js` | The card with what is new, which the version opens. | `newsCard` | `layers.js` |  |
+| `news.js` | The lines of that card, in both languages, with their version and date. | `NEWS` | `news-card.js` | `share.test.mjs` |
 | `offline.js` | Starts the worker for an installed course, looks for a new version, waits until it takes over, and loads the page. | `offline` | `app.js` | `offline.test.mjs` |
 | `worker.js` | The worker: it keeps the snapshot of one version and answers from it. The browser starts it, and no module imports it. `tools/site.mjs` writes its list of files at the publication ([ADR 0036](adr/0036-an-installed-course-keeps-a-snapshot.md)). |  | `offline.js` | `site.test.mjs`, `worker.test.mjs` |
 | `course.js` | The lesson sheet of a touch screen: the rows, the tiles under the finger, the pull and the keys. | `course` | `layers.js` | `course.test.mjs` |
@@ -373,7 +376,7 @@ The glass wheel over the scene.
 
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
-| `dom.js` | Small helpers that build DOM elements, links and scroll boxes. | `element`, `fill`, `link`, `edged`, `scroller` | 67 modules | `dom.test.mjs`, `drawer.test.mjs` |
+| `dom.js` | Small helpers that build DOM elements, links and scroll boxes. | `element`, `fill`, `link`, `edged`, `scroller` | 69 modules | `dom.test.mjs`, `drawer.test.mjs` |
 | `icons.js` | The UI icons (Lucide) and the lab cursors. | `GLYPHS`, `icon`, `cursor` | 32 modules | `guide.test.mjs`, `note.test.mjs`, `shapes.test.mjs` |
 
 ## Lessons

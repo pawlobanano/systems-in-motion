@@ -9,7 +9,7 @@ import { modal } from "./modal.js";
 import { href } from "./place.js";
 import { find } from "./search.js";
 
-export function outline(read, closed, letters, offer) {
+export function outline(read, closed, letters, offer, news) {
   const field = element("input", { type: "text", className: "outline-input", autocomplete: "off", spellcheck: false, role: "combobox", ariaExpanded: "true", ariaAutoComplete: "list" });
   field.setAttribute("aria-controls", "outline-list");
   const shut = element("button", { type: "button", className: "outline-close", hidden: true, onclick: () => frame.close() }, icon("x"));
@@ -124,7 +124,7 @@ export function outline(read, closed, letters, offer) {
     astray.textContent = why === "astray" ? context.tie(context.text.astray) : "";
     field.ariaLabel = context.text.search;
     field.placeholder = context.text.search;
-    colophon(foot, context.text, context.tie, () => frame.close(), invitation);
+    colophon(foot, context.ui, { tie: context.tie, leave: () => frame.close(), offer: invitation, news });
     renewal.draw();
     invitation.draw();
     keys.textContent = context.text.keys;

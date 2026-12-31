@@ -116,6 +116,7 @@ const { VERSION } = await import("../web/version.js");
 
 let here = { lab: false, lesson: lessons[1], index: 1 };
 const gone = [];
+let told = 0;
 const offered = () => {
   const offer = { shown: null, heard: [], pressed: [], read: () => offer.shown, follow: (run) => offer.heard.push(run), press: (leave) => offer.pressed.push(leave) };
   return offer;
@@ -123,7 +124,7 @@ const offered = () => {
 const offer = { version: offered(), invitation: offered() };
 const tell = ({ heard }) => heard.forEach((run) => run());
 const read = ({ id, steps }) => steps.map((_, i) => id === here.lesson.id && i === 0);
-const sheet = course({ read: () => ({ lang: "pl", ui: UI.pl, here, read, tie: (text) => text }), go: (place) => gone.push(href(place)), allow: () => true, calm: () => false, changed() {}, offer });
+const sheet = course({ read: () => ({ lang: "pl", ui: UI.pl, here, read, tie: (text) => text }), go: (place) => gone.push(href(place)), allow: () => true, calm: () => false, changed() {}, offer, news: () => (told += 1) });
 const dialog = document.body.children[0];
 const [, card] = dialog.children;
 const [, astray, rows] = card.children;
@@ -162,7 +163,8 @@ test("the sheet has each step and each lab, the present step, the read steps and
   assert.match(marked[0].ariaLabel, /przeczytany$/);
   assert.deepEqual(dialog.all("course-row").map(({ dataset }) => dataset.lesson), lessons.map(({ id }) => id));
   assert.equal(card.all().find(({ textContent }) => textContent === "Paweł Banach").href, "https://pawlobanano.github.io");
-  assert.ok(card.all().find(({ textContent }) => textContent === `wersja ${VERSION}`).href.endsWith(`/blob/main/CHANGELOG.md#v${VERSION.replaceAll(".", "")}`));
+  card.all().find(({ textContent }) => textContent === `wersja ${VERSION}`).onclick();
+  assert.equal(told, 1);
 });
 
 test("a new version stands in its own row above the foot, the installation in the foot, and each one goes away with its offer", () => {

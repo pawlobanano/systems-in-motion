@@ -36,6 +36,13 @@ A worker is a promise with no end date. It answers for the site before the site 
 - An old page sends `take` to a newer worker. So each future worker must know this word.
 - One press replaces the version for all windows. Another open window keeps its loaded page, and its row stays. A press there only loads the page again.
 
+### What is new
+
+The version in the foot of the lesson list opens a card over the list. The card has one to three lines about the last version that a reader can notice, in the language of the page, and a link to all versions. It works offline. Nothing points to it: no dot, no message and no window. The version matters only to the reader who asks.
+
+- `web/news.js` holds the lines in both languages. A version with repairs only leaves them as they are, so the card keeps the number and the date of the last news.
+- The card has a close button. `Esc`, Back and a tap beside it close it too. It has no button "OK", because there is nothing to agree to.
+
 ## An address that the snapshot does not know
 
 A shared address works ([ADR 0025](0025-a-link-opens-a-moment.md)), also when it names a lesson that is newer than the snapshot. So the page looks for a new version before it says that the address is not in the course. It shows the last place of the reader and the sign that a lesson loads.

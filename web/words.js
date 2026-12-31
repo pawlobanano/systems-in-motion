@@ -115,7 +115,6 @@ export const UI = {
       about: "Interaktywne lekcje 3D o wzorcach, na których stoją niezawodne systemy.",
       by: "Autor:",
       version: "wersja",
-      news: "Co nowego w tej wersji",
       start: "Zobacz wstęp",
       code: "Kod i licencje",
       share: "Udostępnij kurs",
@@ -125,6 +124,7 @@ export const UI = {
       on: "wł.",
       off: "wył.",
     },
+    news: { name: "Co nowego", version: "Wersja", all: "Wszystkie wersje (po angielsku)" },
     update: { name: "Nowa wersja kursu", line: "Wczytaj ją teraz i wróć w to samo miejsce" },
     install: {
       name: "Zainstaluj kurs",
@@ -495,7 +495,6 @@ export const UI = {
       about: "Interactive 3D lessons on the patterns behind reliable software.",
       by: "By",
       version: "version",
-      news: "What is new in this version",
       start: "See the opening",
       code: "Code and licences",
       share: "Share the course",
@@ -505,6 +504,7 @@ export const UI = {
       on: "on",
       off: "off",
     },
+    news: { name: "What is new", version: "Version", all: "All versions" },
     update: { name: "New version of the course", line: "Load it now and keep your place" },
     install: {
       name: "Install the course",

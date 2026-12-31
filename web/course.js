@@ -21,7 +21,7 @@ const title = ({ lab, lesson, index }) => (lab ? lesson.lab.step(fresh(lesson.la
 
 const within = (lesson, { front, lesson: own }) => !front && lesson === own;
 
-export function course({ read, go, allow, calm, changed, offer }) {
+export function course({ read, go, allow, calm, changed, offer, news }) {
   const foot = element("div", { className: "outline-foot" });
   const veil = element("div", { className: "course-veil" });
   const astray = element("p", { className: "astray", id: "course-astray" });
@@ -102,7 +102,7 @@ export function course({ read, go, allow, calm, changed, offer }) {
     });
     list.forEach((row) => tell(row));
     fill(rows, ...list.map(({ node }) => node));
-    colophon(foot, ui.outline, tie, sink, invitation);
+    colophon(foot, ui, { tie, leave: sink, offer: invitation, news });
     renewal.draw();
     invitation.draw();
   }

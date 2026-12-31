@@ -41,7 +41,7 @@ After the installation the browser loads all files of the course to the device. 
 
 A new version comes in the background. The lesson list then shows the row "New version of the course", and a press loads it. If you do not press the row, the new version comes later: close all windows of the course and start it again.
 
-After the first finished lesson one hint names the way to the link. It comes one time, and a press on it goes there. In the installed course "Share the course" stands in the place of the link. The foot of the lesson list shows the version of the course, and the version is a link to what is new. [ADR 0035](adr/0035-the-lesson-list-offers-the-installation.md) gives the rules of the link, and [ADR 0036](adr/0036-an-installed-course-keeps-a-snapshot.md) those of the offline use.
+After the first finished lesson one hint names the way to the link. It comes one time, and a press on it goes there. In the installed course "Share the course" stands in the place of the link. The foot of the lesson list shows the version of the course. A press on it opens a card with what is new. [ADR 0035](adr/0035-the-lesson-list-offers-the-installation.md) gives the rules of the link, and [ADR 0036](adr/0036-an-installed-course-keeps-a-snapshot.md) those of the offline use.
 
 ## Use
 

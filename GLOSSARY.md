@@ -5,7 +5,7 @@ An interactive system design course. The reader steps through live isometric mod
 ## Language
 
 **Overlay**:
-A panel that opens over the scene for a short time and closes again: the tap card, the model note, the bar menu, the hover card, the scene menu, the lesson menu, the sources, the install card or a card with keys or gestures.
+A panel that opens over the scene for a short time and closes again: the tap card, the model note, the bar menu, the hover card, the scene menu, the lesson menu, the sources, the install card, the news card or a card with keys or gestures.
 _Avoid_: layer, popup, modal
 
 **Model note**:
@@ -387,6 +387,10 @@ _Avoid_: install banner, install row, PWA prompt
 **Update row**:
 The row in the lesson menu and in the lesson sheet that says that a new version of the course waits. It does not scroll with the lessons. A press loads it.
 _Avoid_: update banner, toast
+
+**News card**:
+The card that the version in the foot of the lesson list opens. It has one to three lines about the last version that a reader can notice.
+_Avoid_: release notes, changelog popup
 
 **Worker**:
 The program that the browser keeps for an installed course. It answers from the snapshot before the network. The leaving worker removes the snapshots and itself.

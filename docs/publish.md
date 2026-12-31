@@ -8,7 +8,7 @@ Put your GitHub account in the place of `pawlobanano`: in the commands below, in
 
 The name of the repository is a part of the address too. When yours is not `systems-in-motion`, put it into the commands, into `canonical`, `og:url` and `og:image`, and into `id` in `web/manifest.webmanifest`. The `id` is the whole path after the host, with a `/` at both ends, and only `/` for a page at the root of a host. Two pages of one host with the same `id` are one application for a browser. `test/manifest.test.mjs` fails when `id` and `og:url` do not fit. The list of files for offline use needs no change: the command that publishes makes it.
 
-The foot of the lesson list links to the original as a credit. The version there is a link to its [CHANGELOG.md](../CHANGELOG.md). When your copy has version numbers of its own, change `REPOSITORY` in `web/colophon.js` too.
+The foot of the lesson list links to the original as a credit. The version there opens a card with a link to its [CHANGELOG.md](../CHANGELOG.md). When your copy has version numbers of its own, change `REPOSITORY` in `web/colophon.js` and the lines in `web/news.js` too.
 
 1. On https://github.com/new make a public repository `systems-in-motion`. Add no README, no .gitignore and no licence there.
 2. Push the code: `git remote add origin git@github.com:pawlobanano/systems-in-motion.git`, then `git push -u origin main`. A clone has an `origin` already: use `git remote set-url` in the place of `git remote add`.
@@ -72,7 +72,7 @@ The number has the form of [Semantic Versioning](https://semver.org). Addresses 
 | `v1.1.0` | a lesson, a lab or a feature comes in |
 | `v1.0.1` | a fault goes away |
 
-1. Put the number into `VERSION` in `web/version.js`, because the foot of the lesson list shows it. Put the number and the date into `CITATION.cff`. Write what is new at the top of [CHANGELOG.md](../CHANGELOG.md): first for a reader, then the subjects of the commits with their links. A test fails when the three files differ. For `v2.0.0` also put `/v2` at the end of the `module` line in `go.mod`: without it Go does not take the number from the tag. Put the same `/v2` before `@latest` in the `go run` command of `README.md` and `docs/guide.md`, or it starts the last `v1`. Commit, and publish the change as above.
+1. Put the number into `VERSION` in `web/version.js`, because the foot of the lesson list shows it. Put the number and the date into `CITATION.cff`. Write what is new at the top of [CHANGELOG.md](../CHANGELOG.md): first for a reader, then the subjects of the commits with their links. A test fails when the three files differ. When a reader can notice the change, write one to three lines about it in both languages into [`web/news.js`](../web/news.js), with the number and the date of the version. A version with repairs only leaves that file as it is. For `v2.0.0` also put `/v2` at the end of the `module` line in `go.mod`: without it Go does not take the number from the tag. Put the same `/v2` before `@latest` in the `go run` command of `README.md` and `docs/guide.md`, or it starts the last `v1`. Commit, and publish the change as above.
 2. Set the tag, here for `v1.0.1`. The program takes its version from it. The first line of its text is the name. The next line gives the address of the changelog, because GitHub shows the text of a tag with no links and no lists.
 
    ```sh
@@ -80,7 +80,7 @@ The number has the form of [Semantic Versioning](https://semver.org). Addresses 
    git push origin v1.0.1
    ```
 
-The page [Tags](https://github.com/pawlobanano/systems-in-motion/tags) has an archive of the source for each version. A public tag stays as it is: a repair gets the next number. The number in the lesson list is a link to its part of the changelog. The changelog has a link that needs the tag, so push the tag soon after you publish.
+The page [Tags](https://github.com/pawlobanano/systems-in-motion/tags) has an archive of the source for each version. A public tag stays as it is: a repair gets the next number. The changelog has a link that needs the tag, so push the tag soon after you publish.
 
 There is no GitHub release and no built file, because the course runs from its address. To build the program for a computer with no Go, use a fresh clone of the tag, so that only files of the repository go into it:
 

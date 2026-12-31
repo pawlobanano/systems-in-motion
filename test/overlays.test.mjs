@@ -11,6 +11,7 @@ const ROLES = {
   sources: ["close", "opened", "covers"],
   keys: ["close", "opened", "covers"],
   install: ["close", "opened", "covers"],
+  news: ["close", "opened", "covers"],
   tour: ["opened"],
   wheel: ["close", "opened"],
   upright: ["opened", "covers"],
@@ -79,6 +80,13 @@ test("opening the keys closes the hover card, the tap card and the tray, and wai
   for (const other of ["list", "sources", "install", "tour", "upright"]) assert.equal(scene({ open: [other] }).stack.open("keys"), false, other);
 });
 
+test("the card of the news opens over the lesson menu, closes nothing and waits for each other dialog", () => {
+  const { stack, log } = scene({ open: ["list"] });
+  assert.equal(stack.open("news"), true);
+  assert.deepEqual(log, []);
+  for (const other of ["sources", "keys", "install", "tour", "upright"]) assert.equal(scene({ open: [other] }).stack.open("news"), false, other);
+});
+
 test("the card of the installation closes the hover card, the tap card and the tray, and waits for another dialog", () => {
   const { stack, log } = scene();
   assert.equal(stack.open("install"), true);
@@ -128,10 +136,10 @@ test("a rise of the sheet closes the model note", () => {
   assert.deepEqual(log, ["note"]);
 });
 
-test("a layout change closes the tap card, the tray, the model note, the lesson menu, the sources, the keys and the card of the installation", () => {
+test("a layout change closes the tap card, the tray, the model note, the lesson menu, the sources, the keys, the card of the installation and the card of the news", () => {
   const { stack, log } = scene();
   stack.event("form");
-  assert.deepEqual(log, ["card", "tray", "note", "list", "sources", "keys", "install"]);
+  assert.deepEqual(log, ["card", "tray", "note", "news", "list", "sources", "keys", "install"]);
 });
 
 test("the scene menu closes the tray, and keeps the tap card and the model note", () => {
@@ -208,10 +216,10 @@ test("Escape closes the tray first, then the tap card, then the model note, then
   assert.deepEqual(log, [all[0], ...all.slice(0, 2), ...all, ...all]);
 });
 
-test("the turn message closes the hover card, the tray, the scene menu, the lesson menu, the sources, the keys and the card of the installation, and keeps the tap card, the model note and the tour", () => {
+test("the turn message closes the hover card, the tray, the scene menu, the lesson menu, the sources, the keys, the card of the installation and the card of the news, and keeps the tap card, the model note and the tour", () => {
   const { stack, log, shown } = scene({ open: NAMES.filter((name) => name !== "upright") });
   assert.equal(stack.open("upright"), true);
-  assert.deepEqual(log, ["hover", "tray", "wheel", "list", "sources", "keys", "install", "encore"]);
+  assert.deepEqual(log, ["hover", "tray", "wheel", "news", "list", "sources", "keys", "install", "encore"]);
   assert.deepEqual([...shown].sort(), ["card", "note", "tour"]);
 });
 

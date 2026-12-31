@@ -154,11 +154,11 @@ sequenceDiagram
   Note over P: one load at the same address
 ```
 
-`offers.js` says what the update row and the place of the install link show, and what a press on them does. `tools/site.mjs` writes the list of files at the publication, so the worker of the repository has an empty list and keeps nothing.
+`offers.js` says what the update row and the place of the install link show, and what a press on them does. The version in the foot of the list opens the card of `news-card.js` with the lines of `news.js`. `tools/site.mjs` writes the list of files at the publication, so the worker of the repository has an empty list and keeps nothing.
 
 ## Languages
 
-Each text is there in Polish and in English: `words.js` for the page, `{ pl, en }` in the lessons. `local()` picks one. `tie.js` holds the rules for line breaks. A change of the language draws the text and the labels again, and the scene goes on. A new language needs a new key in both places, and `LANGS` follows from `words.js`. The script at the head of `index.html` has its own short list.
+Each text is there in Polish and in English: `words.js` for the page, `news.js` for the news card, `{ pl, en }` in the lessons. `local()` picks one. `tie.js` holds the rules for line breaks. A change of the language draws the text and the labels again, and the scene goes on. A new language needs a new key in each of these places, and `LANGS` follows from `words.js`. The script at the head of `index.html` has its own short list.
 
 ## Sources
 

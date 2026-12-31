@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { find, go, key, media, run } from "./page.mjs";
+import { box, find, go, key, media, run } from "./page.mjs";
 
-const { UI } = await import("../web/words.js");
+const { DATES, UI } = await import("../web/words.js");
+const { NEWS } = await import("../web/news.js");
+const { VERSION } = await import("../web/version.js");
 
 const { step, lab } = UI.pl.send;
 const LAB = "#/circuit-breaker/lab";
@@ -14,6 +16,7 @@ function device(phone) {
   Object.defineProperty(globalThis, "navigator", { value: { languages: [], clipboard: { writeText: async (text) => out.push(text) }, share: phone ? async (page) => out.push(page) : undefined }, configurable: true });
 }
 
+const words = (text) => text.replaceAll("\u00a0", " ").replaceAll("\u2060", "");
 const icon = () => find("caption", (at) => at.classes.has("title")).children[1].children[0];
 const row = () => find("caption", (at) => at.classes.has("worded")).children[0];
 
@@ -98,4 +101,44 @@ test("the row under the text copies the whole text of the step, and stands befor
   assert.ok(out[0].includes("Źródła:"));
   go(LAB);
   assert.equal(row().title, UI.pl.copy.lab);
+});
+
+const dialog = (name) => document.body.children.find((at) => at.classes?.has(name));
+const version = (list) => list.all().find(({ textContent }) => textContent === `wersja ${VERSION}`);
+
+test("the version opens the card of the news over the lesson menu, and its button closes only the card", () => {
+  device(false);
+  key("/");
+  const [menu, card] = [dialog("outline"), dialog("news-card")];
+  version(menu).onclick();
+  assert.deepEqual([menu.open, card.open], [true, true]);
+  const all = card.all();
+  const texts = all.map(({ textContent }) => words(textContent ?? ""));
+  for (const text of [UI.pl.news.name, `Wersja ${NEWS.version} · ${DATES.pl.format(new Date(NEWS.date))}`, UI.pl.news.all]) assert.ok(texts.includes(text), text);
+  const lines = all.filter(({ children }) => children.length === 2 && typeof children[1] === "string").map(({ children: [lead, rest] }) => [words(lead.textContent), words(rest).trim()]);
+  assert.deepEqual(lines, NEWS.pl);
+  assert.ok(all.find(({ href }) => href).href.endsWith("/blob/main/CHANGELOG.md"));
+  all.find(({ title }) => title === UI.pl.proof.close).onclick();
+  assert.deepEqual([menu.open, card.open], [true, false]);
+  menu.close();
+});
+
+test("the version in the lesson sheet of a phone opens the same card", () => {
+  device(true);
+  const frame = box("frame");
+  frame.getBoundingClientRect = () => ({ left: 0, top: 0, right: 400, bottom: 400, width: 400, height: 400 });
+  box("where").onclick();
+  const [sheet, card] = [dialog("course"), dialog("news-card")];
+  version(sheet).onclick();
+  assert.deepEqual([sheet.open, card.open], [true, true]);
+  card.close();
+  sheet.close();
+  delete frame.getBoundingClientRect;
+  device(false);
+});
+
+test("the news has one to three lines, the same number in each language", () => {
+  assert.ok(NEWS.pl.length >= 1 && NEWS.pl.length <= 3);
+  assert.equal(NEWS.en.length, NEWS.pl.length);
+  assert.deepEqual(Object.keys(NEWS).filter((name) => Array.isArray(NEWS[name])), Object.keys(UI));
 });

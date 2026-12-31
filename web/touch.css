@@ -181,6 +181,11 @@ input[type="range"] {
   color: var(--muted);
 }
 
+.outline-foot a:hover,
+.outline-news:hover {
+  color: inherit;
+}
+
 .ref:hover {
   box-shadow: none;
 }
@@ -202,6 +207,7 @@ input[type="range"] {
 }
 
 .outline-foot a,
+.outline-news,
 .offer-link {
   min-height: 44px;
 }

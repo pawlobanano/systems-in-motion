@@ -8,7 +8,7 @@ Each overlay keeps its own state:
 - the hover card: the `hidden` attribute
 - the model note: the `open` class on `#model`
 - the bar menu and the option lists: `aria-expanded` on their buttons
-- the lesson menu, the lesson sheet, the sources, the card of keys and the turn message: the `open` dialog
+- the lesson menu, the lesson sheet, the sources, the card of keys, the card of the news and the turn message: the `open` dialog
 - the scene menu: its centre in `wheel()`
 - the gesture card: its layer in the document
 - the circle at the end of a story: a variable in `encore()`
@@ -39,6 +39,7 @@ The stack calls on each overlay only the methods that its rows use:
 
 ## Consequences
 
+- The card of the news opens over the lesson list and closes nothing. When the reader closes it, the list and the focus are where they were.
 - Rows that close nothing (a view change and a language change) stay in the table. So each asymmetry is visible and changes in one place.
 - Escape takes the circle of the end away and then goes on through the Escape order, so it does both.
 - Escape closes the model note when it stands over the page. It does not close the note that shares the left column of the wide layout, because that note is a panel and covers nothing.

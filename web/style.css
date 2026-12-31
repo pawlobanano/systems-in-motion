@@ -1274,7 +1274,7 @@ body:has(.outline[open]) .where {
 }
 
 .keys-card,
-.install-card {
+.slip {
   position: fixed;
   inset: auto;
   margin: 0;
@@ -1290,7 +1290,7 @@ body:has(.outline[open]) .where {
 }
 
 .keys-card::backdrop,
-.install-card::backdrop {
+.slip::backdrop {
   background: color-mix(in srgb, var(--bg) 45%, transparent);
 }
 
@@ -4445,16 +4445,26 @@ body:has(.proof[open]) .caption {
   flex-wrap: nowrap;
 }
 
-.outline-foot a {
+.outline-foot a,
+.outline-news {
   flex: none;
   display: inline-flex;
   align-items: center;
   color: inherit;
-  text-decoration-color: var(--line-strong);
+  text-decoration: underline var(--line-strong);
   text-underline-offset: 3px;
 }
 
-.outline-foot a:hover {
+.outline-news {
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  font: inherit;
+}
+
+.outline-foot a:hover,
+.outline-news:hover {
   color: var(--text);
 }
 
