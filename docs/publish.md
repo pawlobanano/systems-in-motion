@@ -4,7 +4,7 @@ The site is the folder `web/`, with no build. GitHub Pages sends it from the bra
 
 ## Publish your own copy
 
-Put your GitHub account in the place of `pawlobanano`: in the commands below, in the three addresses `canonical`, `og:url` and `og:image` in `web/index.html`, in the links of `SECURITY.md` and `CONTRIBUTING.md`, in the `module` line of `go.mod`, in the `go run` command of `README.md`, and in the `go run` and `git clone` commands of `docs/guide.md`. Commit this change. A shared link to your copy shows the page and the picture of these addresses, and the pages of text take their addresses from `og:url`.
+Put your GitHub account in the place of `pawlobanano`: in the commands below, in the three addresses `canonical`, `og:url` and `og:image` in `web/index.html`, in the links of `SECURITY.md` and `CONTRIBUTING.md`, in the `module` line of `go.mod`, in the `go run` command of `README.md`, and in the `go run` and `git clone` commands of `docs/guide.md`. Delete the line `google-site-verification` in `web/index.html`, or put your own code there. Commit this change. A shared link to your copy shows the page and the picture of these addresses, and the pages of text take their addresses from `og:url`.
 
 The name of the repository is a part of the address too. When yours is not `systems-in-motion`, put it into the commands, into `canonical`, `og:url` and `og:image`, and into `id` in `web/manifest.webmanifest`. The `id` is the whole path after the host, with a `/` at both ends, and only `/` for a page at the root of a host. Two pages of one host with the same `id` are one application for a browser. `test/manifest.test.mjs` fails when `id` and `og:url` do not fit. The list of files for offline use needs no change: the command that publishes makes it.
 
@@ -45,6 +45,8 @@ site=$(node tools/site.mjs v1.1.0) && git push -f origin "$site":refs/heads/gh-p
 ### The pages of text
 
 Look at a page before it goes out: write the files into a folder with the command of the next section, start any static server there, and open `/circuit-breaker/`. After a change of the look of a scene, run `node tools/pictures.mjs` first and commit the pictures. With a part of a name it takes only those pictures, for example `node tools/pictures.mjs guard-2`.
+
+The line `google-site-verification` in `web/index.html` proves to Google Search Console who owns the site. Keep it: with no line there, Google takes the access away after some time.
 
 A search engine finds `sitemap.xml` by a line in the `robots.txt` at the root of the host. For a project page of GitHub this file belongs to the repository `<account>.github.io`:
 
