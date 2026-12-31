@@ -53,6 +53,7 @@ func version() string {
 func routes(web fs.FS) http.Handler {
 	mime.AddExtensionType(".woff2", "font/woff2")
 	mime.AddExtensionType(".svg", "image/svg+xml")
+	mime.AddExtensionType(".webmanifest", "application/manifest+json")
 	mux := http.NewServeMux()
 	mux.Handle("/", &assets{web: web})
 	mux.Handle("/check", newChecker(web, fetcher(nil)))

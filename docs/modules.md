@@ -21,13 +21,16 @@ Each module of `web/` has one job ([ADR 0015](adr/0015-small-modules-with-one-jo
 | `web/touch.css` | The touch rules: 44 px touch zones in the phone layout, no hover and no key hints. |
 | `web/course.css` | The lesson sheet. |
 | `web/first.css` | The opening, the last page, the links of the way on and the look of a hint. |
+| `web/install.css` | The install link, the update row and the install card. |
 | `web/lines.css`, `web/pin.css`, `web/hold.css`, `web/compare.css`, `web/press.css`, `web/ending.css`, `web/encore.css` | The look of the modules with these names: the lines, the facts card, the ring on a thing, the comparison, the press, the main button at the end of a story, and the circle with its blur. |
 | `web/still-*.webp` | The first frame of the opening, out of focus. It stands in the place of the scene until the engine is in. |
 | `web/preview.jpg`, `web/favicon.svg` | The picture of a link to the page, 1200 x 630, and the icon. |
+| `web/manifest.webmanifest` | The application that a browser can install: its name, its address, its colours, its icons and the pictures of the installation window ([ADR 0035](adr/0035-the-lesson-list-offers-the-installation.md)). |
+| `web/icon-*.png`, `web/screen-*.jpg` | The icons of the application and the pictures of its installation window. `docs/media/icon.svg` is the source of the icons. |
 | `web/.nojekyll` | An empty file. With it GitHub Pages sends the files as they are. |
 | `web/fonts/`, `web/libs/` | Work of other people, as published. [CREDITS.md](../CREDITS.md) gives the versions and the licences. |
 | `test/*.test.mjs` | The Node tests. The other files of `test/` are their helpers: `page.mjs` runs the whole page with a false document, `three.mjs` finds three.js for Node, `lessons.mjs` loads all lessons, `colour.mjs` measures colours, `rules.mjs` holds the rules of each story, and the `*-rival.mjs` files are second models of the labs that check the first ones. |
-| `tools/` | `look.mjs` takes pictures, with `shots.mjs`, `serve.mjs` and `chrome.mjs`. `still.mjs` makes the pictures of the scene that the site carries as files. `map.mjs` writes the columns of this map. |
+| `tools/` | `look.mjs` takes pictures, with `shots.mjs`, `serve.mjs` and `chrome.mjs`. `still.mjs` makes the pictures of the scene that the site carries as files, `site.mjs` the commit that goes out, with `leaving.js` for a version with no worker, and `icon.mjs` the icons of the application. `map.mjs` writes the columns of this map. |
 
 ## The page
 
@@ -35,9 +38,9 @@ The player and the parts that start it.
 
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
-| `app.js` | The player: it puts all other parts together in a fixed order, starts the page, and changes the step. |  | `index.html` | 25 tests |
+| `app.js` | The player: it puts all other parts together in a fixed order, starts the page, and changes the step. |  | `index.html` | 27 tests |
 | `ahead.js` | Asks for the lesson of the address while the rest of the page loads. |  | `index.html` |  |
-| `bring.js` | Follows a lesson that the reader opens before its file is there: it comes, it shows, or it does not load. | `bring` | `app.js` | `bring.test.mjs` |
+| `bring.js` | Follows work that the reader waits for, a lesson that loads or the search for a new version: it comes, it shows, or it fails. | `bring` | `app.js` | `bring.test.mjs` |
 | `engine.js` | The world and the diorama of the page: the understudy first, then the real ones. A press that needs the scene waits here until it comes. Also puts the scene at rest at once. | `build` | `app.js` |  |
 | `understudy.js` | Stands in for the scene while the engine loads: the totals, the legend and the tape of the step, with no picture. The scene menu waits for its glass. | `understudy`, `shade` | `app.js`, `engine.js` | `understudy.test.mjs` |
 | `front.js` | The page with no panels, for the opening and the last page: its words, buttons, keys and free area. | `front` | `app.js` |  |
@@ -58,7 +61,7 @@ Where the reader is, and how an address says it.
 
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
-| `place.js` | The URL hash format, the line of all steps, labs and the last page, the start values of a lab and the scenes that one press reaches. | 10 names | 12 modules | 33 tests |
+| `place.js` | The URL hash format, the line of all steps, labs and the last page, the start values of a lab and the scenes that one press reaches. | 10 names | 13 modules | 33 tests |
 | `whereabouts.js` | Where the reader is: the step of the address, the values of each lab, the places before and after, and the place to come back to. | `whereabouts` | `ahead.js`, `app.js` | `whereabouts.test.mjs` |
 | `trail.js` | The last place of the reader, for the next visit, and the steps that the reader opened. | `trail` | `whereabouts.js` | `trail.test.mjs` |
 | `link.js` | Writes and reads the address of a moment. | `address`, `opened` | `visits.js` | `link.test.mjs` |
@@ -102,7 +105,7 @@ The panel with the text, the lines that lead to a moment, the push to the next p
 |---|---|---|---|---|
 | `settings.js` | What the reader set: language, view, theme, graphics, live numbers and labels, with the words that follow from them. | `LANGS`, `settings` | `app.js`, `switches.js` | `settings.test.mjs` |
 | `switches.js` | The three choices of the bar for view, language and appearance, the switch of simpler graphics, the row of the vibration, and what each one changes. | `switches` | `app.js` |  |
-| `words.js` | The UI text in Polish and English, and the number and plural formats. | `UI`, `NUMBERS`, `PLURALS`, `DATES`, `MONTHS` | 9 modules | 32 tests |
+| `words.js` | The UI text in Polish and English, and the number and plural formats. | `UI`, `NUMBERS`, `PLURALS`, `DATES`, `MONTHS` | 9 modules | 35 tests |
 | `hues.js` | The ground of each lesson in the scene, for both themes: page colour, floor, grid with print or pool of light, and the copper of the wires. `hues.css` holds the colours of the page. | `HUES` | `app.js`, `colours.js` | `film.test.mjs`, `ground.test.mjs`, `hues.test.mjs`, `roles.test.mjs` |
 | `colours.js` | Puts the theme and the colour of a lesson on the page, on the text panel and on the scene. | `colours` | `app.js` |  |
 | `emblem.js` | The emblem of each lesson: a drawing on a tile in the colour of the lesson for the bar, the lists and the way on. | `EMBLEMS`, `emblem` | `course.js`, `onward.js`, `outline.js`, `top.js` | `hues.test.mjs` |
@@ -331,13 +334,21 @@ The glass wheel over the scene.
 |---|---|---|---|---|
 | `layers.js` | The dialogs, the lists and the tour, what opens each one, and the open layers for the close rules. | `layers` | `app.js` |  |
 | `overlays.js` | The close rules of the overlays as one table. | `overlays` | `layers.js` | `overlays.test.mjs` |
-| `modal.js` | The dialog frame of the lesson menu and the sources view: its size, place and close rules. | `modal` | `course.js`, `keys.js`, `outline.js`, `proof.js` | `modal.test.mjs` |
+| `modal.js` | The dialog frame of the lesson menu, the sources view and the cards: its size, place and close rules. | `modal` | `course.js`, `install-card.js`, `keys.js`, `outline.js`, `proof.js` | `modal.test.mjs` |
 | `top.js` | Writes the top bar, and hides the icons of the two modes when they cut the lesson name. | `squeeze`, `top` | `app.js` | `top.test.mjs` |
 | `choice.js` | A value button of the top bar with its list of options, which can end with a switch, the switch row, and the icon buttons. | `tool`, `toggle`, `choice` | `switches.js`, `top.js` |  |
 | `tray.js` | Opens and closes the menus of the top bar: the option lists and the menu `[☰]`. | `tray` | `app.js` | `tray.test.mjs` |
-| `outline.js` | The lesson menu. One sentence about the course and the link to the repository stand after the last lesson and scroll with the list, and the switch of the shortcuts stays at the foot. | `outline` | `layers.js` |  |
+| `outline.js` | The lesson menu. The foot with the sentence about the course, the install link and the author stands after the last lesson and scrolls with the list. The update row and the switch of the shortcuts stand under them and do not scroll. | `outline` | `layers.js` |  |
 | `search.js` | The search rules of the lesson menu: a hit in a title comes before a hit in a summary or in a step text. | `find` | `outline.js` | `search.test.mjs` |
-| `colophon.js` | The sentence about the course, the author and the link, for the lesson menu and the lesson sheet. | `colophon` | `course.js`, `outline.js` |  |
+| `colophon.js` | The sentence about the course, the author, the version and the link, for the lesson menu and the lesson sheet. | `colophon` | `course.js`, `outline.js` |  |
+| `version.js` | The version of the course. | `VERSION` | `colophon.js` | `course.test.mjs`, `version.test.mjs` |
+| `install.js` | Keeps the offer of the browser to install the course, and says if the page can be installed now, how, and if the course is installed. | `install` | `app.js` | `install.test.mjs` |
+| `safari.js` | Tells Safari on an iPhone, an iPad and a Mac from all other browsers. | `safari` | `install.js` | `safari.test.mjs` |
+| `offer-button.js` | The button for an offer in the lesson menu and in the lesson sheet, in two looks: the update row and the install link. | `offerButton` | `course.js`, `outline.js` |  |
+| `offers.js` | Says what the update row and the install link offer, and what a press on each one does. | `offers` | `layers.js` | `offers.test.mjs` |
+| `install-card.js` | The install card with the steps for Safari. | `installCard` | `layers.js` |  |
+| `offline.js` | Starts the worker for an installed course, looks for a new version, waits until it takes over, and loads the page. | `offline` | `app.js` | `offline.test.mjs` |
+| `worker.js` | The worker: it keeps the snapshot of one version and answers from it. The browser starts it, and no module imports it. `tools/site.mjs` writes its list of files at the publication ([ADR 0036](adr/0036-an-installed-course-keeps-a-snapshot.md)). |  | `offline.js` | `site.test.mjs`, `worker.test.mjs` |
 | `course.js` | The lesson sheet of a touch screen: the rows, the tiles under the finger, the pull and the keys. | `course` | `layers.js` | `course.test.mjs` |
 | `lift.js` | A pull up on the bottom bar. | `lift` | `layers.js` |  |
 | `sag.js` | A pull down that closes a dialog that covers the screen. | `sag` | `proof.js` |  |
@@ -350,8 +361,9 @@ The glass wheel over the scene.
 
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
+| `invite.js` | Tells when the one hint about the installation is due: after the first finished lesson, in quiet seconds, and not over the end of a story. | `invite` | `app.js` | `invite.test.mjs` |
 | `tips.js` | The one queue of hints: which one comes, when, and which ones the reader knows. | `tips` | `app.js` | `tips.test.mjs` |
-| `hints.js` | The hints in the hint line: push, the way on from a lab, lines, turn, look, menu. | `hints` | `app.js` |  |
+| `hints.js` | The hints in the hint line: the installation, push, the way on from a lab, lines, turn, look, menu. | `hints` | `app.js` |  |
 | `nudge.js` | The nudge: the hint that lifts the phone text panel a little, and its way back to rest. | `nudge` | `app.js` | `nudge.test.mjs` |
 | `glance.js` | The hint in a paused lab that a setting can be held. | `glance` | `app.js` |  |
 
@@ -359,8 +371,8 @@ The glass wheel over the scene.
 
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
-| `dom.js` | Small helpers that build DOM elements, links and scroll boxes. | `element`, `fill`, `link`, `edged`, `scroller` | 64 modules | `dom.test.mjs`, `drawer.test.mjs` |
-| `icons.js` | The UI icons (Lucide) and the lab cursors. | `GLYPHS`, `icon`, `cursor` | 30 modules | `guide.test.mjs`, `note.test.mjs`, `shapes.test.mjs` |
+| `dom.js` | Small helpers that build DOM elements, links and scroll boxes. | `element`, `fill`, `link`, `edged`, `scroller` | 66 modules | `dom.test.mjs`, `drawer.test.mjs` |
+| `icons.js` | The UI icons (Lucide) and the lab cursors. | `GLYPHS`, `icon`, `cursor` | 32 modules | `guide.test.mjs`, `note.test.mjs`, `shapes.test.mjs` |
 
 ## Lessons
 
@@ -368,7 +380,7 @@ The guide tells [how to add one](guide.md#add-a-lesson).
 
 | Module | Job | Gives | Used by | Test |
 |---|---|---|---|---|
-| `lessons/index.js` | The sections of the course in their order. `open` loads the file of a lesson, `ready` says that it is there. | `course`, `lessons`, `ready`, `open`, `local` | 19 modules | 57 tests |
+| `lessons/index.js` | The sections of the course in their order. `open` loads the file of a lesson, `ready` says that it is there. | `course`, `lessons`, `ready`, `open`, `local` | 19 modules | 58 tests |
 | `lessons/heads.js` | What the lists show of each lesson before its file is there. | `heads` | `lessons/index.js` | `heads.test.mjs` |
 | `lessons/notes.js` | Joins the model notes of all lessons. | `notes` | `model-note.js` | `lab.test.mjs`, `note.test.mjs` |
 | `lessons/load-balancing.js` | The lesson on load balancing, with its lab. Its scenes run on rates. | `default` | `lessons/index.js` | 8 tests |
@@ -377,7 +389,7 @@ The guide tells [how to add one](guide.md#add-a-lesson).
 | `lessons/circuit-breaker-notes.js` | The model notes of that lesson. | `default` | `lessons/notes.js` |  |
 | `lessons/thundering-herd.js` | The lesson on the thundering herd problem, with its lab. Its scenes have a `herd`. | `default` | `lessons/index.js` | `app.test.mjs`, `herd.test.mjs`, `herds-look.test.mjs`, `herds.test.mjs`, `lab.test.mjs`, `voice.test.mjs` |
 | `lessons/thundering-herd-notes.js` | The model notes of that lesson. | `default` | `lessons/notes.js` |  |
-| `lessons/guard.js` | The steps of the lesson on a guard in front of the application. Its scenes have a `barrier`. | `default` | `lessons/index.js` | `app.test.mjs`, `barrier.test.mjs`, `barriers-look.test.mjs`, `barriers-signs.test.mjs`, `barriers.test.mjs` |
+| `lessons/guard.js` | The steps of the lesson on a guard in front of the application. Its scenes have a `barrier`. | `default` | `lessons/index.js` | `app.test.mjs`, `barrier.test.mjs`, `barriers-look.test.mjs`, `barriers-signs.test.mjs`, `barriers.test.mjs`, `site.test.mjs` |
 | `lessons/guard-lab.js` | The lab of that lesson: the tests, their settings and the words. | `tests`, `lab` | `lessons/guard.js` |  |
 | `lessons/guard-shapes.js` | The shapes and the links that the steps and the lab of that lesson share. | 11 names | `lessons/guard-lab.js`, `lessons/guard.js` |  |
 | `lessons/guard-notes.js` | The model notes of that lesson. | `notes` | `lessons/notes.js` |  |

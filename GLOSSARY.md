@@ -5,7 +5,7 @@ An interactive system design course. The reader steps through live isometric mod
 ## Language
 
 **Overlay**:
-A panel that opens over the scene for a short time and closes again: the tap card, the model note, the bar menu, the hover card, the scene menu, the lesson menu, the sources or a card with keys or gestures.
+A panel that opens over the scene for a short time and closes again: the tap card, the model note, the bar menu, the hover card, the scene menu, the lesson menu, the sources, the install card or a card with keys or gestures.
 _Avoid_: layer, popup, modal
 
 **Model note**:
@@ -372,8 +372,28 @@ _Avoid_: bounce, teaser
 The list of lessons on a touch screen: a sheet from the bottom with a tile for each step and each lab. A pull of the bottom bar brings it, and a pull down closes it. With a mouse the lesson menu stands in its place.
 _Avoid_: drawer, bottom navigation
 
+**Install link**:
+The line in the foot of the lesson menu and of the lesson sheet that installs the course as an application. It shows only while the browser can do it.
+_Avoid_: install banner, install row, PWA prompt
+
+**Update row**:
+The row in the lesson menu and in the lesson sheet that says that a new version of the course waits. It does not scroll with the lessons. A press loads it.
+_Avoid_: update banner, toast
+
+**Worker**:
+The program that the browser keeps for an installed course. It answers from the snapshot before the network. The leaving worker removes the snapshots and itself.
+_Avoid_: service worker cache, PWA
+
+**Snapshot**:
+All files of one version of the course on the device of a reader who installed it. It is complete, or it is not there.
+_Avoid_: cache, offline copy
+
+**Install card**:
+The dialog with the steps of the installation in Safari, with the names of its own buttons.
+_Avoid_: instructions popup, iOS banner
+
 **Hint**:
-A sentence or a motion that teaches one gesture at the moment when it helps. One hint comes at a time, and it is gone for good when the reader has made the gesture. The hint line, the cue, the nudge, the nod, the line about the look in a paused lab and the line beside a thing are hints.
+A sentence or a motion that teaches one gesture at the moment when it helps. One hint comes at a time, and it is gone for good when the reader has made the gesture. The hint line, the cue, the nudge, the nod, the line about the look in a paused lab and the line beside a thing are hints. One hint teaches no gesture: it names the way to the install link, one time ever.
 _Avoid_: tooltip, tutorial, coach mark
 
 **Early page**:

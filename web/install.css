@@ -1,0 +1,174 @@
+.offer-row {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1px 12px;
+  width: 100%;
+  margin-top: auto;
+  padding: 11px 20px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--muted);
+  text-align: left;
+}
+
+.offer-row:not([hidden]) + .outline-foot {
+  margin-top: 0;
+}
+
+.offer-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.offer-link {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: 24px;
+  margin: 4px -6px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.offer-link .icon {
+  display: grid;
+  margin-right: 6px;
+}
+
+.offer-link svg {
+  width: 14px;
+  height: 14px;
+}
+
+.offer-link b {
+  font-weight: inherit;
+  text-decoration: underline var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.offer-link small {
+  font-size: inherit;
+}
+
+.offer-link small::before {
+  content: "\a0·\a0";
+}
+
+.offer-link:is(:focus-visible, .sought) {
+  outline: 2px solid var(--word);
+  outline-offset: 0;
+}
+
+.offer-row .offer-tile {
+  grid-row: 1 / span 2;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--tint);
+  color: var(--word);
+}
+
+.offer-row svg {
+  width: 19px;
+  height: 19px;
+}
+
+.offer-row b {
+  color: var(--text);
+  font: 600 15px/20px var(--sans);
+  letter-spacing: -0.01em;
+}
+
+.offer-row small {
+  font: 400 13px/18px var(--sans);
+}
+
+@media (hover: hover) {
+  .offer-row:hover {
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+  }
+
+  .offer-link:hover {
+    color: var(--text);
+  }
+}
+
+.install-card .proof-head > .icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+}
+
+.install-steps {
+  counter-reset: step;
+  margin: 0;
+  padding: 6px 20px;
+  list-style: none;
+}
+
+.install-steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  padding: 13px 0;
+}
+
+.install-steps li + li {
+  background: linear-gradient(var(--line), var(--line)) 40px 0 / calc(100% - 40px) 1px no-repeat;
+}
+
+.install-steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--tint);
+  color: var(--word);
+  font: 600 14px var(--mono);
+}
+
+.install-steps p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 28px;
+}
+
+.install-steps b {
+  padding: 3px 9px 4px;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 8px;
+  background: var(--label-bg);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.install-steps small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font: 400 13px/18px var(--sans);
+  text-wrap: pretty;
+}
+
+.install-fresh {
+  margin: 0;
+  padding: 13px 20px 17px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+  text-wrap: pretty;
+}

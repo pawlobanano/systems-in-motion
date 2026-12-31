@@ -122,6 +122,8 @@ func TestAssetContentTypes(t *testing.T) {
 		"/app.js":                              "text/javascript; charset=utf-8",
 		"/favicon.svg":                         "image/svg+xml",
 		"/libs/three/LICENSE":                  "text/plain; charset=utf-8",
+		"/manifest.webmanifest":                "application/manifest+json",
+		"/icon-192.png":                        "image/png",
 		"/fonts/geist-latin-wght-normal.woff2": "font/woff2",
 	} {
 		w := visit(h, "GET", target, "Accept-Encoding", "gzip")

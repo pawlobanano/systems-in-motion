@@ -8,6 +8,8 @@ import { fileURLToPath } from "node:url";
 
 export const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
+export const TIPS = "push line turn look menu panel pause pull glimpse onward install";
+
 export const closers = [];
 
 export async function close() {

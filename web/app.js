@@ -23,6 +23,8 @@ import { hints } from "./hints.js";
 import { hold as holds } from "./hold.js";
 import { hotkeys } from "./hotkeys.js";
 import { HUES } from "./hues.js";
+import { install } from "./install.js";
+import { invite } from "./invite.js";
 import { lab } from "./lab.js";
 import { layers } from "./layers.js";
 import { measure } from "./live.js";
@@ -33,6 +35,7 @@ import { lull } from "./lull.js";
 import { modelNote } from "./model-note.js";
 import { nudge } from "./nudge.js";
 import { numbers } from "./numbers.js";
+import { offline } from "./offline.js";
 import { opening } from "./opening.js";
 import { pause } from "./pause.js";
 import { href, key, known } from "./place.js";
@@ -81,7 +84,8 @@ const rests = pause(() => still.matches);
 const { stands } = rests;
 const spot = whereabouts(() => versus?.on && versus.lead);
 const { chosen, current, near, step } = spot;
-const brings = bring(open, () => lost.show());
+const brings = bring(() => lost.show());
+const kept = offline({ installed: install.done });
 const shortcuts = letters(() => {
   renderBar();
   renderControls();
@@ -168,13 +172,22 @@ const circle = encore({
   zoom: (event) => engine.world.zoom(event),
   take: (event) => engine.world.take(event),
 });
+const invites = invite({ able: () => Boolean(install.way()) && !brings.state() && !stack.refused("tip"), lessons, read: spot.read, here: current, left: remains });
+const [invitation, ...gestures] = hints({
+  words: tipWords,
+  placed: () => space.placeBars(),
+  able: (name) => ({ install: invites, line: guides.leads, push: () => !inLab, onward: () => labs.leads() })[name]?.() ?? true,
+  shown: (name) => name === "push" && touchWords() && !still.matches && pages.nod(),
+  press: { install: () => stack.invited() },
+});
 const taught = tips(
   [
+    invitation,
     nudge(() => Boolean(space.frame()) && sheet.height === "peek" && !stack.refused("tip") && !radial.opened()),
     pausing,
     thing.tip,
     glance({ words: () => tie(prefs.ui.compare.hold), ready: () => stands() && versus.able() && (!space.frame() || sheet.height === "peek") }),
-    ...hints({ words: tipWords, placed: () => space.placeBars(), able: (name) => ({ line: guides.leads, push: () => !inLab, onward: () => labs.leads() })[name]?.() ?? true, shown: (name) => name === "push" && touchWords() && !still.matches && pages.nod() }),
+    ...gestures,
   ],
   {
     known: recall("sim:tips").split(" "),
@@ -187,6 +200,12 @@ function tipWords(name) {
   if (name !== "onward") return tie(said);
   const to = near(1);
   return tie(said(!to.front && local(to.lesson.title, prefs.lang)));
+}
+
+function remains() {
+  const loop = run.loop();
+  if (over()) return 0;
+  return loop && !stands() ? loop.length - run.now().t : Infinity;
 }
 
 function goesOn() {
@@ -671,6 +690,10 @@ function start() {
     changed: rest,
     staged: engine.staged,
     door,
+    install,
+    kept,
+    renew: () => brings.ask(kept.take, (taken) => (taken ? kept.load() : stack.browse())),
+    asked: () => taught.did("install"),
     preview: () => preview(radial.items(), engine.lens),
   });
   $("caption").addEventListener("click", (event) => {
@@ -764,21 +787,28 @@ function start() {
     },
   });
   watch();
+  const newer = async (wanted) => (await kept.seek()) && wanted() && kept.take();
+  const stray = (address, opening) => {
+    if (kept.seeks(opening)) brings.ask(newer, (taken) => (taken ? kept.load(address) : stack.astray()));
+    else stack.astray();
+  };
   const arrive = (opening) => {
-    const lost = !known(location.hash, lessons);
+    const { hash } = location;
+    const lost = !known(hash, lessons);
     if (spot.strays(opening)) history.replaceState(null, "", spot.home());
     const show = () => {
       render();
-      if (lost) stack.astray();
+      if (lost) stray(hash, opening);
     };
     const lesson = spot.waits();
-    if (lesson) return brings.ask(lesson, show);
+    if (lesson) return brings.ask(() => open(lesson), show);
     brings.drop();
     show();
   };
   window.addEventListener("hashchange", () => arrive(false));
   lost = standstill({
     prefs,
+    reload: window.reload,
     loading: () => engine.loading,
     brings,
     sleeps: () => sleeper.on() && !stands(),
@@ -849,6 +879,8 @@ function settle() {
   const beside = [near(1), near(-1)].flatMap((place) => place?.lesson ?? []);
   for (const lesson of new Set([...beside, ...lessons])) open(lesson).then(warm, console.warn);
   model.load();
+  kept.start();
+  install.follow(kept.start);
 }
 
 function fail(error) {

@@ -83,12 +83,14 @@ class Box {
     this.children = more;
   }
 
-  addEventListener(type, hear) {
-    (this.heard[type] ??= []).push(hear);
+  addEventListener(type, hear, { once = false } = {}) {
+    (this.heard[type] ??= []).push(Object.assign((event) => hear(event), { once }));
   }
 
   send(type, event) {
-    for (const hear of this.heard[type] ?? []) hear({ type, preventDefault: idle, ...event });
+    const heard = this.heard[type] ?? [];
+    this.heard[type] = heard.filter(({ once }) => !once);
+    for (const hear of heard) hear({ type, preventDefault: idle, ...event });
     this[`on${type}`]?.({ type, target: this, ...event });
   }
 
@@ -169,7 +171,7 @@ Object.assign(globalThis, {
     createElementNS: () => new Box(),
     createRange: () => ({ selectNodeContents: idle, getBoundingClientRect: () => new Box().getBoundingClientRect() }),
     getElementById: (id) => (/^(stat|rival)-/.test(id) ? find("hud", (at) => at.id === id) : box(id)),
-    querySelector: (name) => box(name.replace("#", "")),
+    querySelector: (name) => (name.includes("check") ? null : box(name.replace("#", ""))),
     querySelectorAll: (name) => (GROUPS[name] ?? []).map(box),
   }),
   location: {

@@ -70,6 +70,36 @@ test("a hint that the reader knows from another visit does not come", () => {
   assert.deepEqual(own.log, []);
 });
 
+test("a hint that comes one time ever counts as known from its first second, and it stands for its whole time", () => {
+  const log = [];
+  const learnt = [];
+  let due = true;
+  const list = () => [{ name: "install", ever: true, ready: () => due, show: (on) => log.push(on ? "install" : "install off") }];
+  const start = (known) => tips(list(), { known, free: () => true, learnt: (names) => learnt.push(names.join()) });
+  const wait = (queue, seconds) => {
+    for (let t = 0; t < seconds; t += 0.25) queue.tick(0.25);
+  };
+  const queue = start(["turn"]);
+  wait(queue, 5);
+  assert.deepEqual([log, learnt], [["install"], ["turn,install"]]);
+  wait(queue, 7);
+  assert.deepEqual(log, ["install"]);
+  wait(queue, 60);
+  assert.deepEqual([log, learnt.length], [["install", "install off"], 1]);
+
+  wait(start(learnt[0].split(",")), 60);
+  assert.equal(log.length, 2);
+
+  log.length = 0;
+  const other = start([]);
+  wait(other, 5);
+  due = false;
+  wait(other, 1);
+  due = true;
+  wait(other, 60);
+  assert.deepEqual(log, ["install", "install off"]);
+});
+
 test("a hint that belongs to what the reader did just now does not wait for the pause between two hints", () => {
   const log = [];
   let due = false;

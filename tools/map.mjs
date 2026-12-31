@@ -14,7 +14,7 @@ const names = [...list("web", ".js"), ...list("web/lessons", ".js").map((name) =
 const sources = new Map(names.map((name) => [name, read(`web/${name}`)]));
 
 const gives = (source) => [...all(source, /^export (?:async )?(?:const|let|class|function\*?) (\w+)/gm), ...(/^export default/m.test(source) ? ["default"] : [])];
-const asks = (name) => all(sources.get(name), /(?:from|import) ?\(?"(\.[^"]+)"/g).map((path) => posix.join(posix.dirname(name), path));
+const asks = (name) => all(sources.get(name), /(?:from|import|register) ?\(?"(\.[^"]+)"/g).map((path) => posix.join(posix.dirname(name), path));
 const page = all(read("web/index.html"), /<script type="module" src="([^"]+)"/g);
 
 const tests = new Map(list("test", ".mjs").map((name) => [name, read(`test/${name}`)]));

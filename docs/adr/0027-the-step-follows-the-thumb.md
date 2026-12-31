@@ -26,7 +26,7 @@ The rules:
 
 ## The lesson sheet
 
-On a touch screen the list of lessons is a sheet under the thumb. A pull of the bottom bar brings it with the finger, and the name of the lesson at the top opens it too. One row is one lesson with a line on what breaks in it, the minutes, and a tile for each step and for the lab. The row of the open lesson names the open step. The tiles grow under the finger and the row names the step, and the release goes there. The finger that pulled the bar can turn aside and choose in the same move. When more lessons are below, the lower edge of the list fades. The sheet closes by a pull down, as the sources do. A tap on the title of a lesson opens its first step that the reader has not read, or step 1.
+On a touch screen the list of lessons is a sheet under the thumb. A pull of the bottom bar brings it with the finger, and the name of the lesson at the top opens it too. One row is one lesson with a line on what breaks in it, the minutes, and a tile for each step and for the lab. The row of the open lesson names the open step. The tiles grow under the finger and the row names the step, and the release goes there. The finger that pulled the bar can turn aside and choose in the same move. The sheet opens with the open step in view. When more lessons are above or below, that edge of the list fades. The sheet closes by a pull down, as the sources do. A pull down on a scrolled list first brings the list back to its top, and a pull on the grip or on the foot closes the sheet at once. A tap on the title of a lesson opens its first step that the reader has not read, or step 1.
 
 With a mouse the list is the lesson menu with the search, because a keyboard is there.
 

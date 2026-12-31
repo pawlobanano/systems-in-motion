@@ -17,6 +17,8 @@
   <meta property="og:image:alt" content="A 3D scene of a load balancer and its servers, with the words: Watch systems fail. Then see what makes them hold.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-apple.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/geist-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,6 +30,7 @@
   <link rel="stylesheet" href="ending.css">
   <link rel="stylesheet" href="encore.css">
   <link rel="stylesheet" href="pin.css">
+  <link rel="stylesheet" href="install.css">
   <link rel="stylesheet" href="wide.css" media="(min-width: 1680px) and (min-height: 820px) and (pointer: fine)">
   <link rel="stylesheet" href="compact.css" media="(max-width: 1039px) and (min-height: 480.02px), (pointer: coarse)">
   <link rel="stylesheet" href="course.css" media="(max-width: 1039px) and (min-height: 480.02px), (pointer: coarse)">
@@ -85,6 +88,24 @@
       if (boot && !boot.classList.contains("gone")) boot.className = "boot stuck";
     }
     addEventListener("error", stuck, true);
+    function reload() {
+      var workers = navigator.serviceWorker;
+      function load() {
+        location.reload();
+      }
+      if (!workers || !workers.controller) return load();
+      document.getElementById("boot").className = "boot";
+      setTimeout(load, 10000);
+      workers.addEventListener("controllerchange", load);
+      workers.getRegistration().then(function (own) {
+        return own.waiting || own.update().then(function () {
+          return own.installing || own.waiting;
+        });
+      }).then(function (next) {
+        if (next) next.postMessage("take");
+        else load();
+      }).catch(load);
+    }
     function leave() {
       location.hash = "#/load-balancing/1";
       document.documentElement.classList.remove("fronted");
@@ -122,6 +143,8 @@
     <link rel="modulepreload" href="hints.js">
     <link rel="modulepreload" href="hold.js">
     <link rel="modulepreload" href="hotkeys.js">
+    <link rel="modulepreload" href="install.js">
+    <link rel="modulepreload" href="invite.js">
     <link rel="modulepreload" href="lab.js">
     <link rel="modulepreload" href="layers.js">
     <link rel="modulepreload" href="live.js">
@@ -132,6 +155,7 @@
     <link rel="modulepreload" href="model-note.js">
     <link rel="modulepreload" href="nudge.js">
     <link rel="modulepreload" href="numbers.js">
+    <link rel="modulepreload" href="offline.js">
     <link rel="modulepreload" href="opening.js">
     <link rel="modulepreload" href="pause.js">
     <link rel="modulepreload" href="press.js">
@@ -177,6 +201,7 @@
     <link rel="modulepreload" href="count.js">
     <link rel="modulepreload" href="sweep.js">
     <link rel="modulepreload" href="swipe.js">
+    <link rel="modulepreload" href="safari.js">
     <link rel="modulepreload" href="tape.js">
     <link rel="modulepreload" href="upright.js">
     <link rel="modulepreload" href="follow.js">
@@ -191,6 +216,7 @@
     <link rel="modulepreload" href="citations.js">
     <link rel="modulepreload" href="course.js">
     <link rel="modulepreload" href="guide.js">
+    <link rel="modulepreload" href="install-card.js">
     <link rel="modulepreload" href="lift.js">
     <link rel="modulepreload" href="outline.js">
     <link rel="modulepreload" href="overlays.js">
@@ -226,6 +252,9 @@
     <link rel="modulepreload" href="glimpse.js">
     <link rel="modulepreload" href="pair.js">
     <link rel="modulepreload" href="colophon.js">
+    <link rel="modulepreload" href="version.js">
+    <link rel="modulepreload" href="offer-button.js">
+    <link rel="modulepreload" href="offers.js">
     <link rel="modulepreload" href="float.js">
     <link rel="modulepreload" href="push.js">
     <link rel="modulepreload" href="tour.js">
@@ -419,12 +448,12 @@
     <div class="notice" lang="pl">
       <h2>Strona się nie uruchomiła</h2>
       <p>Wczytaj ją ponownie za kilka minut. Jeśli to nie pomoże, użyj nowszej przeglądarki.</p>
-      <button type="button" onclick="location.reload()">Wczytaj ponownie</button>
+      <button type="button" onclick="reload()">Wczytaj ponownie</button>
     </div>
     <div class="notice" lang="en">
       <h2>The page did not start</h2>
       <p>Load it again in a few minutes. If that does not help, use a newer browser.</p>
-      <button type="button" onclick="location.reload()">Load again</button>
+      <button type="button" onclick="reload()">Load again</button>
     </div>
     <noscript>
       <style>.spinner, .about { display: none; }</style>

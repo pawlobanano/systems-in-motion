@@ -14,6 +14,12 @@ export function tips(list, { known, free, learnt }) {
 
   const over = () => shown && stood >= (shown.stay ?? STAY);
 
+  function keep(name) {
+    if (done.has(name)) return;
+    done.add(name);
+    learnt([...done]);
+  }
+
   function show(tip) {
     shown?.show(false);
     if (shown?.once || over()) told.add(shown);
@@ -21,6 +27,7 @@ export function tips(list, { known, free, learnt }) {
     if (!tip) wait = LATER;
     shown = tip;
     shown?.show(true);
+    if (shown?.ever) keep(shown.name);
   }
 
   const next = (early) => list.slice(0, shown ? list.indexOf(shown) : list.length).find((tip) => (tip.soon || !early) && !done.has(tip.name) && !told.has(tip) && tip.ready());
@@ -34,9 +41,7 @@ export function tips(list, { known, free, learnt }) {
 
   return {
     did(name) {
-      if (done.has(name)) return;
-      done.add(name);
-      learnt([...done]);
+      keep(name);
       if (shown?.name === name) show(null);
     },
     again: () => shown?.show(true),

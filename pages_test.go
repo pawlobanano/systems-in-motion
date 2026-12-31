@@ -11,6 +11,8 @@ import (
 	"testing/fstest"
 )
 
+const startedByTheBrowser = "worker.js"
+
 var imported = regexp.MustCompile(`(?m)^(?:import|export)\b[^;"'=(]*["']([^"']+)["'];|\bimport\("([^"]+)"\)`)
 
 func addresses(t *testing.T, h http.Handler) (string, map[string]string) {
@@ -66,7 +68,7 @@ func TestEachModuleHasOneAddress(t *testing.T) {
 		walk(entry[1])
 	}
 	fs.WalkDir(web, ".", func(name string, _ fs.DirEntry, _ error) error {
-		if path.Ext(name) == ".js" && seen[name] == "" {
+		if path.Ext(name) == ".js" && seen[name] == "" && name != startedByTheBrowser {
 			t.Errorf("no module imports %s", name)
 		}
 		return nil

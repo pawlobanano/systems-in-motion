@@ -86,6 +86,34 @@ test("a page that cannot start says so, and a page that runs does not", () => {
   assert.equal(boot.className, "boot stuck");
 });
 
+test("the button of a page that did not start takes a newer version first", async () => {
+  const [, script] = page.match(/<script>(\s*function stuck[^<]*)<\/script>/);
+  const presses = async ({ waiting, installing, update = async () => {}, controller = {} }) => {
+    const log = [];
+    const boot = { className: "boot stuck" };
+    const worker = (name) => name && { postMessage: (word) => log.push(`${word} ${name}`) };
+    const own = { waiting: worker(waiting), installing: null, update: () => update().then(() => (own.installing = worker(installing))) };
+    const heard = {};
+    const world = { document: { getElementById: () => boot }, addEventListener() {}, location: { reload: () => log.push("load") }, setTimeout: (run) => (heard.late = run), navigator: { serviceWorker: controller && { controller, getRegistration: async () => own, addEventListener: (type, run) => (heard[type] = run) } } };
+    runInNewContext(script, world);
+    world.reload();
+    await new Promise(setImmediate);
+    return { log, boot, heard };
+  };
+  const taken = await presses({ waiting: "good", installing: "newest" });
+  assert.deepEqual([taken.log, taken.boot.className], [["take good"], "boot"]);
+  taken.heard.controllerchange();
+  assert.deepEqual(taken.log, ["take good", "load"]);
+  const silent = await presses({ waiting: "good" });
+  silent.heard.late();
+  assert.deepEqual(silent.log, ["take good", "load"]);
+  assert.deepEqual((await presses({ installing: "newest" })).log, ["take newest"]);
+  assert.deepEqual((await presses({})).log, ["load"]);
+  assert.deepEqual((await presses({ update: () => Promise.reject(new Error("no network")) })).log, ["load"]);
+  assert.deepEqual((await presses({ waiting: "good", controller: null })).log, ["load"]);
+  assert.equal(page.match(/onclick="reload\(\)"/g).length, 2);
+});
+
 test("the page has a way on before its script, and it leads to the first lesson in the words of the script", async () => {
   const { lessons } = await import("./lessons.mjs");
   assert.equal(page.match(/location\.hash = "([^"]+)"/)[1], `#/${lessons[0].id}/1`);

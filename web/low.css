@@ -156,8 +156,13 @@ body {
   inset: 8px;
 }
 
+.outline-box,
 .proof-box {
   overflow-y: auto;
+}
+
+.outline-pane {
+  min-height: 120px;
 }
 
 .proof-list {

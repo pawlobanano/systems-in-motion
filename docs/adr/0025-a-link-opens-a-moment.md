@@ -26,6 +26,7 @@ The rules:
 - An event with no seconds means its picture, the time at which a step over the events stops. With seconds, the time stays before the next event, and after the last event it can be the end of the story.
 - A lesson can get other times, and an old address still opens the same thing, because it names an event and not a second of the story.
 - When a story has lost one of its equal events, the address opens the last of that name. When no event of that name is left, the address opens its step as an address with no moment does.
+- An installed course can be older than the address. Before it says that the address is not in the course, it looks for a new version ([ADR 0036](0036-an-installed-course-keeps-a-snapshot.md)).
 - An unknown setting, an unknown part and a damaged value do nothing. The same is true for a second setting that is unknown, that is equal to the first one, or that stands in a test with no pair.
 - `test/moments.test.mjs` holds the public names of all lessons. A new name goes into the list. A name does not leave it. `test/link.test.mjs` holds the names of the parts.
 - The comparison of an address opens when the engine is in, in a pause at the moment of `at`, with the rod where the button puts it. Until then the text and the totals show the first setting alone. A page with no WebGL stays like that. A press on play, on a setting or on a step before the engine is in calls the comparison off.

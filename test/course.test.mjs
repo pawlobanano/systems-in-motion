@@ -13,6 +13,8 @@ const heard = [];
 const frames = [];
 let now = 0;
 let sized;
+let shift = 0;
+let room = TALL;
 
 class Node {
   constructor() {
@@ -76,9 +78,9 @@ class Node {
   getBoundingClientRect() {
     const row = this.closest(".course-row");
     const [, sunk = 0] = card.style.transform?.match(/, (.*?)px/) ?? [];
-    const top = Number(sunk) + HIGH - TALL + ROW * (row?.parent.children.indexOf(row) ?? 0);
+    const top = Number(sunk) + shift + HIGH - TALL + ROW * (row?.parent.children.indexOf(row) ?? 0);
     const left = this.names.has("course-tile") ? TILE * this.parent.children.indexOf(this) : 0;
-    return { top, bottom: top + ROW, left, width: TILE };
+    return { top, bottom: top + (row ? ROW : room), left, width: TILE };
   }
 
   showModal() {
@@ -110,11 +112,18 @@ Object.assign(globalThis, {
 });
 
 const { course } = await import("../web/course.js");
+const { VERSION } = await import("../web/version.js");
 
 let here = { lab: false, lesson: lessons[1], index: 1 };
 const gone = [];
+const offered = () => {
+  const offer = { shown: null, heard: [], pressed: [], read: () => offer.shown, follow: (run) => offer.heard.push(run), press: (leave) => offer.pressed.push(leave) };
+  return offer;
+};
+const offer = { version: offered(), installation: offered() };
+const tell = ({ heard }) => heard.forEach((run) => run());
 const read = ({ id, steps }) => steps.map((_, i) => id === here.lesson.id && i === 0);
-const sheet = course({ read: () => ({ lang: "pl", ui: UI.pl, here, read, tie: (text) => text }), go: (place) => gone.push(href(place)), allow: () => true, calm: () => false, changed() {} });
+const sheet = course({ read: () => ({ lang: "pl", ui: UI.pl, here, read, tie: (text) => text }), go: (place) => gone.push(href(place)), allow: () => true, calm: () => false, changed() {}, offer });
 const dialog = document.body.children[0];
 const [, card] = dialog.children;
 const [, astray, rows] = card.children;
@@ -153,6 +162,91 @@ test("the sheet has each step and each lab, the present step, the read steps and
   assert.match(marked[0].ariaLabel, /przeczytany$/);
   assert.deepEqual(dialog.all("course-row").map(({ dataset }) => dataset.lesson), lessons.map(({ id }) => id));
   assert.equal(card.all().find(({ textContent }) => textContent === "Paweł Banach").href, "https://pawlobanano.github.io");
+  assert.ok(card.all().find(({ textContent }) => textContent === `wersja ${VERSION}`).href.endsWith(`/releases/tag/v${VERSION}`));
+});
+
+test("a new version stands in its own row above the foot, the installation in the foot, and each one goes away with its offer", () => {
+  sheet.open();
+  const [row] = dialog.all("offer-row");
+  const [link] = dialog.all("offer-link");
+  assert.equal(card.children.indexOf(row), card.children.length - 2);
+  assert.ok(card.children.at(-1).contains(link));
+  for (const [node, own] of [[row, offer.version], [link, offer.installation]]) {
+    const [, name, line] = node.children;
+    const now = (shown) => {
+      own.shown = shown;
+      tell(own);
+      return [node.hidden, name.textContent, line.textContent];
+    };
+    assert.equal(node.hidden, true);
+    assert.deepEqual(now({ glyph: "install", name: "one", line: "two" }), [false, "one", "two"]);
+    assert.deepEqual([row, link].map(({ hidden }) => hidden), [node !== row, node !== link]);
+    node.focus();
+    assert.equal(now(null)[0], true);
+    assert.equal(document.activeElement, card);
+  }
+});
+
+test("the hint opens the sheet at the link of the installation, and at the present step when the link is gone", () => {
+  const [link] = dialog.all("offer-link");
+  offer.installation.shown = { glyph: "install", name: "one", line: "two" };
+  sheet.open("install");
+  assert.equal(document.activeElement, link);
+  assert.ok(link.names.has("sought"));
+  for (const { type, run } of link.inside) if (type === "blur") run();
+  assert.ok(!link.names.has("sought"));
+  sheet.close();
+  offer.installation.shown = null;
+  sheet.open("install");
+  assert.equal(document.activeElement.ariaCurrent, "step");
+});
+
+const grow = (tall, shown) => {
+  card.offsetHeight = tall;
+  offer.version.shown = shown;
+  tell(offer.version);
+};
+
+test("the sheet takes its new height when the row comes or goes while it is open", () => {
+  const shown = { glyph: "renew", name: "one", line: "two" };
+  sheet.open();
+  grow(TALL + 60, shown);
+  settle();
+  assert.match(card.style.transform, /, 0px,/);
+  assert.equal(sheet.covers(), true);
+  grow(TALL, null);
+  assert.equal(sheet.covers(), true);
+  assert.match(card.style.transform, /, 0px,/);
+  dialog.children[0].inside[0].run();
+  grow(TALL + 60, shown);
+  settle();
+  assert.equal(sheet.opened(), false);
+  grow(TALL, null);
+});
+
+test("a finger that roams over the lessons keeps its place when the row comes", () => {
+  sheet.pull({ pointerId: 1, clientX: 40, clientY: 780, timeStamp: now });
+  move([40, 780], [40, 420], 20);
+  move([40, 420], [150, 420]);
+  settle();
+  shift = -ROW;
+  grow(TALL + 60, { glyph: "renew", name: "one", line: "two" });
+  move([150, 420], [151, 420], 1);
+  fire("pointerup", 151, 420);
+  assert.deepEqual(gone, [`#/${lessons[2].id}/3`]);
+  shift = 0;
+  grow(TALL, null);
+});
+
+test("a press on the update row closes the sheet first, and then the new version loads", () => {
+  sheet.open();
+  settle();
+  dialog.all("offer-row")[0].onclick();
+  const log = [];
+  offer.version.pressed.pop()(() => log.push(dialog.open));
+  assert.deepEqual(log, []);
+  settle();
+  assert.deepEqual(log, [false]);
 });
 
 test("on the first page of the course no lesson is the present one", () => {
@@ -165,7 +259,7 @@ test("on the first page of the course no lesson is the present one", () => {
 });
 
 test("the sheet says that an address is not in the course, and only after such an address", () => {
-  sheet.open(true);
+  sheet.open("astray");
   assert.equal(astray.textContent, UI.pl.outline.astray);
   assert.equal(dialog["aria-describedby"], astray.id);
   sheet.close();
@@ -201,6 +295,59 @@ test("the finger that pulled the bar turns aside and chooses a step in one move"
   assert.equal(lines()[1], UI.pl.outline.step(3, lessons[1].steps[2].title.pl));
   fire("pointerup", 150, 420);
   assert.deepEqual(gone, [`#/${lessons[1].id}/3`]);
+});
+
+test("the sheet opens with the present step in the middle of the list, and at the top when no step is the present one", () => {
+  const opened = (own) => {
+    const before = here;
+    here = own;
+    rows.scrollTop = 0;
+    sheet.open();
+    settle();
+    sheet.close();
+    here = before;
+    return rows.scrollTop;
+  };
+  const middle = (i) => ROW * i + ROW / 2 - TALL / 2;
+  assert.deepEqual([3, 4].map((i) => opened({ lab: false, lesson: lessons[i], index: 0 })), [middle(3), middle(4)]);
+  assert.equal(opened({ ...here, front: "start" }), 0);
+  rows.scrollTop = 0;
+});
+
+test("a pull down on the grip closes the sheet also when the list is scrolled, and on the list it does not", () => {
+  const pull = (find) => {
+    sheet.open();
+    settle();
+    Object.assign(rows, { scrollHeight: 600, clientHeight: 480, scrollTop: 60 });
+    const event = { pointerId: 1, pointerType: "touch", isPrimary: true, button: 0, clientX: 200, clientY: 320, timeStamp: now, target: find() };
+    for (const { type, run } of card.inside) if (type === "pointerdown") run(event);
+    let kept = false;
+    for (const { type, run } of card.inside) if (type === "touchmove") run({ cancelable: true, touches: [{ clientY: 330 }], preventDefault: () => (kept = true) });
+    move([200, 320], [200, 760]);
+    fire("pointerup", 200, 760);
+    settle();
+    Object.assign(rows, { scrollHeight: 0, clientHeight: 0, scrollTop: 0 });
+    return [kept, sheet.opened()];
+  };
+  assert.deepEqual(pull(() => card), [true, false]);
+  assert.deepEqual(pull(() => dialog.all("course-line")[0]), [false, true]);
+});
+
+test("a finger over the foot chooses no lesson that the foot hides", () => {
+  const ends = () => {
+    sheet.pull({ pointerId: 1, clientX: 40, clientY: 780, timeStamp: now });
+    move([40, 780], [40, 420], 20);
+    move([40, 420], [150, 420]);
+    move([150, 420], [150, 700]);
+    fire("pointerup", 150, 700);
+    return gone.splice(0);
+  };
+  assert.deepEqual(ends(), [`#/${lessons[4].id}/3`]);
+  sheet.close();
+  settle();
+  room = 4 * ROW;
+  assert.deepEqual(ends(), []);
+  room = TALL;
 });
 
 test("a finger that slides over the tiles of a lesson takes the last one", () => {

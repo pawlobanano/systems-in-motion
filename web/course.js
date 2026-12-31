@@ -5,6 +5,7 @@ import { emblem } from "./emblem.js";
 import { float } from "./float.js";
 import { ghost } from "./ghost.js";
 import { icon } from "./icons.js";
+import { offerButton } from "./offer-button.js";
 import { latch } from "./latch.js";
 import { lessons, local } from "./lessons/index.js";
 import { modal } from "./modal.js";
@@ -20,13 +21,17 @@ const title = ({ lab, lesson, index }) => (lab ? lesson.lab.step(fresh(lesson.la
 
 const within = (lesson, { front, lesson: own }) => !front && lesson === own;
 
-export function course({ read, go, allow, calm, changed }) {
+export function course({ read, go, allow, calm, changed, offer: { version, installation } }) {
   const foot = element("div", { className: "outline-foot" });
   const veil = element("div", { className: "course-veil" });
   const astray = element("p", { className: "astray", id: "course-astray" });
   const rows = edged(element("div", { className: "course-rows" }));
-  const card = element("div", { className: "course-card", tabIndex: -1, autofocus: true }, element("i", { className: "course-grip" }), astray, rows, foot);
-  const dialog = element("dialog", { className: "course" }, veil, card);
+  const dialog = element("dialog", { className: "course" }, veil);
+  const way = { dialog, shut: () => sink(), leaves: () => card.focus(), changed: () => resize() };
+  const renewal = offerButton({ look: "offer-row", offer: version, ...way });
+  const invitation = offerButton({ look: "offer-link", offer: installation, ...way });
+  const card = element("div", { className: "course-card", tabIndex: -1, autofocus: true }, element("i", { className: "course-grip" }), astray, rows, renewal.node, foot);
+  dialog.append(card);
   dialog.setAttribute("aria-describedby", "course-astray");
   document.body.append(dialog);
   const frame = modal(dialog, { closed: () => changed() });
@@ -97,12 +102,30 @@ export function course({ read, go, allow, calm, changed }) {
     });
     list.forEach((row) => tell(row));
     fill(rows, ...list.map(({ node }) => node));
-    colophon(foot, ui.outline, tie, sink);
+    colophon(foot, ui.outline, tie, sink, invitation.node);
+    renewal.draw();
+    invitation.draw();
   }
 
   function measure() {
     tall = card.offsetHeight;
     for (const { tiles } of list) for (const tile of tiles) tile.box = tile.node.getBoundingClientRect();
+  }
+
+  function reveal() {
+    const { box } = list.flatMap(({ tiles }) => tiles).find(({ node }) => node.ariaCurrent) ?? {};
+    if (!box) return;
+    const { top, bottom } = rows.getBoundingClientRect();
+    rows.scrollTop += (box.top + box.bottom - top - bottom) / 2;
+  }
+
+  function resize() {
+    if (!frame.opened() || sinks || card.offsetHeight === tall) return;
+    measure();
+    if (finger?.hauls) return;
+    if (finger?.roams) spread();
+    if (sheet.moves()) rise(0);
+    else sheet.set(tall);
   }
 
   function rise(speed) {
@@ -121,16 +144,17 @@ export function course({ read, go, allow, calm, changed }) {
     go(place);
   }
 
-  function show(lost) {
+  function show(why) {
     if (frame.opened() || !allow()) return false;
     context = read();
     dialog.ariaLabel = context.ui.outline.title;
-    astray.textContent = lost ? context.tie(context.ui.outline.astray) : "";
+    astray.textContent = why === "astray" ? context.tie(context.ui.outline.astray) : "";
     draw();
     sinks = false;
     near = null;
     frame.open(() => null);
     measure();
+    reveal();
     sheet.set(0);
     return true;
   }
@@ -151,13 +175,18 @@ export function course({ read, go, allow, calm, changed }) {
 
   const rowAt = (y) => list.find(({ box }) => y >= box.top && y <= box.bottom);
 
-  function roam(event) {
+  function spread() {
     const sunk = tall - sheet.value();
-    measure();
+    const seen = rows.getBoundingClientRect();
     for (const row of list) {
       const { top, bottom } = row.node.getBoundingClientRect();
-      row.box = { top: top - sunk, bottom: bottom - sunk };
+      row.box = { top: Math.max(top, seen.top) - sunk, bottom: Math.min(bottom, seen.bottom) - sunk };
     }
+  }
+
+  function roam(event) {
+    measure();
+    spread();
     Object.assign(finger, { hauls: false, roams: true, sweeps: true });
     rise(0);
     sweep(event);
@@ -189,7 +218,7 @@ export function course({ read, go, allow, calm, changed }) {
 
   card.addEventListener("pointerdown", (event) => {
     if (finger || !event.isPrimary || event.button) return;
-    finger = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    finger = { id: event.pointerId, x: event.clientX, y: event.clientY, reads: rows.contains(event.target) };
     if (sheet.moves()) return grip(event, sheet.value());
     const row = list.find(({ node }) => node.contains(event.target.closest(".course-tiles")));
     if (!row || event.pointerType === "mouse") return;
@@ -203,7 +232,7 @@ export function course({ read, go, allow, calm, changed }) {
     const [across, along] = [event.clientX - finger.x, event.clientY - finger.y];
     if (!finger.sweeps && Math.hypot(across, along) >= SLOP) {
       if (Math.abs(along) > Math.abs(across)) {
-        if (scrolls() && (along < 0 || rows.scrollTop > 0)) return;
+        if (finger.reads && scrolls() && (along < 0 || rows.scrollTop > 0)) return;
         grip(event, sheet.value());
         return haul(event);
       }
@@ -233,7 +262,7 @@ export function course({ read, go, allow, calm, changed }) {
     point(null);
     if (hauls) rise(0);
   });
-  const pulls = (y) => finger?.hauls || !scrolls() || (rows.scrollTop <= 0 && y > finger?.y);
+  const pulls = (y) => finger?.hauls || !scrolls() || (finger && !finger.reads) || (rows.scrollTop <= 0 && y > finger?.y);
   card.addEventListener("touchmove", (event) => event.cancelable && pulls(event.touches[0].clientY) && event.preventDefault(), { passive: false });
   veil.addEventListener("click", () => sink());
   dialog.addEventListener(
@@ -250,9 +279,10 @@ export function course({ read, go, allow, calm, changed }) {
   );
 
   return {
-    open(lost) {
-      if (!show(lost)) return;
+    open(why) {
+      if (!show(why)) return;
       rise(0);
+      if (why === "install" && invitation.call()) return;
       dialog.querySelector('[aria-current="step"]')?.focus({ preventScroll: true });
     },
     pull(event) {

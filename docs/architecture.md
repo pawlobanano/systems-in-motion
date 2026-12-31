@@ -128,6 +128,34 @@ The hash of the address says where the reader is: `#/<lesson>/<step>`, `#/<lesso
 
 `tips.js` is the one queue of hints. A hint shows only when the reader can use it now, one at a time. When the reader has done the gesture once, the hint does not come back.
 
+## The installed application
+
+`manifest.webmanifest` makes the page an application that a browser can install. `install.js` keeps the event of the browser and says if the page can be installed now. The foot of the lesson list shows a link for it, and in Safari a card gives the steps by hand. `invite.js` tells when the one hint about it is due ([ADR 0035](adr/0035-the-lesson-list-offers-the-installation.md)). The application is the same page in its own window.
+
+An installed course starts with no network ([ADR 0036](adr/0036-an-installed-course-keeps-a-snapshot.md)). `offline.js` starts the worker, and only for a course that is installed. `worker.js` keeps a snapshot of all files of one version.
+
+```mermaid
+sequenceDiagram
+  participant P as page, offline.js
+  participant W as worker.js
+  participant N as host
+  P->>W: start, only in an installed course
+  W->>N: ask for each file of the list
+  Note over W: all hashes fit, or the old snapshot stays
+  P->>W: next start: page and modules
+  W-->>P: answer from the snapshot
+  W->>N: is there a new worker.js?
+  Note over W: the new version fills its snapshot and waits
+  W-->>P: a new version waits
+  Note over P: the lesson list shows the update row
+  P->>W: press: take over
+  Note over P: the sign of a load, 35 seconds at most
+  W-->>P: the new version is active
+  Note over P: one load at the same address
+```
+
+`offers.js` says what the update row and the install link show, and what a press on them does. `tools/site.mjs` writes the list of files at the publication, so the worker of the repository has an empty list and keeps nothing.
+
 ## Languages
 
 Each text is there in Polish and in English: `words.js` for the page, `{ pl, en }` in the lessons. `local()` picks one. `tie.js` holds the rules for line breaks. A change of the language draws the text and the labels again, and the scene goes on. A new language needs a new key in both places, and `LANGS` follows from `words.js`. The script at the head of `index.html` has its own short list.
@@ -158,13 +186,13 @@ The binary listens on `127.0.0.1`. It has no accounts, no cookies, no database a
 
 ## Publication as plain files
 
-A static host gets the folder `web/` as it is, under any path, because all addresses in it are relative. It has no hashes in the addresses, so a new version comes when the cache of the host ends. [publish.md](publish.md) gives the steps.
+A static host gets the folder `web/`, under any path, because all addresses in it are relative. Only `worker.js` differs: `tools/site.mjs` puts the list of files into it. The addresses have no hashes, so a new version comes when the cache of the host ends. [publish.md](publish.md) gives the steps.
 
 ## What is simple on purpose, and the limits
 
 - **The scenes are models, not measurements.** Rates, times and sizes are chosen so that a person can see them. Each scene says what it leaves out ([ADR 0016](adr/0016-lesson-model-is-simplified-and-sourced.md)).
 - **No framework, no types, no bundler.** The browser loads more than 200 small files. The preload lists make this fast enough. The price is that two lists in `index.html` must follow the imports, and a test compares them.
-- **No tests with a browser in the repository.** Node tests the rules, the poses, the order of actions and the texts. It cannot see a colour, a shader or a layout. `tools/look.mjs` gives the pictures, and a person or an AI must look at them.
+- **No tests with a browser in the repository.** Node tests the rules, the poses, the order of actions and the texts. It cannot see a colour, a shader or a layout, and it runs the worker only with a false browser around it. `tools/look.mjs` gives the pictures, and a person or an AI must look at them.
 - **three.js is a copy.** Nothing updates it. The page does not break when a package goes away, and it gets no fixes either.
 - **WebGL is needed for the scene.** Some graphics chips lose the context. `gpu.js` turns the shadows off on one family of them, and `loss.js` handles a loss. On a slow chip the reader can turn on simpler graphics ([ADR 0034](adr/0034-the-reader-can-ask-for-simpler-graphics.md)).
 - **A phone in landscape gets only a message** to turn it ([ADR 0008](adr/0008-no-landscape-layout-on-phones.md)).

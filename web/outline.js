@@ -3,12 +3,13 @@ import { colophon } from "./colophon.js";
 import { element, fill } from "./dom.js";
 import { emblem } from "./emblem.js";
 import { icon } from "./icons.js";
+import { offerButton } from "./offer-button.js";
 import { course, local } from "./lessons/index.js";
 import { modal } from "./modal.js";
 import { href } from "./place.js";
 import { find } from "./search.js";
 
-export function outline(read, closed, letters) {
+export function outline(read, closed, letters, { version, installation }) {
   const field = element("input", { type: "text", className: "outline-input", autocomplete: "off", spellcheck: false, role: "combobox", ariaExpanded: "true", ariaAutoComplete: "list" });
   field.setAttribute("aria-controls", "outline-list");
   const shut = element("button", { type: "button", className: "outline-close", hidden: true, onclick: () => frame.close() }, icon("x"));
@@ -20,8 +21,12 @@ export function outline(read, closed, letters) {
   const state = element("b");
   const names = element("span");
   const toggle = element("button", { type: "button", className: "outline-letters", role: "switch", onclick: () => flip() }, names, state);
+  const dialog = element("dialog", { className: "outline" });
+  const way = { dialog, shut: () => frame.close(), leaves: () => field.focus() };
+  const renewal = offerButton({ look: "offer-row", offer: version, ...way });
+  const invitation = offerButton({ look: "offer-link", offer: installation, ...way });
   const pane = element("div", { className: "outline-pane" }, astray, list, status, foot);
-  const dialog = element("dialog", { className: "outline" }, element("div", { className: "outline-box" }, element("label", { className: "outline-field" }, icon("search"), field), shut, pane, element("footer", { className: "outline-keys" }, keys, toggle)));
+  dialog.append(element("div", { className: "outline-box" }, element("label", { className: "outline-field" }, icon("search"), field), shut, pane, renewal.node, element("footer", { className: "outline-keys" }, keys, toggle)));
   dialog.setAttribute("aria-describedby", "outline-astray");
   document.body.append(dialog);
   let context = null;
@@ -112,14 +117,16 @@ export function outline(read, closed, letters) {
     tell();
   }
 
-  function open(place, lost) {
+  function open(place, why) {
     if (dialog.open) return;
     context = read();
     dialog.ariaLabel = context.text.title;
-    astray.textContent = lost ? context.tie(context.text.astray) : "";
+    astray.textContent = why === "astray" ? context.tie(context.text.astray) : "";
     field.ariaLabel = context.text.search;
     field.placeholder = context.text.search;
-    colophon(foot, context.text, context.tie, () => frame.close());
+    colophon(foot, context.text, context.tie, () => frame.close(), invitation.node);
+    renewal.draw();
+    invitation.draw();
     keys.textContent = context.text.keys;
     names.textContent = context.text.letters;
     toggle.title = context.text.jobs;
@@ -131,7 +138,8 @@ export function outline(read, closed, letters) {
     frame.open(place);
     pane.scrollTop = 0;
     point(active, true);
-    field.focus();
+    if (why === "install" && invitation.call()) invitation.node.scrollIntoView({ block: "center" });
+    else field.focus();
   }
 
   field.addEventListener("input", draw);

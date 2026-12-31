@@ -4,6 +4,8 @@ On a phone on its side the scene is too low, and the scene and the lesson text n
 
 The page under the message keeps its state. The phone layout stays on, so a turn never switches to the wide layout. The scene sleeps under the message. A cover that goes away with no choice changes nothing: an open tap card stays open under the message. At the return the scene draws the upright page first, and then the message fades out.
 
+The installed application shows this message too. Its manifest asks for `portrait` ([ADR 0035](0035-the-lesson-list-offers-the-installation.md)). Android follows that on a phone, so the application stays upright there. An iPhone ignores it and turns the application.
+
 ## Considered options
 
 - A landscape layout for phones: rejected. On a phone on its side the scene is too low.

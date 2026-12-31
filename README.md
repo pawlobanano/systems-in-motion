@@ -67,7 +67,7 @@
 
 <h3 align="center">The fine print</h3>
 
-<p align="center">English and Polish, desktop and&nbsp;phone.<br>Silky-smooth motion, up to the full rate of your&nbsp;screen.<br>Every model is simplified, and&nbsp;labelled.</p>
+<p align="center">English and Polish, desktop and&nbsp;phone.<br>Silky-smooth motion, up to the full rate of your&nbsp;screen.<br>Every model is simplified, and&nbsp;labelled.<br>Install it, and it works offline. Safari&nbsp;still&nbsp;needs&nbsp;the&nbsp;network.</p>
 
 <p align="center"><sub>Run a copy of Systems in Motion with <a href="https://go.dev">Go</a>, then open <code>http://localhost:8585</code>.<br>The <a href="docs/guide.md">developer guide</a> explains the code.</sub></p>
 

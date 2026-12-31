@@ -7,8 +7,8 @@ function shelf(t) {
   const seen = [];
   const states = [];
   t.mock.method(console, "warn", () => {});
-  const own = bring((lesson) => new Promise((done, fail) => asks.push({ lesson, done, fail })), () => states.push(own.state()));
-  return { asks, own, seen, states, ask: (lesson) => own.ask(lesson, () => seen.push(lesson)) };
+  const own = bring(() => states.push(own.state()));
+  return { asks, own, seen, states, ask: (lesson) => own.ask(() => new Promise((done, fail) => asks.push({ done, fail })), () => seen.push(lesson)) };
 }
 
 test("a lesson shows when it is there", async (t) => {
@@ -39,4 +39,18 @@ test("a reader who goes to another place sees no lesson from before", async (t) 
   asks[2].fail(new Error("no network"));
   await third;
   assert.deepEqual([seen, own.state()], [["guard"], ""]);
+});
+
+test("the work knows if the reader still waits for it", async (t) => {
+  const { own } = shelf(t);
+  const wanted = [];
+  const work = (still) => {
+    wanted.push(still);
+    return new Promise(() => {});
+  };
+  own.ask(work);
+  own.ask(work);
+  assert.deepEqual(wanted.map((still) => still()), [false, true]);
+  own.drop();
+  assert.equal(wanted[1](), false);
 });

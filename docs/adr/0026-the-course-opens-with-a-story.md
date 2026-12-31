@@ -37,9 +37,11 @@ The dock of a lab has no arrow, because its settings take the room. There the ke
 | `show(on)` | Puts the hint on the screen or takes it away, in its own place. |
 | `stay` | How many seconds the hint stands when the reader does not follow it, 10 if it says nothing. Then the hint is told for this visit, and the next one gets its turn. |
 | `once` | The hint has a short moment. It comes one time in a visit. |
+| `ever` | The hint comes one time and not again in another visit. It teaches no gesture, so it counts as known from its first second. A press on the install link ends it too. The hint about the installation is the only one ([ADR 0035](0035-the-lesson-list-offers-the-installation.md)). |
 
 - The order of the list is the order of the hints. A hint that stands higher in the list takes the place of a lower one at its moment, and the lower one comes back later.
-- The push stands first in the hint line, because it is the way through the course. The lines of "Watch for" come next, because the low panel of a phone does not show them. A lab has a hint of its own at that place, `onward`, because the push and the right arrow lead to the next lesson there. A zoomed or turned scene has no hint, because the names can stand where the hint does.
+- The hint about the installation stands first in the list, so no other hint takes its place in its only seconds.
+- The push stands first among the gestures of the hint line, because it is the way through the course. The lines of "Watch for" come next, because the low panel of a phone does not show them. A lab has a hint of its own at that place, `onward`, because the push and the right arrow lead to the next lesson there. A zoomed or turned scene has no hint, because the names can stand where the hint does.
 - `onward` waits until the reader has worked in the lab: 10 seconds after the last change of a setting or of a server, or 60 seconds after the arrival with no change. In that minute the other hints of the lab get their turn. It does not come beside a comparison, because the arrow keys move its border there. A step from a lab to the next lesson, by a key or by a push, ends the hint for good.
 - `did(name)` ends a hint for good, also when the reader finds the gesture alone.
 - No hint comes over the opening, the last page, a menu, a card, the circle at the end of a story, a hand on the scene or a moment that a link opened.

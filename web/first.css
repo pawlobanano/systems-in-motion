@@ -329,7 +329,7 @@ html:lang(en) .front [lang="pl"]:not(.front-lang) {
   }
 
   :root.fronted body {
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
   }
 }
@@ -449,6 +449,23 @@ html:lang(en) .front [lang="pl"]:not(.front-lang) {
   align-items: center;
   gap: 8px;
   color: var(--text);
+}
+
+.hint:has(.asks) {
+  z-index: 8;
+  overflow: visible;
+}
+
+.hint > .asks {
+  position: relative;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.hint > .asks::after {
+  content: "";
+  position: absolute;
+  inset: -24px -8px 0;
 }
 
 .hint svg {

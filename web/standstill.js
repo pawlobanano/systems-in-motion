@@ -4,10 +4,9 @@ import { refusal } from "./gpu.js";
 import { loss } from "./loss.js";
 import { notice } from "./notice.js";
 
-const reload = () => location.reload();
 const waits = (words) => chip(words, element("i", { className: "spinner" }));
 
-export function standstill({ prefs, loading, brings, sleeps, hidden, middle, coarse, changed }) {
+export function standstill({ prefs, reload, loading, brings, sleeps, hidden, middle, coarse, changed }) {
   const { tie } = prefs;
   const sign = asleep($("stage"));
   let why = "";

@@ -20,12 +20,26 @@ go run . -dev                                 # serves web/ from disk: reload th
 ```
 
 - A link opens one step: `http://localhost:8585/#/load-balancing/2`. `#/load-balancing/lab` opens the lab of that lesson. `#/lab` opens the lab of the first lesson that has one. `#/load-balancing` opens the first step of that lesson.
-- The address with no hash opens the last place of the reader: a step or a lab. A visitor with no saved place gets the opening: a short story in which an order gets lost. A link with a hash always wins. `#/start` always gives the opening, and `#/end` gives the last page. An address of no lesson opens the list, and one sentence there says that the address is not in the course. The address bar then gets the last place of the reader. ADR 0026 gives the rules.
+- The address with no hash opens the last place of the reader: a step or a lab. A visitor with no saved place gets the opening: a short story in which an order gets lost. A link with a hash always wins. `#/start` always gives the opening, and `#/end` gives the last page. An address of no lesson opens the list, and one sentence there says that the address is not in the course. An installed course looks for a new version first. The address bar then gets the last place of the reader. ADR 0026 gives the rules.
 - An address can name a moment, for example `#/circuit-breaker/2?at=breaker-opens`. It opens the step in a pause at that event, in a lab with its settings. With `compare` it opens the comparison of two settings, for example `#/circuit-breaker/lab?test=places&places=long&compare=long-breaker&at=service-late.4`. The chain button above the tape copies such an address, or shares it on a phone. ADR 0025 gives the form.
 - While the files load, the page shows a spinner. After 400 ms the name of the course and one sentence come under it. A fast load ends before that.
 - After the first picture the page loads the other lessons and the model notes, the neighbours first. From then on it needs no network. When a lesson or a note does not load, a message in its place says so and gives a button for a new load.
 - `web/index.html` lists the modules of the first view in `<template id="first">` and those of the engine in `<template id="engine">`, so the browser asks for all of them in one step. `test/ahead.test.mjs` compares the lists with the imports and names each file that is missing or too much.
 - The page saves its settings in `localStorage`, with the keys `sim:*`. It saves the place, the steps that the reader opened, the language, the camera view, the theme, the switch "Simpler graphics", the readout choice (totals strip and server label numbers), the choice to show the labels, the switch of the shortcuts of one character, the switch of the vibration, and the gestures that the reader has done, so no hint teaches them again. A visitor with no saved theme gets dark, and simpler graphics is off at first. A visitor with no saved camera view gets 45° with a mouse and 0° with a finger, because a flat scene is wider on a phone. A visitor with no saved language gets the first language of the browser that the course has, or else English.
+
+## Install
+
+You can install the course as an application, with its own icon and its own window. The link "Install the course" stands in the foot of the lesson list.
+
+- **Chrome, Edge and other Chromium browsers, on a computer and on Android**: press the link, and the browser asks. The link is not there when the course is installed already, or when the browser does not offer it.
+- **Safari on an iPhone, an iPad and a Mac**: press the link, and a card gives the steps, because Safari has no button for it. The application starts with no saved steps: Safari gives it its own storage.
+- **Firefox**: there is no link. On Windows, use the button "Add tab to taskbar" in the address bar. On Android, use "Add app to Home screen" in the menu.
+
+After the installation the browser loads all files of the course to the device. From then on the course works with no network. Safari is the exception: there the application needs the network.
+
+A new version comes in the background. The lesson list then shows the row "New version of the course", and a press loads it. If you do not press the row, the new version comes later: close all windows of the course and start it again.
+
+After the first finished lesson one hint names the way to the link. It comes one time, and a press on it goes there. The foot of the lesson list shows the version of the course, and the version is a link to what is new. [ADR 0035](adr/0035-the-lesson-list-offers-the-installation.md) gives the rules of the link, and [ADR 0036](adr/0036-an-installed-course-keeps-a-snapshot.md) those of the offline use.
 
 ## Use
 
@@ -52,7 +66,7 @@ go run . -dev                                 # serves web/ from disk: reload th
 | `←` `→` `Home` `End` on the grip of the rod | Move the border between the two settings. |
 | Hold the mouse button or `Space` on a setting that is off | Show that setting at the same second. The release brings the chosen one back. |
 | `F` | Large scene on or off. The scene gets the full window, and the bars step back after 2 seconds with no use. The pointer at the top or bottom edge, a finger or `Tab` to a button brings them back. In the phone layout, the text panel goes between peek and half. |
-| `/` | The lesson menu with search. Each lesson has one small square for each step, in the colour of its chapter. A full square is a step that the reader opened. `Tab` goes from the search field to the links under the last lesson: the opening, the author and the code. |
+| `/` | The lesson menu with search. Each lesson has one small square for each step, in the colour of its chapter. A full square is a step that the reader opened. `Tab` goes from the search field to the foot under the last lesson: the opening, the installation, the author, the version and the code. Then it goes to the update row. |
 | `Tab` to the last row, then `Space`, in the lesson menu | Turns the shortcuts of one character off or on: `R`, `L`, `F`, `C`, `E`, `Q`, `/`, `?`, `,` and `.`. |
 | Hold `Q`, or hold the right mouse button on the scene | The scene menu (a wheel). A quick press leaves it open. The pie button in the top bar opens it too. On a phone the pie row of the menu opens it. |
 | `?`, or the `?` button | The card with all keys and the gestures of the mouse and the trackpad. It has a button that shows the scene menu again. On a phone the button opens the gesture card. |

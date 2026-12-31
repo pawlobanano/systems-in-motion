@@ -3,14 +3,16 @@ import { citations } from "./citations.js";
 import { course } from "./course.js";
 import { $ } from "./dom.js";
 import { coach, guide } from "./guide.js";
+import { installCard } from "./install-card.js";
 import { keyboard } from "./keys.js";
 import { lift } from "./lift.js";
+import { offers } from "./offers.js";
 import { outline } from "./outline.js";
 import { overlays } from "./overlays.js";
 import { href } from "./place.js";
 import { proof } from "./proof.js";
 
-export function layers({ prefs, spot, shortcuts, touch, coarse, calm, space, face, shapes, model, encore, tray, wheel, turn, quiet, changed, staged, door, preview }) {
+export function layers({ prefs, spot, shortcuts, touch, coarse, calm, space, face, shapes, model, encore, tray, wheel, turn, quiet, changed, staged, door, preview, install, kept, renew, asked }) {
   const { current, read } = spot;
   const tour = guide({
     allow: () => stack.open("tour"),
@@ -20,6 +22,8 @@ export function layers({ prefs, spot, shortcuts, touch, coarse, calm, space, fac
     hold: (x, y) => wheel.hold(x, y),
   });
   const show = staged(() => tour.show());
+  const manual = installCard(() => ({ way: install.way(), text: prefs.ui.install, tie: prefs.tie, close: prefs.ui.proof.close }), changed);
+  const offer = offers({ words: prefs, install, kept, renew, asked, steps: () => cover(manual, "install") });
   const list = outline(
     () => {
       const { front, lesson, index, lab } = current();
@@ -27,10 +31,11 @@ export function layers({ prefs, spot, shortcuts, touch, coarse, calm, space, fac
     },
     changed,
     shortcuts,
+    offer,
   );
   const sources = proof(() => citations(current(), prefs, coarse()), changed, document.querySelector('meta[name="check"]') && check);
   const board = keyboard(() => ({ text: prefs.ui.keys, tie: prefs.tie }), { closed: changed, show });
-  const shelf = course({ read: () => ({ ...prefs, here: current(), read }), go: spot.go, allow: () => stack.open("list"), calm, changed });
+  const shelf = course({ read: () => ({ ...prefs, here: current(), read }), go: spot.go, allow: () => stack.open("list"), calm, changed, offer });
   const clear = () => shapes.pinned.clear();
   const stack = overlays({
     card: { close: clear, escape: clear, opened: () => shapes.pinned.opened() },
@@ -45,6 +50,7 @@ export function layers({ prefs, spot, shortcuts, touch, coarse, calm, space, fac
     },
     sources,
     keys: board,
+    install: manual,
     tour,
     wheel,
     upright: { opened: () => turn.opened(), covers: () => turn.covers() },
@@ -57,9 +63,10 @@ export function layers({ prefs, spot, shortcuts, touch, coarse, calm, space, fac
     if (dialog.covers()) changed();
   }
 
-  const lessons = (lost) => (touch() ? shelf.open(lost) : cover(list, "list", lost));
-  const browse = () => lessons(false);
-  const astray = () => lessons(true);
+  const lessons = (why) => (touch() ? shelf.open(why) : cover(list, "list", why));
+  const browse = () => lessons();
+  const astray = () => lessons("astray");
+  const invited = () => lessons("install");
   const help = () => cover(board, "keys");
 
   for (const button of document.querySelectorAll('.tool[data-part="hints"]')) button.onclick = () => (touch() ? show() : help());
@@ -75,5 +82,5 @@ export function layers({ prefs, spot, shortcuts, touch, coarse, calm, space, fac
     browse();
   };
 
-  return { ...stack, browse, astray, help, busy: () => [turn, list, shelf, sources, board, tour].some((each) => each.opened()) };
+  return { ...stack, browse, astray, invited, help, busy: () => [turn, list, shelf, sources, board, manual, tour].some((each) => each.opened()) };
 }

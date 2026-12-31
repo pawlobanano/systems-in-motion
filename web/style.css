@@ -1273,7 +1273,8 @@ body:has(.outline[open]) .where {
   }
 }
 
-.keys-card {
+.keys-card,
+.install-card {
   position: fixed;
   inset: auto;
   margin: 0;
@@ -1288,7 +1289,8 @@ body:has(.outline[open]) .where {
   color: var(--text);
 }
 
-.keys-card::backdrop {
+.keys-card::backdrop,
+.install-card::backdrop {
   background: color-mix(in srgb, var(--bg) 45%, transparent);
 }
 
@@ -4376,6 +4378,12 @@ body:has(.proof[open]) .caption {
   color: var(--muted);
 }
 
+@media (min-width: 1040px) and (max-width: 1199px) {
+  .outline .outline-foot {
+    font-size: 11px;
+  }
+}
+
 .outline-foot p {
   margin: 0;
   text-wrap: balance;
@@ -4386,7 +4394,11 @@ body:has(.proof[open]) .caption {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0 16px;
+  gap: 0 4px;
+}
+
+.outline-by > span {
+  white-space: nowrap;
 }
 
 .outline-by:has(p) {

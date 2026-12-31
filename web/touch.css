@@ -201,8 +201,25 @@ input[type="range"] {
   padding-bottom: 4px;
 }
 
-.outline-foot a {
+.outline-foot a,
+.offer-link {
   min-height: 44px;
+}
+
+.offer-link {
+  margin: 0 -14px;
+  padding: 0 14px;
+  border-radius: 14px;
+}
+
+.offer-link:is(:focus-visible, .sought) {
+  outline-offset: -6px;
+}
+
+@media (max-width: 383px) {
+  .outline-foot {
+    font-size: 11px;
+  }
 }
 
 .dock::after {

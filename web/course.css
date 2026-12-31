@@ -73,8 +73,16 @@
   scrollbar-width: none;
 }
 
+.course-rows:is(.more-up, .more-down) {
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--up, 0px), #000 calc(100% - var(--down, 0px)), transparent);
+}
+
+.course-rows.more-up {
+  --up: 44px;
+}
+
 .course-rows.more-down {
-  mask-image: linear-gradient(to top, transparent, #000 44px);
+  --down: 44px;
 }
 
 .course-row {

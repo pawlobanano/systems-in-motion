@@ -1,4 +1,4 @@
-export function bring(open, changed) {
+export function bring(changed) {
   let state = "";
   let wanted = null;
 
@@ -14,14 +14,14 @@ export function bring(open, changed) {
   }
 
   return {
-    ask(lesson, show) {
+    ask(work, show) {
       const own = (wanted = {});
       set("waits");
-      return open(lesson).then(
-        () => {
+      return work(() => wanted === own).then(
+        (found) => {
           if (wanted !== own) return;
           drop();
-          show();
+          show(found);
         },
         (error) => {
           console.warn(error);

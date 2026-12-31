@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { findChrome, startChrome } from "./chrome.mjs";
-import { ROOT, close, closers, serve } from "./serve.mjs";
+import { ROOT, TIPS, close, closers, serve } from "./serve.mjs";
 import { moments, shot, spread } from "./shots.mjs";
 
 const HELP = `Pictures of the course. It needs Node 22.15 or later, Go, and Chrome or Chromium.
@@ -33,7 +33,6 @@ The exit code is 1 when a page reports an error. CHROME can name the browser.`;
 
 const DESK = { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false };
 const PHONE = { width: 412, height: 915, deviceScaleFactor: 2, mobile: true };
-const TIPS = "push line turn look menu panel pause pull glimpse onward";
 const READY = `document.getElementById("boot")?.classList.contains("gone") && !document.getElementById("stage").classList.contains("early")`;
 const FAILED = `document.getElementById("boot")?.classList.contains("stuck")`;
 const LOAD = 60;

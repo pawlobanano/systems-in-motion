@@ -16,6 +16,8 @@ go vet ./... && go test ./...       # the server and the source check
 node tools/look.mjs guard/2         # a picture of step 2 of the lesson "guard"
 node tools/map.mjs                  # writes the columns of docs/modules.md from the code
 node tools/still.mjs                # makes the pictures of the scene that the site carries as files
+node tools/icon.mjs                 # makes the icons of the application from docs/media/icon.svg
+node tools/site.mjs                 # makes the commit that goes out and prints its hash; it pushes nothing
 ```
 
 A change is done when both test suites pass **and** you looked at a picture of each scene that it touches.
@@ -76,9 +78,11 @@ Each rule has a reason in its ADR. Read it before you go against the rule.
 - **A new test can change the map too.** Run `node tools/map.mjs` after it.
 - **A paused scene keeps the old picture** when a change does not ask for a frame. It looks like a change with no effect.
 - **The order of the key listeners matters** across modules: the wheel and the tour take the keys before the page ([0004](docs/adr/0004-wheel-and-tour-own-key-capture.md)).
-- **Five pictures of the scene are files.** After a change of a material, a light, a state colour, or the first frame of the opening, run `node tools/still.mjs`. It writes `web/still-*.webp` and `web/preview.jpg` ([0026](docs/adr/0026-the-course-opens-with-a-story.md)). The pictures and films of `README.md` in `docs/media/` show the scene and the tape too. No tool in the repository makes them: take them again by hand, or leave them and say so in the commit.
+- **Seven pictures of the scene are files.** After a change of a material, a light, a state colour, or the first frame of the opening, run `node tools/still.mjs`. It writes `web/still-*.webp`, `web/preview.jpg` ([0026](docs/adr/0026-the-course-opens-with-a-story.md)) and the two `web/screen-*.jpg` of the installation window. The last two show the bars too, so a change of the bars makes them old. The pictures and films of `README.md` in `docs/media/` show the scene and the tape too. No tool in the repository makes them: take them again by hand, or leave them and say so in the commit.
 - **Each colour has one job.** Blue is only for what travels and for time, and copper only for wires and contacts. `test/roles.test.mjs` stops a new blue ([0033](docs/adr/0033-each-colour-has-one-job.md)).
 - **The address of a source stands in double quotes** in a lesson file. The server looks for exactly that text.
 - **A lesson colour stands in two files.** `web/hues.css` colours the page and `web/hues.js` the ground of the scene, and `page` must be equal in both. An element with `data-lesson` takes the colours of that lesson, so a style uses `var(--fill)`, `var(--word)` and `var(--tint)` and no hex value ([0031](docs/adr/0031-each-lesson-has-its-own-colour.md)).
 - **The layout has three forms**: wide, phone and low. A style that works in one can break another. The `media` attributes in `web/index.html` are the only place with their limits.
+- **The version stands in two files**: `web/version.js` for the page and `CITATION.cff`. A release changes both ([publish.md](docs/publish.md#a-version)).
+- **A worker outlives its site.** An installed course asks `web/worker.js` for good. Never rename this file, never publish without `node tools/site.mjs`, and keep its word `take` ([0036](docs/adr/0036-an-installed-course-keeps-a-snapshot.md)).
 - **`web/.nojekyll` looks useless and is not** ([publish.md](docs/publish.md)).
