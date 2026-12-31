@@ -181,10 +181,16 @@ test("no lesson has the name of a folder of the site", () => {
   assert.deepEqual(lessons.filter(({ id }) => taken.includes(id)), []);
 });
 
-test("the page with no JavaScript gets a link to each text, and a page with no such part stays as it is", () => {
+test("a start that fails still has the course in words in the HTML, with a link to each text in the language of the page", () => {
   const html = linked(course, lessons, UI);
-  assert.equal(html.match(/<a href="[\w-]+\/pl\/" lang="pl" hreflang="pl">/g).length, lessons.length);
-  assert.deepEqual(all(html.match(/<noscript>[^]*<\/noscript>/)[0], /<a href="([^"]+)"/g), PUBLIC);
-  assert.equal(html.replace(/\n<style>\.notice ul[^]*?<\/ul>/, ""), course);
+  const [, en, pl] = html.match(/<div class="words">\n<div lang="en">([^]*?)\n<div lang="pl">([^]*?)\n<\/div>\n<\/div>/);
+  for (const [lang, words] of Object.entries({ en, pl })) {
+    const { fronts, trouble } = UI[lang];
+    assert.deepEqual(all(words, /<a class="catalog-row" href="([^"]+)"/g), PUBLIC.filter((path) => path.endsWith("/pl/") === (lang === "pl")));
+    const said = words.replaceAll("\u00a0", " ");
+    for (const line of [fronts.start.title, fronts.start.phases.plain.line, trouble.unloaded.button, ...lessons.map(({ summary }) => summary[lang])]) assert.ok(said.includes(line.replaceAll("\u00a0", " ")), line);
+    assert.ok(!words.includes(trouble.unloaded.title));
+  }
+  assert.equal(html.replace(/<div class="words">[^]*?<\/div>\n<\/div>\n<\/div>/, '<div class="words"></div>'), course);
   assert.equal(linked("<p>one</p>", lessons, UI), "<p>one</p>");
 });

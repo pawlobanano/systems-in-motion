@@ -24,10 +24,20 @@ The page needs no script. It serves a reader who wants to read or to share one l
 - `node tools/pictures.mjs` takes the pictures into `docs/pictures/`: two for each step, and one of 1200 x 630 for the preview of a link. All have words, so each language has its own. A screen of up to 560 px gets the narrow picture of a step, taken from the front as on a phone. In the wide picture the names are too small to read there. They stand outside `web/`, because the course does not show them, and the Go program stays small.
 - The words under the title of a preview must tell what its picture shows. `face()` in `tools/pages.mjs` chooses the step and the words for the picture and for `og:image:alt`: the problem of the lesson for a step that shows it, or else the title of the step.
 - The name of the author, the emblems, the links to a quote and the spaces of the text come from the modules of the commit too. For a version that does not give them, the tool uses its own.
-- The list for a browser with no JavaScript, in `<noscript>` of `web/index.html`, gets its links at the same time. The Go program has no pages of text, so its page has no such links.
+- `index.html` gets the course in words at the same time: the title, one sentence, and the lessons with their summaries and the links to their pages. The next section says why. The Go program has no pages of text, so its page has only the message that it did not start.
 - `sitemap.xml` names all pages. A search engine reads it when the `robots.txt` at the root of the host names it.
 
+## A start that fails
+
+The course has about 200 files before the scene stands. One missing module of the first view stops the start. A reader meets this on a broken line. The robot of Google meets it too: it left out 27 of 194 files, saw only the message that the page did not start, and took the course for a missing page ("Soft 404").
+
+- So the words that matter stand in the HTML and need no other file. They show when the start fails and in a browser with no JavaScript. It looks like the opening with no scene ([ADR 0026](0026-the-course-opens-with-a-story.md)), but a lesson leads to its page of text, because the course does not run here.
+- A quiet note under the lessons says that the page can load again. It has `data-nosnippet`, so a search result quotes the lessons and not the fault. No heading speaks of a fault.
+- The links are plain addresses with no `#`, so a robot can follow them.
+
 ## Considered options
+
+- One file with all modules, so that a robot loads less: rejected. It needs a build step ([ADR 0001](0001-one-offline-binary-no-build-step.md)), and one lost file still stops the start.
 
 - The pages as files of the repository: rejected. Each text then stands two times and needs a command after each edit.
 - All texts inside `index.html`: rejected. It stays one address with one title, and each reader loads the text before the first picture ([ADR 0024](0024-the-text-comes-before-the-engine.md)).

@@ -34,7 +34,7 @@ test("a saved language wins, and a wrong or blocked one does not", () => {
 test("the start page knows each language of the course", () => {
   for (const id of Object.keys(UI)) {
     assert.equal(lang([id]), id);
-    assert.ok(page.includes(`<div class="notice" lang="${id}">`), id);
+    assert.ok(page.includes(`<div class="notice" lang="${id}" data-nosnippet>`), id);
     const [, line] = page.match(new RegExp(`<div class="about">[^]*?<p lang="${id}">([^<]+)</p>`));
     assert.equal(line.replaceAll("&nbsp;", " "), UI[id].outline.about);
   }

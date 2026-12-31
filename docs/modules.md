@@ -12,7 +12,7 @@ Each module of `web/` has one job ([ADR 0015](adr/0015-small-modules-with-one-jo
 | File | Job |
 |---|---|
 | `main.go`, `assets.go`, `check.go` | The server. [architecture.md](architecture.md#the-go-binary) tells what it does. |
-| `web/index.html` | The page: its layout, the import map, the lists of modules to load early, the first theme and language, and what a link to the page shows. When the page cannot start, it says so. |
+| `web/index.html` | The page: its layout, the import map, the lists of modules to load early, the first theme and language, and what a link to the page shows. When the page cannot start, it says so, and the public site shows the lessons in words there. |
 | `web/hues.css` | The colours of each lesson on the page, in both themes, and their change ([ADR 0031](adr/0031-each-lesson-has-its-own-colour.md)). |
 | `web/style.css` | The look of the page in both themes, with the variables of the state colours. |
 | `web/compact.css` | The phone layout: the heights of the text panel, the short labels, the facts card and the turn message. |
@@ -20,7 +20,7 @@ Each module of `web/` has one job ([ADR 0015](adr/0015-small-modules-with-one-jo
 | `web/low.css` | The low layout: a plain page that scrolls, for a window of 480 px or less. |
 | `web/touch.css` | The touch rules: 44 px touch zones in the phone layout, no hover and no key hints. |
 | `web/course.css` | The lesson sheet. |
-| `web/first.css` | The opening, the last page, the links of the way on and the look of a hint. |
+| `web/first.css` | The opening, the last page, the course in words, the links of the way on and the look of a hint. |
 | `web/install.css` | The link in the foot, the install card and the news card. |
 | `web/lines.css`, `web/pin.css`, `web/hold.css`, `web/compare.css`, `web/press.css`, `web/ending.css`, `web/encore.css` | The look of the modules with these names: the lines, the facts card, the ring on a thing, the comparison, the press, the main button at the end of a story, and the circle with its blur. |
 | `web/still-*.webp` | The first frame of the opening, out of focus. It stands in the place of the scene until the engine is in. |

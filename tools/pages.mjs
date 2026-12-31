@@ -10,6 +10,7 @@ const REGIONS = { en: "en_US", pl: "pl_PL" };
 const FACTS = ["model", "sign", "real", "risk"];
 const FACES = { "load-balancing": 3, "circuit-breaker": 2, "thundering-herd": 1, guard: 2, "transactional-outbox": 1 };
 const FRAME = { AUTHOR, EMBLEMS, quoteLink, tie };
+const PLACE = '<div class="words"></div>';
 const STYLE = readFileSync(new URL("page.css", import.meta.url), "utf8");
 
 export const TITLES = {
@@ -63,6 +64,7 @@ const safe = (text) => String(text).replace(/[&<>"]/g, (sign) => `&#${sign.charC
 const bold = (text) => text.split("**").map((part, i) => (i % 2 ? `<strong>${part}</strong>` : part)).join("");
 const lines = (...parts) => parts.flat().filter(Boolean).join("\n");
 const shown = ({ kind, real }) => kind !== "sign" || real;
+const tile = (id, drawings) => `<span class="emblem" data-lesson="${id}" aria-hidden="true"><svg viewBox="0 0 24 24">${drawings[id]}</svg></span>`;
 
 export const folder = ({ id }, lang) => (lang === "en" ? `${id}/` : `${id}/${lang}/`);
 export const shot = ({ id }, index, lang) => `pictures/${id}-${index + 1}-${lang}.webp`;
@@ -80,7 +82,7 @@ export function face({ id, steps, trouble }) {
 
 export function pages({ lessons, notes, ui, dates, home, fonts, pictures, frame = {} }) {
   const { AUTHOR, EMBLEMS, quoteLink, tie } = { ...FRAME, ...frame };
-  const emblem = (id) => `<span class="emblem" data-lesson="${id}" aria-hidden="true"><svg viewBox="0 0 24 24">${EMBLEMS[id]}</svg></span>`;
+  const emblem = (id) => tile(id, EMBLEMS);
   const made = lessons.flatMap((lesson) => LANGS.map((lang) => [`${folder(lesson, lang)}index.html`, page(lesson, lang)]));
   return new Map([...made, ["sitemap.xml", sitemap()]]);
 
@@ -208,8 +210,14 @@ export function pages({ lessons, notes, ui, dates, home, fonts, pictures, frame 
 }
 
 export function linked(html, lessons, ui) {
-  const name = ({ title }) => safe(title.en ?? title);
-  const rows = lessons.map((lesson) => `<li><a href="${folder(lesson, "en")}">${name(lesson)}</a> · <a href="${folder(lesson, "pl")}" lang="pl" hreflang="pl">${ui.pl.native}</a></li>`);
-  const list = lines("<style>.notice ul { margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 2; } .notice a { color: var(--word); }</style>", "<p>Here you can read them as text:</p>", `<ul>${rows.join("")}</ul>`);
-  return html.replace(/<noscript>[^]*?<\/p>/, (part) => `${part}\n${list}`);
+  return html.replace(PLACE, () => `<div class="words">\n${lines(LANGS.map(words))}\n</div>`);
+
+  function words(lang) {
+    const { fronts, trouble } = ui[lang];
+    const { title, phases } = fronts.start;
+    const { text: help, button } = trouble.unloaded;
+    const text = (words) => safe(tie(words[lang] ?? words));
+    const row = (lesson) => `<li><a class="catalog-row" href="${folder(lesson, lang)}" data-lesson="${lesson.id}">${tile(lesson.id, EMBLEMS)}<span><b>${text(lesson.title)}</b><small>${text(lesson.summary)}</small></span><i>${lesson.minutes} min</i></a></li>`;
+    return lines(`<div lang="${lang}">`, `<h1>${text(title)}</h1>`, `<p>${text(phases.plain.line)}</p>`, `<ol class="catalog-list">`, lessons.map(row), "</ol>", `<div class="catalog-note" data-nosnippet><p>${text(`${phases.plain.note} ${help}`)}</p><button type="button" onclick="reload()">${text(button)}</button></div>`, "</div>");
+  }
 }

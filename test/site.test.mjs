@@ -106,7 +106,7 @@ test("the list of the course holds each file that the page can ask for, and leav
   assert.deepEqual(left.filter((name) => !/(^|\/)(\.|LICENSE|OFL-)/.test(name) && !texts.includes(name)), ["preview.jpg", "screen-narrow-breaker.jpg", "screen-narrow-herd.jpg", "screen-narrow.jpg", "screen-wide.jpg", "sitemap.xml", "worker.js"]);
   assert.equal(FILES["./"], sha(file(hash, "index.html")));
   assert.match(file(hash, "guard/index.html").toString(), /The author of the commit<\/a>/);
-  assert.equal(file(hash, "index.html").toString().match(/<noscript>[^]*<\/noscript>/)[0].match(/<a href="[\w-]+\/(pl\/)?"/g).length, 10);
+  assert.equal(file(hash, "index.html").toString().match(/<a class="catalog-row" href="[\w-]+\/(pl\/)?"/g).length, 10);
   assert.ok(Object.keys(FILES).every((name) => /^[\w./-]+$/.test(name)));
   const page = readFileSync(join(root, "web/index.html"), "utf8");
   const styles = all.filter((name) => name.endsWith(".css")).map((name) => file(hash, name)).join("");

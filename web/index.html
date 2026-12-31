@@ -457,19 +457,20 @@
       <p lang="pl">Interaktywne lekcje 3D o&nbsp;wzorcach, na których stoją niezawodne systemy.</p>
       <p lang="en">Interactive 3D lessons on the patterns behind reliable software.</p>
     </div>
-    <div class="notice" lang="pl">
+    <div class="words"></div>
+    <div class="notice" lang="pl" data-nosnippet>
       <h2>Strona się nie uruchomiła</h2>
       <p>Wczytaj ją ponownie za kilka minut. Jeśli to nie pomoże, użyj nowszej przeglądarki.</p>
       <button type="button" onclick="reload()">Wczytaj ponownie</button>
     </div>
-    <div class="notice" lang="en">
+    <div class="notice" lang="en" data-nosnippet>
       <h2>The page did not start</h2>
       <p>Load it again in a few minutes. If that does not help, use a newer browser.</p>
       <button type="button" onclick="reload()">Load again</button>
     </div>
     <noscript>
-      <style>.spinner, .about, body > :not(.boot) { display: none; } .boot { overflow: auto; place-items: safe center; }</style>
-      <div class="notice">
+      <style>.spinner, .about, body > :not(.boot) { display: none; } .boot { align-content: safe center; gap: 24px; padding: 48px 24px; overflow: auto; } .words:not(:empty) { display: block; } .words .catalog-note { display: none; }</style>
+      <div class="notice" data-nosnippet>
         <h2>Systems in Motion</h2>
         <p>These interactive 3D lessons need JavaScript.</p>
       </div>
