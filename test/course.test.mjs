@@ -162,7 +162,7 @@ test("the sheet has each step and each lab, the present step, the read steps and
   assert.match(marked[0].ariaLabel, /przeczytany$/);
   assert.deepEqual(dialog.all("course-row").map(({ dataset }) => dataset.lesson), lessons.map(({ id }) => id));
   assert.equal(card.all().find(({ textContent }) => textContent === "Paweł Banach").href, "https://pawlobanano.github.io");
-  assert.ok(card.all().find(({ textContent }) => textContent === `wersja ${VERSION}`).href.endsWith(`/releases/tag/v${VERSION}`));
+  assert.ok(card.all().find(({ textContent }) => textContent === `wersja ${VERSION}`).href.endsWith(`/blob/main/CHANGELOG.md#v${VERSION.replaceAll(".", "")}`));
 });
 
 test("a new version stands in its own row above the foot, the installation in the foot, and each one goes away with its offer", () => {

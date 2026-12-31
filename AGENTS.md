@@ -51,6 +51,7 @@ node tools/look.mjs guard/2 --moments            # the events of the story with 
 | How do I add or change a lesson, a lab, a test in a lab, a moment? | [the steps of the work](.claude/skills/add-lesson/SKILL.md), [the format of the data](docs/guide.md#add-a-lesson) |
 | How does the page behave for a reader? | [docs/guide.md](docs/guide.md#use) |
 | How does the site go out? | [docs/publish.md](docs/publish.md) |
+| What did each version bring? | [CHANGELOG.md](CHANGELOG.md) |
 | Whose work is in here, with which licence? | [CREDITS.md](CREDITS.md) |
 
 `web/lessons/` holds the content. `web/libs/` and `web/fonts/` hold the work of other people: leave them as they are.
@@ -83,6 +84,6 @@ Each rule has a reason in its ADR. Read it before you go against the rule.
 - **The address of a source stands in double quotes** in a lesson file. The server looks for exactly that text.
 - **A lesson colour stands in two files.** `web/hues.css` colours the page and `web/hues.js` the ground of the scene, and `page` must be equal in both. An element with `data-lesson` takes the colours of that lesson, so a style uses `var(--fill)`, `var(--word)` and `var(--tint)` and no hex value ([0031](docs/adr/0031-each-lesson-has-its-own-colour.md)).
 - **The layout has three forms**: wide, phone and low. A style that works in one can break another. The `media` attributes in `web/index.html` are the only place with their limits.
-- **The version stands in two files**: `web/version.js` for the page and `CITATION.cff`. A release changes both ([publish.md](docs/publish.md#a-version)).
+- **The version stands in three files**: `web/version.js` for the page, `CITATION.cff` and the top of `CHANGELOG.md`. A release changes all three ([publish.md](docs/publish.md#a-version)).
 - **A worker outlives its site.** An installed course asks `web/worker.js` for good. Never rename this file, never publish without `node tools/site.mjs`, and keep its word `take` ([0036](docs/adr/0036-an-installed-course-keeps-a-snapshot.md)).
 - **`web/.nojekyll` looks useless and is not** ([publish.md](docs/publish.md)).
