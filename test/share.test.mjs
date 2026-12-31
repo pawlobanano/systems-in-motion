@@ -137,8 +137,11 @@ test("the version in the lesson sheet of a phone opens the same card", () => {
   device(false);
 });
 
-test("the news has one to three lines, the same number in each language", () => {
+test("the news has one to three lines, the same number in each language, and its version stands in the changelog with its date", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const log = await readFile(new URL("../CHANGELOG.md", import.meta.url), "utf8");
   assert.ok(NEWS.pl.length >= 1 && NEWS.pl.length <= 3);
   assert.equal(NEWS.en.length, NEWS.pl.length);
   assert.deepEqual(Object.keys(NEWS).filter((name) => Array.isArray(NEWS[name])), Object.keys(UI));
+  assert.ok(log.includes(`\n## v${NEWS.version}\n\n${NEWS.date}\n`));
 });

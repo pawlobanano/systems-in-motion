@@ -2,6 +2,26 @@
 
 What each version brings, the newest first. The numbers follow [Semantic Versioning](docs/publish.md#a-version).
 
+## v1.4.0
+
+2026-12-31
+
+### What is new
+
+- **An installed course takes each new version by itself,** while you look at something else. You come back to the same step, the same second and the same line.
+- **The chain beside a title** sends a link to the step, or to the lab with its present settings. The copy button for the text is now under the text.
+- **"Share the course"** stands at the foot of the lesson list in the installed course.
+- **The version** at the foot of the lesson list opens a card with what is new.
+
+### Commits
+
+- feat(share): send a step, a lab or the course [`04c94df`](https://github.com/pawlobanano/systems-in-motion/commit/04c94df9f2817b03b89a89d78db10ace5da08c6f)
+- feat(menu): open what is new from the version [`d4719d8`](https://github.com/pawlobanano/systems-in-motion/commit/d4719d80193f4d6fdc3b5c989889c9036ee8cda4)
+- feat(offline): change the version out of sight [`25c69c6`](https://github.com/pawlobanano/systems-in-motion/commit/25c69c6319b9b4dc27c1fefff1b3a098c1a8512d)
+- fix(site): name no lessons in the description [`1e1e7ad`](https://github.com/pawlobanano/systems-in-motion/commit/1e1e7ad97dcd5c97dbb943c2afe2300fc1774cfb)
+
+All changes: [v1.3.0...v1.4.0](https://github.com/pawlobanano/systems-in-motion/compare/v1.3.0...v1.4.0)
+
 ## v1.3.0
 
 2026-12-31
