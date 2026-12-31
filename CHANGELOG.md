@@ -2,6 +2,20 @@
 
 What each version brings, the newest first. The numbers follow [Semantic Versioning](docs/publish.md#a-version).
 
+## v1.4.1
+
+2026-12-31
+
+### What is new
+
+- **Nothing changes in the course.** The page has a line that proves its owner to Google Search Console.
+
+### Commits
+
+- fix(site): prove the owner to Search Console [`876ee96`](https://github.com/pawlobanano/systems-in-motion/commit/876ee9615d0ab937958b6ef0c137bba257ab00eb)
+
+All changes: [v1.4.0...v1.4.1](https://github.com/pawlobanano/systems-in-motion/compare/v1.4.0...v1.4.1)
+
 ## v1.4.0
 
 2026-12-31
