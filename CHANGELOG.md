@@ -2,6 +2,28 @@
 
 What each version brings, the newest first. The numbers follow [Semantic Versioning](docs/publish.md#a-version).
 
+## v1.3.0
+
+2026-12-31
+
+### What is new
+
+- **Each lesson is also a page of text,** with a picture of each step, in English and in Polish. You can read it, share it and find it with a search engine, for example [Circuit breaker](https://pawlobanano.github.io/systems-in-motion/circuit-breaker/).
+- **A browser with no 3D** opens a list of the lessons, and each lesson works as text.
+- **The installation window on Android** shows three lessons.
+- **On a tall phone screen,** for example in the installed course, a pause shows the whole key point. The legend no longer lies on the text.
+- **On a small tablet,** the reset button of a lab no longer lies on a setting.
+
+### Commits
+
+- fix(phone): show the whole key point on a pause [`5fb275c`](https://github.com/pawlobanano/systems-in-motion/commit/5fb275c055fe40987e1b3a265e2c7cc6a7ca0317)
+- fix(lab): keep the reset button off the settings [`b68480c`](https://github.com/pawlobanano/systems-in-motion/commit/b68480c61044ecae79a0aea9f41620192fa8b8a7)
+- feat(opening): show the lessons with no WebGL [`357862c`](https://github.com/pawlobanano/systems-in-motion/commit/357862cbba943528418153276a38da6282b867f4)
+- feat(install): add two pictures of the course [`72179d7`](https://github.com/pawlobanano/systems-in-motion/commit/72179d7855aa3803629f23bed4397710efd7d03f)
+- feat(site): add a page of text for each lesson [`dd14c21`](https://github.com/pawlobanano/systems-in-motion/commit/dd14c21d42d77bd49f4a77cff59ff04b98b7502c)
+
+All changes: [v1.2.0...v1.3.0](https://github.com/pawlobanano/systems-in-motion/compare/v1.2.0...v1.3.0)
+
 ## v1.2.0
 
 2026-12-31
