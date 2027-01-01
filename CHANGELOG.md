@@ -2,6 +2,20 @@
 
 What each version brings, the newest first. The numbers follow [Semantic Versioning](docs/publish.md#a-version).
 
+## v1.4.3
+
+2027-01-01
+
+### What is new
+
+- **The first page names its author,** with a link to their page. Nothing changes in the lessons.
+
+### Commits
+
+- feat(opening): name the author with a link [`b3d9845`](https://github.com/pawlobanano/systems-in-motion/commit/b3d98457564255035ed17c07975e54b8b17b0ad5)
+
+All changes: [v1.4.2...v1.4.3](https://github.com/pawlobanano/systems-in-motion/compare/v1.4.2...v1.4.3)
+
 ## v1.4.2
 
 2026-12-31
