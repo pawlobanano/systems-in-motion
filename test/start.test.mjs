@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import "./page.mjs";
 
+const { AUTHOR } = await import("../web/colophon.js");
 const { proof } = await import("../web/proof.js");
 const { UI } = await import("../web/words.js");
 const file = (name) => new URL(`../web/${name}`, import.meta.url);
@@ -46,6 +47,16 @@ test("the first heading is in the page before a module runs", () => {
     assert.equal(words.replaceAll("&nbsp;", " "), UI[id].fronts.start.title);
   }
 });
+
+test("the opening names its author in the page before a module runs, with a plain link", () => {
+  const [, front] = page.match(/<section class="front" id="front" role="main">([^]*?)<\/section>/);
+  const [, words, home, once, name] = front.match(/<p class="byline">(.*?) <a href="([^"]+)" target="_blank" rel="noopener" onclick="([^"]+)">([^<]+)<\/a><\/p>/);
+  assert.deepEqual({ home, name }, AUTHOR);
+  assert.equal(words, Object.keys(UI).map((id) => `<span lang="${id}">${UI[id].outline.by}</span>`).join(""));
+  assert.deepEqual([0, 1, 2].map((detail) => runInNewContext(`(() => { ${once} })()`, { event: { detail } })), [true, true, false]);
+});
+
+test("the last page does not name the author", () => assert.match(readFileSync(file("first.css"), "utf8"), /^\.front\[data-name="end"\] \.byline \{\n  display: none;\n\}/m));
 
 test("the opening has a still picture for each screen and theme, small enough to come first", () => {
   assert.match(page, /`still-\$\{.*\? "phone" : "desk"\}-\$\{.*\}\.webp`/);

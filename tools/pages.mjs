@@ -64,6 +64,7 @@ const safe = (text) => String(text).replace(/[&<>"]/g, (sign) => `&#${sign.charC
 const bold = (text) => text.split("**").map((part, i) => (i % 2 ? `<strong>${part}</strong>` : part)).join("");
 const lines = (...parts) => parts.flat().filter(Boolean).join("\n");
 const shown = ({ kind, real }) => kind !== "sign" || real;
+const credit = (by, { home, name }) => `${by} <a href="${safe(home)}">${safe(name)}</a>`;
 const tile = (id, drawings) => `<span class="emblem" data-lesson="${id}" aria-hidden="true"><svg viewBox="0 0 24 24">${drawings[id]}</svg></span>`;
 
 export const folder = ({ id }, lang) => (lang === "en" ? `${id}/` : `${id}/${lang}/`);
@@ -196,7 +197,7 @@ export function pages({ lessons, notes, ui, dates, home, fonts, pictures, frame 
       "</main>",
       "<footer>",
       `<nav aria-labelledby="all"><h2 id="all">${words.all}</h2><ul>${lessons.map(row).join("")}</ul></nav>`,
-      `<p class="quiet">${said.outline.by} <a href="${safe(AUTHOR.home)}">${safe(AUTHOR.name)}</a></p>`,
+      `<p class="quiet">${credit(said.outline.by, AUTHOR)}</p>`,
       "</footer>",
       "</body>",
       "</html>",
@@ -209,15 +210,16 @@ export function pages({ lessons, notes, ui, dates, home, fonts, pictures, frame 
   }
 }
 
-export function linked(html, lessons, ui) {
+export function linked(html, lessons, ui, frame = {}) {
+  const { AUTHOR, EMBLEMS } = { ...FRAME, ...frame };
   return html.replace(PLACE, () => `<div class="words">\n${lines(LANGS.map(words))}\n</div>`);
 
   function words(lang) {
-    const { fronts, trouble } = ui[lang];
+    const { fronts, outline, trouble } = ui[lang];
     const { title, phases } = fronts.start;
     const { text: help, button } = trouble.unloaded;
     const text = (words) => safe(tie(words[lang] ?? words));
     const row = (lesson) => `<li><a class="catalog-row" href="${folder(lesson, lang)}" data-lesson="${lesson.id}">${tile(lesson.id, EMBLEMS)}<span><b>${text(lesson.title)}</b><small>${text(lesson.summary)}</small></span><i>${lesson.minutes} min</i></a></li>`;
-    return lines(`<div lang="${lang}">`, `<h1>${text(title)}</h1>`, `<p>${text(phases.plain.line)}</p>`, `<ol class="catalog-list">`, lessons.map(row), "</ol>", `<div class="catalog-note" data-nosnippet><p>${text(`${phases.plain.note} ${help}`)}</p><button type="button" onclick="reload()">${text(button)}</button></div>`, "</div>");
+    return lines(`<div lang="${lang}">`, `<h1>${text(title)}</h1>`, `<p>${text(phases.plain.line)}</p>`, `<ol class="catalog-list">`, lessons.map(row), "</ol>", `<div class="catalog-note" data-nosnippet><p>${text(`${phases.plain.note} ${help}`)}</p><button type="button" onclick="reload()">${text(button)}</button></div>`, `<p class="byline">${credit(outline.by, AUTHOR)}</p>`, "</div>");
   }
 }

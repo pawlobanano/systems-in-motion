@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import { NARROW, TITLES, WIDE, card, face, folder, linked, pages, shot, slim } from "../tools/pages.mjs";
+import { AUTHOR } from "../web/colophon.js";
 import { notes } from "../web/lessons/notes.js";
 import { known } from "../web/place.js";
 import { DATES, UI } from "../web/words.js";
@@ -115,6 +116,7 @@ test("the frame of a page comes from the version that goes out", () => {
   const [[, html]] = pages({ ...given, frame: { AUTHOR } });
   assert.match(html, /name="author" content="Another author"/);
   assert.match(html, /<a href="https:\/\/author\.test">Another author<\/a>/);
+  assert.equal(linked(course, lessons, UI, { AUTHOR }).match(/<p class="byline">\S+ <a href="https:\/\/author\.test">Another author<\/a><\/p>/g).length, LANGS.length);
 });
 
 test("each page names itself, its other language and the default, and the sitemap names each page", () => {
@@ -185,12 +187,13 @@ test("a start that fails still has the course in words in the HTML, with a link 
   const html = linked(course, lessons, UI);
   const [, en, pl] = html.match(/<div class="words">\n<div lang="en">([^]*?)\n<div lang="pl">([^]*?)\n<\/div>\n<\/div>/);
   for (const [lang, words] of Object.entries({ en, pl })) {
-    const { fronts, trouble } = UI[lang];
+    const { fronts, outline, trouble } = UI[lang];
+    assert.ok(words.includes(`<p class="byline">${outline.by} <a href="${AUTHOR.home}">${AUTHOR.name}</a></p>`));
     assert.deepEqual(all(words, /<a class="catalog-row" href="([^"]+)"/g), PUBLIC.filter((path) => path.endsWith("/pl/") === (lang === "pl")));
     const said = words.replaceAll("\u00a0", " ");
     for (const line of [fronts.start.title, fronts.start.phases.plain.line, trouble.unloaded.button, ...lessons.map(({ summary }) => summary[lang])]) assert.ok(said.includes(line.replaceAll("\u00a0", " ")), line);
     assert.ok(!words.includes(trouble.unloaded.title));
   }
-  assert.equal(html.replace(/<div class="words">[^]*?<\/div>\n<\/div>\n<\/div>/, '<div class="words"></div>'), course);
+  assert.equal(html.replace(/<div class="words">[^]*?<\/p>\n<\/div>\n<\/div>/, '<div class="words"></div>'), course);
   assert.equal(linked("<p>one</p>", lessons, UI), "<p>one</p>");
 });

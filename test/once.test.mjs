@@ -452,7 +452,7 @@ test("the circle comes a second after each play to the end, and an act of the re
 test("another language changes the words of the circle, and the circle stays", (t) => {
   const passes = second(t);
   const words = () => box("stage").all().find(({ classes }) => classes.has("encore")).all().map(({ textContent }) => textContent).join("");
-  const other = () => find("front", ({ classes }) => classes.has("front-lang")).click();
+  const other = () => box("front").querySelector("header").all().find(({ classes }) => classes.has("front-lang")).click();
   t.after(other);
   plays(STEP);
   assert.deepEqual([passes(), words()], [true, TELL]);

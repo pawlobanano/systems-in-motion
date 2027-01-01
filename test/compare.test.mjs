@@ -186,7 +186,7 @@ test("a mark of a side keeps the address, and each change of the picture takes i
 });
 
 test("another language keeps the comparison of an address and makes the address plain", (t) => {
-  const speak = () => box("front").all().find((at) => at.classes.has("front-lang")).click();
+  const speak = () => box("front").querySelector("header").all().find((at) => at.classes.has("front-lang")).click();
   t.after(speak);
   go("#/guard/1");
   go(LINK);

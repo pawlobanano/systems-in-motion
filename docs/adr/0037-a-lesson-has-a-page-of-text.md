@@ -24,7 +24,7 @@ The page needs no script. It serves a reader who wants to read or to share one l
 - `node tools/pictures.mjs` takes the pictures into `docs/pictures/`: two for each step, and one of 1200 x 630 for the preview of a link. All have words, so each language has its own. A screen of up to 560 px gets the narrow picture of a step, taken from the front as on a phone. In the wide picture the names are too small to read there. They stand outside `web/`, because the course does not show them, and the Go program stays small.
 - The words under the title of a preview must tell what its picture shows. `face()` in `tools/pages.mjs` chooses the step and the words for the picture and for `og:image:alt`: the problem of the lesson for a step that shows it, or else the title of the step.
 - The name of the author, the emblems, the links to a quote and the spaces of the text come from the modules of the commit too. For a version that does not give them, the tool uses its own.
-- `index.html` gets the course in words at the same time: the title, one sentence, and the lessons with their summaries and the links to their pages. The next section says why. The Go program has no pages of text, so its page has only the message that it did not start.
+- `index.html` gets the course in words at the same time: the title, one sentence, the lessons with their summaries and the links to their pages, and the author. The next section says why. The Go program has no pages of text, so its page has only the message that it did not start.
 - `sitemap.xml` names all pages. A search engine reads it when the `robots.txt` at the root of the host names it.
 
 ## A start that fails

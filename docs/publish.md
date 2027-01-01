@@ -8,7 +8,7 @@ Put your GitHub account in the place of `pawlobanano`: in the commands below, in
 
 The name of the repository is a part of the address too. When yours is not `systems-in-motion`, put it into the commands, into `canonical`, `og:url` and `og:image`, and into `id` in `web/manifest.webmanifest`. The `id` is the whole path after the host, with a `/` at both ends, and only `/` for a page at the root of a host. Two pages of one host with the same `id` are one application for a browser. `test/manifest.test.mjs` fails when `id` and `og:url` do not fit. The list of files for offline use needs no change: the command that publishes makes it.
 
-The foot of the lesson list links to the original as a credit. The version there opens a card with a link to its [CHANGELOG.md](../CHANGELOG.md). When your copy has version numbers of its own, change `REPOSITORY` in `web/colophon.js` and the lines in `web/news.js` too.
+The opening and the foot of the lesson list name the author with a link, and the foot links to the original, as a credit. The link of the opening stands in `web/index.html`, and `AUTHOR` in `web/colophon.js` has the same name and address. The version in the foot opens a card with a link to its [CHANGELOG.md](../CHANGELOG.md). When your copy has version numbers of its own, change `REPOSITORY` in `web/colophon.js` and the lines in `web/news.js` too.
 
 1. On https://github.com/new make a public repository `systems-in-motion`. Add no README, no .gitignore and no licence there.
 2. Push the code: `git remote add origin git@github.com:pawlobanano/systems-in-motion.git`, then `git push -u origin main`. A clone has an `origin` already: use `git remote set-url` in the place of `git remote add`.

@@ -12,7 +12,6 @@ const WAYS = { ArrowLeft: -1, ArrowRight: 1 };
 export function front({ read, acts }) {
   const other = element("button", { type: "button", className: "front-lang", onclick: () => acts.lang() });
   const node = $("front");
-  const brand = element("p", { className: "front-brand" }, element("img", { src: "favicon.svg", alt: "", width: 22, height: 22 }), "Systems in Motion");
   const title = node.querySelector("h1");
   const line = element("p", { className: "front-line", ariaLive: "polite" });
   const ways = element("div", { className: "front-ways" });
@@ -22,7 +21,7 @@ export function front({ read, acts }) {
   let told = {};
   let on = false;
   let plain = false;
-  node.prepend(element("header", {}, brand, other));
+  node.querySelector("header").append(other);
   node.append(line);
   fill(foot, ways);
 

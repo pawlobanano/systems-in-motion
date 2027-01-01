@@ -18,12 +18,35 @@
 }
 
 .front-brand {
-  top: 20px;
+  top: 32px;
   left: 24px;
   display: flex;
   align-items: center;
   gap: 10px;
-  font: 600 14px/24px var(--sans);
+  translate: 0 -50%;
+  font: 600 14px/22px var(--sans);
+}
+
+.front:not([data-name="end"]) .front-brand img {
+  width: 28px;
+  height: 28px;
+}
+
+.front[data-name="end"] .byline {
+  display: none;
+}
+
+.byline {
+  margin: 0;
+  font: 500 12px/18px var(--sans);
+  color: color-mix(in srgb, var(--muted) 72%, var(--text));
+}
+
+.byline a {
+  color: inherit;
+  text-decoration: underline var(--line-strong);
+  text-underline-offset: 3px;
+  pointer-events: auto;
 }
 
 .front button,
@@ -117,6 +140,10 @@ html:lang(en) .front [lang="pl"]:not(.front-lang) {
 
   .front button.main:hover {
     filter: brightness(1.08);
+  }
+
+  .byline a:hover {
+    color: var(--text);
   }
 }
 
@@ -585,6 +612,12 @@ html:lang(en) .front [lang="pl"]:not(.front-lang) {
 
 .words .catalog-note {
   margin-top: 24px;
+}
+
+.words .byline {
+  margin-top: 24px;
+  font-size: 14px;
+  text-align: center;
 }
 
 .words h1 {

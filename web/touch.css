@@ -60,11 +60,13 @@ input[type="range"] {
 .word,
 .model-chip,
 .tour-ok,
-.proof-source a {
+.proof-source a,
+.byline a {
   position: relative;
 }
 
-.proof-source a {
+.proof-source a,
+.byline a {
   display: inline-block;
 }
 
@@ -77,7 +79,8 @@ input[type="range"] {
 .model-chip::after,
 .tour-ok::after,
 .tour-spot::after,
-.proof-source a::after {
+.proof-source a::after,
+.byline a::after {
   content: "";
   position: absolute;
   top: 50%;

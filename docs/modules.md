@@ -344,7 +344,7 @@ The glass wheel over the scene.
 | `tray.js` | Opens and closes the menus of the top bar: the option lists and the menu `[☰]`. | `tray` | `app.js` | `tray.test.mjs` |
 | `outline.js` | The lesson menu. The foot with the sentence about the course, the install link and the author stands after the last lesson and scrolls with the list. The switch of the shortcuts stands under them and does not scroll. | `outline` | `layers.js` |  |
 | `search.js` | The search rules of the lesson menu: a hit in a title comes before a hit in a summary or in a step text. | `find` | `outline.js` | `search.test.mjs` |
-| `colophon.js` | The foot of the lesson menu and of the lesson sheet: the sentence about the course, the author, the version and the link to the code. | `REPOSITORY`, `AUTHOR`, `colophon` | `course.js`, `news-card.js`, `outline.js` | `site.test.mjs` |
+| `colophon.js` | The foot of the lesson menu and of the lesson sheet: the sentence about the course, the author, the version and the link to the code. | `REPOSITORY`, `AUTHOR`, `colophon` | `course.js`, `news-card.js`, `outline.js` | `pages.test.mjs`, `site.test.mjs`, `start.test.mjs` |
 | `version.js` | The version of the course. | `VERSION` | `colophon.js` | `course.test.mjs`, `share.test.mjs`, `version.test.mjs` |
 | `install.js` | Keeps the offer of the browser to install the course, and says if the page can be installed now, how, if the course is installed, and if this is its own window. | `install` | `app.js` | `install.test.mjs` |
 | `safari.js` | Tells Safari on an iPhone, an iPad and a Mac from all other browsers. | `safari` | `install.js` | `safari.test.mjs` |

@@ -71,7 +71,7 @@ async function written(contents, pictures) {
   const [, home] = page.match(/<meta property="og:url" content="([^"]+)">/);
   const fonts = contents.get("style.css").toString().match(/@font-face \{\s*font-family: "Geist";[^}]*\}/g).join("\n");
   const own = await texts(contents);
-  return { page: Buffer.from(linked(page, own.lessons, own.ui)), made: [...pages({ ...own, home, fonts, pictures: new Set(pictures.map(({ name }) => name)) })] };
+  return { page: Buffer.from(linked(page, own.lessons, own.ui, own.frame)), made: [...pages({ ...own, home, fonts, pictures: new Set(pictures.map(({ name }) => name)) })] };
 }
 
 function stamped(source, contents) {
