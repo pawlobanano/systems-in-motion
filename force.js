@@ -1,0 +1,25 @@
+const of = (response, damping = 1) => ({ response, damping });
+
+export const FORCE = {
+  lens: 1.6,
+  blur: 4.4,
+  edge: 18,
+  milk: 0.12,
+  shine: 0.6,
+  drop: { size: 0.63, melt: 16, lens: 1.8 },
+  grow: of(0.22, 0.8),
+  part: of(0.22),
+  settle: of(0.36),
+  size: [2, 3],
+  up: of(0.22, 0.8),
+  down: of(0.22),
+  follow: of(0.15, 0.86),
+  press: [0.6, 0.9],
+  stay: [0.3, 0.4],
+  join: [12, 14],
+  out: of(0.26, 0.8),
+  back: of(0.22),
+  neck: 14,
+  flash: [0.8, 1],
+  close: { melt: 9, flow: 0.95, lift: 2.5 },
+};

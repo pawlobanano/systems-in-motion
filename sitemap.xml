@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://pawlobanano.github.io/systems-in-motion/</loc></url>
+<url><loc>https://pawlobanano.github.io/systems-in-motion/load-balancing/</loc></url>
+<url><loc>https://pawlobanano.github.io/systems-in-motion/load-balancing/pl/</loc></url>
+<url><loc>https://pawlobanano.github.io/systems-in-motion/circuit-breaker/</loc></url>
+<url><loc>https://pawlobanano.github.io/systems-in-motion/circuit-breaker/pl/</loc></url>
+<url><loc>https://pawlobanano.github.io/systems-in-motion/thundering-herd/</loc></url>
+<url><loc>https://pawlobanano.github.io/systems-in-motion/thundering-herd/pl/</loc></url>
+<url><loc>https://pawlobanano.github.io/systems-in-motion/guard/</loc></url>
+<url><loc>https://pawlobanano.github.io/systems-in-motion/guard/pl/</loc></url>
+<url><loc>https://pawlobanano.github.io/systems-in-motion/transactional-outbox/</loc></url>
+<url><loc>https://pawlobanano.github.io/systems-in-motion/transactional-outbox/pl/</loc></url>
+</urlset>

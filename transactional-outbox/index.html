@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-lesson="transactional-outbox">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transactional outbox pattern, step by step · Systems in Motion</title>
+<meta name="description" content="How to save data and send a message when the database and the broker share no transaction. 5 steps, a lab, sources.">
+<meta name="author" content="Paweł Banach">
+<meta name="theme-color" content="#080602">
+<link rel="canonical" href="https://pawlobanano.github.io/systems-in-motion/transactional-outbox/">
+<link rel="alternate" hreflang="en" href="https://pawlobanano.github.io/systems-in-motion/transactional-outbox/">
+<link rel="alternate" hreflang="pl" href="https://pawlobanano.github.io/systems-in-motion/transactional-outbox/pl/">
+<link rel="alternate" hreflang="x-default" href="https://pawlobanano.github.io/systems-in-motion/transactional-outbox/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Systems in Motion">
+<meta property="og:title" content="Transactional outbox pattern, step by step · Systems in Motion">
+<meta property="og:description" content="How to save data and send a message when the database and the broker share no transaction. 5 steps, a lab, sources.">
+<meta property="og:url" content="https://pawlobanano.github.io/systems-in-motion/transactional-outbox/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:image" content="https://pawlobanano.github.io/systems-in-motion/pictures/transactional-outbox-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="3D scene: Transactional outbox. The order is saved, but the message is lost.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../hues.css">
+<style>
+@font-face {
+  font-family: "Geist";
+  src: url(../fonts/geist-latin-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist";
+  src: url(../fonts/geist-latin-ext-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+:root {
+  --text: #f2f4fa;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --text: #15181d;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 400 17px/1.65 "Geist", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+header,
+main,
+footer {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+header a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  color: var(--quiet);
+  text-decoration: none;
+}
+
+header .brand {
+  color: inherit;
+  font-weight: 600;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1 {
+  margin: 18px 0 12px;
+  font-size: clamp(34px, 7vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  margin: 0 0 18px;
+  font-size: clamp(25px, 5vw, 32px);
+}
+
+h3 {
+  margin: 0 0 14px;
+  color: var(--word);
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+h4 {
+  margin: 18px 0 4px;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0 0 16px;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--word);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  border-radius: 6px;
+  outline: 2px solid var(--word);
+  outline-offset: 3px;
+}
+
+main {
+  padding-top: 40px;
+}
+
+section {
+  margin-top: 72px;
+}
+
+.emblem {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1.5px var(--rim);
+  color: var(--on-fill);
+}
+
+.emblem svg {
+  width: 26px;
+  height: 26px;
+}
+
+.lead {
+  max-width: 34em;
+  font-size: 21px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+.start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin: 26px 0 22px;
+}
+
+.open {
+  display: inline-block;
+  padding: 11px 22px;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--on-fill);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.quiet,
+.start span,
+figcaption {
+  color: var(--quiet);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.place {
+  margin: 0 0 8px;
+  color: var(--word);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+figure {
+  margin: 0 0 22px;
+}
+
+figure a {
+  display: block;
+}
+
+img {
+  display: block;
+}
+
+figure img {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+
+figcaption {
+  margin-top: 10px;
+}
+
+.point {
+  padding: 16px 18px;
+  border: 1px solid var(--hem);
+  border-radius: 16px;
+  background: var(--tint);
+  font-weight: 500;
+}
+
+.facts {
+  margin: 26px 0;
+  padding-left: 18px;
+  border-left: 2px solid var(--hem);
+}
+
+.facts :is(p, ul, dl) {
+  margin: 0;
+  font-size: 16px;
+}
+
+.facts p + p {
+  margin-top: 8px;
+}
+
+.facts dl {
+  margin-top: 6px;
+}
+
+.facts dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin: 6px 0;
+}
+
+dt {
+  color: var(--quiet);
+}
+
+dd {
+  margin: 0;
+}
+
+.facts small {
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+ul,
+ol {
+  padding-left: 22px;
+}
+
+li {
+  margin: 6px 0;
+}
+
+details {
+  margin-top: 26px;
+  border-block: 1px solid var(--hem);
+}
+
+summary {
+  padding: 12px 0;
+  color: var(--word);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+details p {
+  margin: 14px 0 6px;
+}
+
+blockquote,
+.cite {
+  margin: 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--hem);
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+.cite {
+  margin-bottom: 22px;
+  padding-top: 4px;
+}
+
+cite {
+  font-style: normal;
+}
+
+footer {
+  padding-top: 72px;
+  padding-bottom: 48px;
+}
+
+nav ul {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 40px;
+  padding: 0;
+  list-style: none;
+}
+
+nav li {
+  margin: 0;
+}
+
+nav li a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--hem);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--text);
+  text-decoration: none;
+}
+
+nav li a[aria-current] {
+  background: var(--tint);
+}
+
+nav .emblem {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+
+nav .emblem svg {
+  width: 22px;
+  height: 22px;
+}
+
+nav span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+nav b {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+nav small {
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+@media (hover: hover) {
+  nav li a:hover {
+    background: var(--tint);
+  }
+
+  .open:hover {
+    filter: brightness(1.08);
+  }
+}
+
+@media (max-width: 560px) {
+  main {
+    padding-top: 24px;
+  }
+
+  section {
+    margin-top: 60px;
+  }
+
+  figure {
+    margin-inline: -12px;
+  }
+
+  figcaption {
+    padding: 0 12px;
+  }
+}
+</style>
+<script>
+{
+  const root = document.documentElement;
+  let saved = "";
+  try {
+    saved = localStorage.getItem("sim:theme");
+  } catch {}
+  const light = matchMedia("(prefers-color-scheme: light)").matches;
+  root.dataset.theme = saved === "light" || (saved === "system" && light) ? "light" : "dark";
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue("--page");
+  const keep = ({ target }) => {
+    if (!target.closest(".into")) return;
+    try {
+      localStorage.setItem("sim:lang", root.lang);
+    } catch {}
+  };
+  for (const press of ["click", "auxclick"]) addEventListener(press, keep, true);
+}
+</script>
+</head>
+<body>
+<header><a class="into brand" href="../"><img src="../favicon.svg" alt="" width="22" height="22">Systems in Motion</a><a href="../transactional-outbox/pl/" lang="pl" hreflang="pl">Polski</a></header>
+<main>
+<span class="emblem" data-lesson="transactional-outbox" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="0.1 3.1"/><path fill-rule="evenodd" d="M4.5 4.5h15v15h-15zM7 8v8h10V8z" fill="currentColor"/><path d="m8.3 9.8 3.7 2.9 3.7-2.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<h1>Transactional outbox</h1>
+<p class="lead">How to save data and send a message when the database and the broker share no transaction.</p>
+<p class="start"><a class="into open" href="../#/transactional-outbox/1">Open the lesson in 3D</a><span>5 steps · lab · 10 min</span></p>
+<p class="quiet">This page is the text of an interactive lesson. In 3D the system runs, you can pull time back, and in the lab you change its settings. The model is simplified, and its numbers are only examples.</p>
+<section>
+<p class="place">Step 1/5 · Problem</p>
+<h2>Two writes with no shared transaction</h2>
+<figure><a class="into" href="../#/transactional-outbox/1"><picture><source media="(max-width: 560px)" srcset="../pictures/transactional-outbox-1-en-narrow.webp" width="824" height="860"><img src="../pictures/transactional-outbox-1-en.webp" width="1200" height="675" alt="3D scene: Two writes with no shared transaction"></picture></a><figcaption>The service crashes after it saves the order. The message is lost, and the warehouse packs no parcel.</figcaption></figure>
+<p class="point">With no shared transaction, you can get an order without a message, or a message without an order.</p>
+<p>For each order, the service saves a row in the database and sends the warehouse a message through the broker. These are two writes to two systems (a dual write): if one write fails, the data can become inconsistent.</p>
+<p>The service can crash after the commit, before it sends the message. Sending before the commit does not help: if the transaction rolls back, the warehouse packs a parcel for an order that was not saved. A distributed transaction (two-phase commit, 2PC) has a drawback too: while the broker is down, the service cannot accept an order. Some databases and brokers do not support it at all.</p>
+<p><a class="into" href="../#/transactional-outbox/1">See this step in 3D →</a></p>
+<section class="facts">
+<h3>In this model</h3>
+<h4>The time of the crash does not change</h4>
+<p>The crash comes <strong>at the same moment</strong> each time, so that you can see it. The times only illustrate the effect.</p>
+<p><b>In a real system:</b> Real systems behave differently, <strong>depending on their settings</strong>.</p>
+<h4>The restart does not resume the order</h4>
+<p>After its restart, the service here <strong>does not go back</strong> to the interrupted order.</p>
+<h4>The scene shows one of two failures</h4>
+<p>Here the service commits first and then sends the message. The other case, <strong>a parcel with no order</strong>, is in the “Service” test of the lab.</p>
+</section>
+<details>
+<summary>Sources and quotes (5)</summary>
+<p>A service writes to two different systems, for example a database and a message broker. A failure in one of the writes can leave the data inconsistent.</p>
+<blockquote lang="en">A dual write operation occurs when an application writes to two different systems; for example, when a microservice needs to persist data in the database and send a message to notify other systems. A failure in one of these operations might result in inconsistent data.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html#:~:text=A%20dual%20write%20operation%20occurs,might%20result%20in%20inconsistent%20data.">AWS Prescriptive Guidance: Transactional outbox pattern</a></cite></p>
+<p>A service that sends the message during the transaction has no guarantee that the transaction will commit. A service that sends it after the commit can crash before it sends the message.</p>
+<blockquote lang="en">But without using 2PC, sending a message in the middle of a transaction is not reliable. There’s no guarantee that the transaction will commit. Similarly, if a service sends a message after committing the transaction there’s no guarantee that it won’t crash before sending the message.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://microservices.io/patterns/data/transactional-outbox.html#:~:text=But%20without%20using%202PC%2C%20sending,crash%20before%20sending%20the%20message.">microservices.io: Transactional outbox</a></cite></p>
+<p>When the message goes out but the database update fails, the consumer acts on a change that does not exist. The data becomes inconsistent.</p>
+<blockquote lang="en">If the flight database update fails but the notification is sent out, the payment service will process the payment based on the event notification. This will cause downstream data inconsistencies.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html#:~:text=If%20the%20flight%20database%20update,will%20cause%20downstream%20data%20inconsistencies.">AWS Prescriptive Guidance: Transactional outbox pattern</a></cite></p>
+<p>The database or the broker might not support a distributed transaction (2PC). Even if both do, it is often undesirable, because it couples the service to both.</p>
+<blockquote lang="en">The database and/or the message broker might not support 2PC. And even if they do, it’s often undesirable to couple the service to both the database and the message broker.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://microservices.io/patterns/data/transactional-outbox.html#:~:text=The%20database%20and%2For%20the%20message,database%20and%20the%20message%20broker.">microservices.io: Transactional outbox</a></cite></p>
+<p>With 2PC, the service needs both the database and the broker (in the source: Kafka) to be up at the same time, so its overall availability is lower.</p>
+<blockquote lang="en">Whereas with 2PC, it needs two resources, the database and the Kafka cluster, which means that the service’s overall availability actually is lower.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.morling.dev/blog/revisiting-the-outbox-pattern/#:~:text=Whereas%20with%202PC%2C%20it%20needs,overall%20availability%20actually%20is%20lower.">Gunnar Morling: Revisiting the Outbox Pattern</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Step 2/5 · Solution</p>
+<h2>One transaction, two rows</h2>
+<figure><a class="into" href="../#/transactional-outbox/2"><picture><source media="(max-width: 560px)" srcset="../pictures/transactional-outbox-2-en-narrow.webp" width="824" height="860"><img src="../pictures/transactional-outbox-2-en.webp" width="1200" height="675" alt="3D scene: One transaction, two rows" loading="lazy"></picture></a><figcaption>The service crashes after the commit. The relay sends the message from the outbox, and the warehouse packs the parcel.</figcaption></figure>
+<p class="point">One commit saves the order and the message: both rows or none. The relay sends the message only after the commit.</p>
+<p>In one transaction, the service saves two rows in the database: the order, and the message, which waits in the outbox table. The service sends nothing to the broker, so it accepts orders even while the broker is down.</p>
+<p>A separate process, the message relay, later sends the messages to the broker: with a delay, and sometimes more than once. Here the relay queries the outbox table (polling). Another kind reads the transaction log of the database (CDC).</p>
+<p><a class="into" href="../#/transactional-outbox/2">See this step in 3D →</a></p>
+<section class="facts">
+<h3>In this model</h3>
+<h4>What an outbox row holds</h4>
+<p>The scene shows only <strong>a number and a box</strong>. A real row usually has more columns, for example:</p>
+<dl><div><dt>Its own id</dt><dd>the consumer uses it to spot a repeat</dd></div><div><dt>The order number</dt><dd>the key that helps to keep the message order</dd></div><div><dt>The type</dt><dd>what happened</dd></div><div><dt>The content</dt><dd>the data that the warehouse needs</dd></div></dl>
+</section>
+<section class="facts">
+<h3>In a real system</h3>
+<h4>A relay can work differently</h4>
+<p>This relay <strong>marks the sent rows</strong> with a ✓. A relay with CDC (change data capture), for example with the tool Debezium, <strong>needs no boxes</strong>, because it remembers its place in the log.</p>
+<h4>The outbox needs cleanup</h4>
+<p>In a real system, something <strong>must also delete</strong> the sent rows. Otherwise the table keeps growing.</p>
+<h4>Sometimes something else is enough</h4>
+<dl><div><dt>A lost message does no harm</dt><dd>The service can simply send it after the commit, with no outbox.</dd></div><div><dt>The queue is in the same database</dt><dd>One ordinary transaction then saves the order and the message.</dd></div><div><dt>Table changes are enough for the consumer</dt><dd>CDC can read the orders table itself. But then the consumer depends on its structure.</dd></div></dl>
+</section>
+<section class="facts">
+<h3>Risk</h3>
+<h4>The outbox has a cost</h4>
+<p>The database saves <strong>one more row</strong>, someone must run the relay, and the warehouse learns about the order <strong>later</strong>. Frequent polling loads the database, and rare polling delays the messages. CDC does not query the table, so it does not have this problem, but it adds one more tool.</p>
+<h4>Two relays can take the same row</h4>
+<p>The message then goes out twice. In PostgreSQL it helps to claim the rows with <strong>FOR UPDATE SKIP LOCKED</strong>, but the message order can then change (step 5).</p>
+<h4>The backlog grows quietly</h4>
+<p>When the broker or the relay is down, the service reports no error, and the rows wait. Watch <strong>the age of the oldest waiting row</strong>.</p>
+</section>
+<section class="facts">
+<h3>Links</h3>
+<ul><li><a href="https://microservices.io/patterns/data/polling-publisher.html">A relay that queries the outbox</a> <small>microservices.io</small></li><li><a href="https://microservices.io/patterns/data/transaction-log-tailing.html">A relay that reads the transaction log</a> <small>microservices.io</small></li><li><a href="https://www.morling.dev/blog/revisiting-the-outbox-pattern/">Cleanup, cost and other solutions</a> <small>Gunnar Morling</small></li></ul>
+</section>
+<details>
+<summary>Sources and quotes (6)</summary>
+<p>The service stores the message in the database in the same transaction that updates the business data. A separate process then sends it to the broker.</p>
+<blockquote lang="en">The solution is for the service that sends the message to first store the message in the database as part of the transaction that updates the business entities. A separate process then sends the messages to the message broker.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://microservices.io/patterns/data/transactional-outbox.html#:~:text=The%20solution%20is%20for%20the,messages%20to%20the%20message%20broker.">microservices.io: Transactional outbox</a></cite></p>
+<p>The message relay sends the messages stored in the outbox to the broker.</p>
+<blockquote lang="en">Message relay - sends the messages stored in the outbox to the message broker</blockquote>
+<p class="cite" lang="en"><cite><a href="https://microservices.io/patterns/data/transactional-outbox.html#:~:text=Message%20relay%20%2D%20sends%20the,outbox%20to%20the%20message%20broker">microservices.io: Transactional outbox</a></cite></p>
+<p>The message is sent if and only if the database transaction commits. The quote does not say when or how many times it goes out. It also assumes a relay that misses no rows (step 5).</p>
+<blockquote lang="en">Messages are guaranteed to be sent if and only if the database transaction commits</blockquote>
+<p class="cite" lang="en"><cite><a href="https://microservices.io/patterns/data/transactional-outbox.html#:~:text=Messages%20are%20guaranteed%20to%20be,if%20the%20database%20transaction%20commits">microservices.io: Transactional outbox</a></cite></p>
+<p>The relay works apart from the service and can send again, and the clients of the service do not notice.</p>
+<blockquote lang="en">This happens asynchronously and can be retried if needed, without impacting the clients of the appointment service in any way.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.morling.dev/blog/revisiting-the-outbox-pattern/#:~:text=This%20happens%20asynchronously%20and%20can,appointment%20service%20in%20any%20way.">Gunnar Morling: Revisiting the Outbox Pattern</a></cite></p>
+<p>A relay can be built in different ways. A popular one is CDC, which reads the changes from the log of the database, for example with Debezium.</p>
+<blockquote lang="en">Different approaches exist for implementing the outbox relay, with one popular option being log-based change data capture (CDC), using tools such as Debezium.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.morling.dev/blog/revisiting-the-outbox-pattern/#:~:text=Different%20approaches%20exist%20for%20implementing,using%20tools%20such%20as%20Debezium.">Gunnar Morling: Revisiting the Outbox Pattern</a></cite></p>
+<p>The other common way is polling: a background process queries the outbox table at regular intervals and sends the new messages.</p>
+<blockquote lang="en">Some background process queries the outbox table at regular intervals for newly inserted messages and sends them to Kafka.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.morling.dev/blog/revisiting-the-outbox-pattern/#:~:text=Some%20background%20process%20queries%20the,and%20sends%20them%20to%20Kafka.">Gunnar Morling: Revisiting the Outbox Pattern</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Step 3/5 · Failure</p>
+<h2>The same message arrives again</h2>
+<figure><a class="into" href="../#/transactional-outbox/3"><picture><source media="(max-width: 560px)" srcset="../pictures/transactional-outbox-3-en-narrow.webp" width="824" height="860"><img src="../pictures/transactional-outbox-3-en.webp" width="1200" height="675" alt="3D scene: The same message arrives again" loading="lazy"></picture></a><figcaption>The relay sends the same message a second time. The warehouse knows its number and packs no second parcel.</figcaption></figure>
+<p class="point">The same message can arrive more than once, so the consumer must be idempotent.</p>
+<p>The message relay records a send only after the broker confirms it, because the reverse order could lose the message. But if the relay crashes before it records the send, it sends the same message again after the restart. The broker can repeat it too: most brokers guarantee at-least-once delivery, which means once or more.</p>
+<p>So the consumer, here the warehouse, must be idempotent: processing the same message many times has the same effect as processing it once. It can, for example, save the ids of the processed messages on a list and skip those that it already knows. The id is created together with the row in the outbox, so it is the same with every send.</p>
+<p><a class="into" href="../#/transactional-outbox/3">See this step in 3D →</a></p>
+<section class="facts">
+<h3>In this model</h3>
+<h4>The time of the crash does not change</h4>
+<p>The crash comes <strong>at the same moment</strong> each time, so that you can see it. The times only illustrate the effect.</p>
+<p><b>In a real system:</b> Real systems behave differently, <strong>depending on their settings</strong>.</p>
+<h4>The order number identifies the message</h4>
+<p>Each order has <strong>one message</strong>, so its number is also the id of the message.</p>
+<p><b>In a real system:</b> When an order has several messages, each one needs <strong>its own id</strong>.</p>
+</section>
+<section class="facts">
+<h3>In a real system</h3>
+<h4>Sometimes no list is needed</h4>
+<p>Setting the state to “paid” again <strong>changes nothing</strong>, unless the state has changed in between. A version number protects against that. Adding a parcel again gives two parcels, so the warehouse has a list.</p>
+</section>
+<section class="facts">
+<h3>Risk</h3>
+<h4>At-least-once depends on the settings</h4>
+<p>The broker must <strong>store the message durably</strong> before it confirms it. The consumer must send <strong>the ack itself</strong>, only after its work. The scene shows the ack only in step 4.</p>
+<h4>The broker's own id is not enough</h4>
+<p>On the second send, the broker can give the message <strong>a new id</strong>. The list would then not recognise the repeat.</p>
+<h4>Exactly-once in the broker is not enough</h4>
+<p>Such a broker controls <strong>only its own operations</strong>. It does not see the write in the warehouse's database, and a relay, even one that reads the log, can send the message again.</p>
+<h4>The list protects only the database</h4>
+<p>The parcel stands for a change in the warehouse's own database. An email or a payment goes <strong>outside that database</strong>, so the list alone is not enough.</p>
+<p><b>In a real system:</b> Many payment services accept <strong>an idempotency key</strong> and recognise a repeated request themselves.</p>
+</section>
+<section class="facts">
+<h3>Links</h3>
+<ul><li><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer">Limits of the broker and of the list</a> <small>Microsoft</small></li><li><a href="https://www.rabbitmq.com/docs/confirms">Manual and automatic acks</a> <small>RabbitMQ</small></li><li><a href="https://microservices.io/patterns/data/transaction-log-tailing.html">A relay that reads the transaction log</a> <small>microservices.io</small></li></ul>
+</section>
+<details>
+<summary>Sources and quotes (6)</summary>
+<p>The message relay can send a message more than once. It can, for example, crash after it sends the message but before it records that. After the restart it then sends the message again.</p>
+<blockquote lang="en">The Message relay might publish a message more than once. It might, for example, crash after publishing a message but before recording the fact that it has done so. When it restarts, it will then publish the message again.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://microservices.io/patterns/data/transactional-outbox.html#:~:text=The%20Message%20relay%20might%20publish,then%20publish%20the%20message%20again.">microservices.io: Transactional outbox</a></cite></p>
+<p>In the AWS example, a separate process deletes the row from the outbox only when the broker (Amazon SQS) confirms the message. In the scene, the ✓ plays the role of the delete.</p>
+<blockquote lang="en">A separate service is in charge of regularly scanning the outbox table for new events, sending them to Amazon SQS, and deleting them from the table if Amazon SQS responds successfully.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html#:~:text=A%20separate%20service%20is%20in,if%20Amazon%20SQS%20responds%20successfully.">AWS Prescriptive Guidance: Transactional outbox pattern</a></cite></p>
+<p>Most brokers, for example Apache Kafka and RabbitMQ, guarantee at-least-once delivery. A message reaches the consumer in spite of a failure, but the broker can deliver it more than once.</p>
+<blockquote lang="en">Most brokers, including Azure Service Bus, Azure Event Hubs, Apache Kafka, and RabbitMQ, provide at-least-once delivery. This guarantee ensures that a message reaches a consumer even when failures occur, but also means that the broker can deliver the same message more than once.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer#:~:text=Most%20brokers%2C%20including%20Azure%20Service,same%20message%20more%20than%20once.">Microsoft Azure Architecture Center: Idempotent Consumer pattern</a></cite></p>
+<p>The consumer must be idempotent; it can, for example, track the ids of the messages that it has already processed.</p>
+<blockquote lang="en">As a result, a message consumer must be idempotent, perhaps by tracking the IDs of the messages that it has already processed.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://microservices.io/patterns/data/transactional-outbox.html#:~:text=As%20a%20result%2C%20a%20message,that%20it%20has%20already%20processed.">microservices.io: Transactional outbox</a></cite></p>
+<p>Idempotent means that processing the same message many times has the same effect as processing it once.</p>
+<blockquote lang="en">Design message consumers so that processing the same message more than once has the same effects as processing it once.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer#:~:text=Design%20message%20consumers%20so%20that,effects%20as%20processing%20it%20once.">Microsoft Azure Architecture Center: Idempotent Consumer pattern</a></cite></p>
+<p>The id must stand for the same message in every repeat. The sender assigns it, or it comes from the operation itself.</p>
+<blockquote lang="en">The deduplication key must uniquely and consistently identify the logical message across every redelivery. Use either a producer-assigned message identifier or a business-level idempotency key that identifies the specific logical operation</blockquote>
+<p class="cite" lang="en"><cite><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer#:~:text=The%20deduplication%20key%20must%20uniquely,identifies%20the%20specific%20logical%20operation">Microsoft Azure Architecture Center: Idempotent Consumer pattern</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Step 4/5 · Solution</p>
+<h2>Number and parcel in one transaction</h2>
+<figure><a class="into" href="../#/transactional-outbox/4"><picture><source media="(max-width: 560px)" srcset="../pictures/transactional-outbox-4-en-narrow.webp" width="824" height="860"><img src="../pictures/transactional-outbox-4-en.webp" width="1200" height="675" alt="3D scene: Number and parcel in one transaction" loading="lazy"></picture></a><figcaption>The warehouse crashed before it saved number 1 on the list. The message came again, and there are two parcels with number 1.</figcaption></figure>
+<p class="point">One transaction saves the message number and the change of the consumer's data. The ack goes out only after the commit.</p>
+<p>The warehouse saves the parcel and the message number on the list in its own database. If it first commits the parcel alone, a crash before the commit of the number leaves a parcel without its number. The broker got no ack, the confirmation of the processing, so it delivers the message again, and a second parcel appears.</p>
+<p>The solution is the same as in step 2: both writes in one transaction (the Inbox pattern), and the ack only after the commit. The transaction starts with the INSERT of the number, the primary key of the list. When the same message comes again after the commit, the database reports a duplicate key. The warehouse then rolls back the whole transaction and sends only the ack.</p>
+<p><a class="into" href="../#/transactional-outbox/4">See this step in 3D →</a></p>
+<section class="facts">
+<h3>In this model</h3>
+<h4>The scene shows two warehouse variants</h4>
+<p>The totals above the scene count <strong>only the variant that plays now</strong>. The list in the warehouse keeps the numbers of both variants.</p>
+<dl><div><dt>With the first message</dt><dd>separate commits for the parcel and the number</dd></div><div><dt>With the second message</dt><dd>one commit for both</dd></div></dl>
+<h4>Acks work as in RabbitMQ</h4>
+<p>The broker here works like a RabbitMQ queue <strong>with manual acks</strong>.</p>
+<dl><div><dt>Amazon SQS</dt><dd>Deleting the message plays the role of the ack. If the consumer does not delete the message, it becomes visible again after some time.</dd></div><div><dt>Apache Kafka</dt><dd>A consumer group saves its position, and after a crash it reads on from there.</dd></div></dl>
+</section>
+<section class="facts">
+<h3>In a real system</h3>
+<h4>Do not delete a number too early</h4>
+<p>A number must stay on the list <strong>at least as long</strong> as the same message can come again: from the broker, from the relay, or much later from a dead letter queue.</p>
+<h4>Some messages always fail</h4>
+<p>Without an ack, such a message would come back forever. After a few tries, a broker can move it to <strong>a dead letter queue</strong>. Until someone deals with it, the parcel is missing.</p>
+</section>
+<section class="facts">
+<h3>Risk</h3>
+<h4>Inside one transaction, start with the number</h4>
+<p>After such an error, MySQL (InnoDB) and SQLite undo <strong>only the INSERT itself</strong>. If the parcel were saved before it, a commit would leave a second parcel. With two separate commits, the number first <strong>loses the parcel</strong>: after a crash the repeated message is already on the list (the “Warehouse” test of the lab).</p>
+<h4>Not every error is a repeat</h4>
+<p><strong>Only a duplicate key of the list</strong> means a repeat. If you send an ack after another error, for example a deadlock or a duplicate in another table, <strong>the message is lost</strong>.</p>
+<h4>Checking the list is not enough</h4>
+<p>When two instances of the warehouse get the same message at once, only <strong>the primary key</strong> protects you.</p>
+</section>
+<section class="facts">
+<h3>Links</h3>
+<ul><li><a href="https://www.rabbitmq.com/docs/confirms">Manual and automatic acks</a> <small>RabbitMQ</small></li><li><a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html">The time after which a message returns</a> <small>Amazon SQS</small></li><li><a href="https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html">The saved position of a consumer</a> <small>Apache Kafka</small></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-error-handling.html">A key error undoes only one statement</a> <small>MySQL</small></li></ul>
+</section>
+<details>
+<summary>Sources and quotes (8)</summary>
+<p>When the consumer processes the message and then separately saves its id, a crash between the two steps leaves the effect without the id. The consumer then processes the repeated message again.</p>
+<blockquote lang="en">If a consumer processes a message and then records the key in a separate step, a crash between the two operations leaves the side effects applied but the key unrecorded, so the consumer reprocesses the next redelivery.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer#:~:text=If%20a%20consumer%20processes%20a,consumer%20reprocesses%20the%20next%20redelivery.">Microsoft Azure Architecture Center: Idempotent Consumer pattern</a></cite></p>
+<p>The ack tells the broker that the message has been processed and should not be delivered again.</p>
+<blockquote lang="en">Finally, it acknowledges the message, which tells the message broker that it has been processed successfully and should not be redelivered.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://microservices.io/post/microservices/patterns/2020/10/16/idempotent-consumer.html#:~:text=Finally%2C%20it%20acknowledges%20the%20message%2C,and%20should%20not%20be%20redelivered.">microservices.io: Handling duplicate messages using the Idempotent consumer pattern</a></cite></p>
+<p>When the consumer crashes before it sends the ack, the broker assumes that the message was not processed and delivers it again.</p>
+<blockquote lang="en">A consumer receives and processes a message but fails to acknowledge it because the consumer crashes, the lock expires, or the acknowledgment is lost. The broker assumes the message wasn't processed and delivers it again.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer#:~:text=A%20consumer%20receives%20and%20processes,processed%20and%20delivers%20it%20again.">Microsoft Azure Architecture Center: Idempotent Consumer pattern</a></cite></p>
+<p>Both writes commit together or not at all. If the consumer finds the id of the repeated message, it skips the message. If it finds no id, the transaction did not complete, and it safely processes the message again.</p>
+<blockquote lang="en">If a consumer commits both operations together or not at all, upon redelivery it either finds the marker and skips the message, or finds no marker because the transaction didn't complete and safely reprocesses the message.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer#:~:text=If%20a%20consumer%20commits%20both,and%20safely%20reprocesses%20the%20message.">Microsoft Azure Architecture Center: Idempotent Consumer pattern</a></cite></p>
+<p>The number and the effect saved in one transaction are the Inbox pattern. It is the consumer's counterpart of the transactional outbox.</p>
+<blockquote lang="en">This transactional variant is the Inbox pattern, and is the consumer-side companion to the producer Transactional Outbox pattern.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer#:~:text=This%20transactional%20variant%20is%20the,the%20producer%20Transactional%20Outbox%20pattern.">Microsoft Azure Architecture Center: Idempotent Consumer pattern</a></cite></p>
+<p>The consumer processes the message and records its id in one atomic operation, and only then acknowledges the message.</p>
+<blockquote lang="en">If the key doesn't yet exist in the store, process the message and record the key in a single atomic operation, and then acknowledge the message.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer#:~:text=If%20the%20key%20doesn't%20yet,and%20then%20acknowledge%20the%20message.">Microsoft Azure Architecture Center: Idempotent Consumer pattern</a></cite></p>
+<p>The transaction starts with the INSERT of the message id. The id is part of the primary key of the table, so the INSERT fails if the message has already been processed. In the source, the key is a pair: the subscriber and the message.</p>
+<blockquote lang="en">After starting the database transaction, the message handler inserts the message’s ID into the PROCESSED_MESSAGE table. Since the (subscriberId, messageID) is the PROCESSED_MESSAGE table’s primary key the INSERT will fail if the message has been already processed successfully.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://microservices.io/post/microservices/patterns/2020/10/16/idempotent-consumer.html#:~:text=After%20starting%20the%20database%20transaction%2C,has%20been%20already%20processed%20successfully.">microservices.io: Handling duplicate messages using the Idempotent consumer pattern</a></cite></p>
+<p>After the failed INSERT, the consumer rolls back the transaction and acknowledges the message.</p>
+<blockquote lang="en">The message handler can then abort the transaction and acknowledge the message.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://microservices.io/post/microservices/patterns/2020/10/16/idempotent-consumer.html#:~:text=The%20message%20handler%20can%20then,transaction%20and%20acknowledge%20the%20message.">microservices.io: Handling duplicate messages using the Idempotent consumer pattern</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Step 5/5 · Solution</p>
+<h2>How the relay finds new rows</h2>
+<figure><a class="into" href="../#/transactional-outbox/5"><picture><source media="(max-width: 560px)" srcset="../pictures/transactional-outbox-5-en-narrow.webp" width="824" height="860"><img src="../pictures/transactional-outbox-5-en.webp" width="1200" height="675" alt="3D scene: How the relay finds new rows" loading="lazy"></picture></a><figcaption>Row 1 is saved, but the relay now asks only for numbers greater than 2. Parcel 1 is missing.</figcaption></figure>
+<p class="point">A relay that remembers only the last number can miss a row that commits late.</p>
+<p>This relay does not mark the rows: it remembers the last number that it sent and looks for greater ones. A row gets its number before the commit, but other transactions see the row only after the commit. When the greater number goes out first, the relay misses the row that commits late.</p>
+<p>Start with the boxes of step 2 or with the transaction log: they do not have this trap. When the order of the messages of one customer order matters, choose the log: the boxes do not always keep it. In PostgreSQL, a relay that remembers a number can wait until the older transactions end. It must also remember the transaction id, and a long transaction holds back the newer messages.</p>
+<p><a class="into" href="../#/transactional-outbox/5">See this step in 3D →</a></p>
+<section class="facts">
+<h3>In this model</h3>
+<h4>The scene shows two variants</h4>
+<p>The totals above the scene count <strong>only the variant that plays now</strong>. The times only illustrate the effect.</p>
+<dl><div><dt>With the first pair of orders</dt><dd>the relay does not wait</dd></div><div><dt>With the second pair of orders</dt><dd>the relay waits</dd></div></dl>
+<h4>A row is missed under two conditions</h4>
+<p>Here a row is missed only when transactions <strong>run in parallel</strong> and the relay reads the table <strong>between their commits</strong>.</p>
+</section>
+<section class="facts">
+<h3>Sign in the scene</h3>
+<h4>The relay does not see the orange edge</h4>
+<p>The line and the orange edge are <strong>only for the reader</strong>.</p>
+<p><b>In a real system:</b> A relay only asks the database whether <strong>an older transaction</strong> still runs. A rollback ends the wait too, and leaves a gap in the numbers.</p>
+</section>
+<section class="facts">
+<h3>Risk</h3>
+<h4>Message order is a separate problem</h4>
+<p>“Cancelled” can arrive before “created”, even when the relay waits. It sorts by <strong>the id of the transaction</strong>, not by the time of the commit. Repeats, several relays and several consumers at once also break the message order.</p>
+<p><b>In a real system:</b> Usually message order matters only within one customer order. It helps to use <strong>one key</strong> for its messages and one relay at a time. <strong>A version number</strong> lets the consumer spot an older message.</p>
+<h4>An unread log takes disk space</h4>
+<p>PostgreSQL keeps the log that the relay <strong>has not read yet</strong>.</p>
+</section>
+<section class="facts">
+<h3>Links</h3>
+<ul><li><a href="https://event-driven.io/en/ordering_in_postgres_outbox/">The full query that waits</a> <small>Oskar Dudycz</small></li><li><a href="https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html">The key that keeps messages in order</a> <small>Debezium</small></li><li><a href="https://docs.confluent.io/kafka-connectors/jdbc/current/source-connector/overview.html">The same trap in the JDBC connector</a> <small>Confluent</small></li><li><a href="https://www.postgresql.org/docs/current/logicaldecoding-explanation.html">The log that waits for its reader</a> <small>PostgreSQL</small></li></ul>
+</section>
+<details>
+<summary>Sources and quotes (11)</summary>
+<p>PostgreSQL gives a row its number before the transaction commits. So the order of the numbers can differ from the order of the commits.</p>
+<blockquote lang="en">This is possible because of how Postgres sequences work. They’re evaluated before the transaction commit.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://event-driven.io/en/ordering_in_postgres_outbox/#:~:text=This%20is%20possible%20because%20of,evaluated%20before%20the%20transaction%20commit.">Oskar Dudycz: How Postgres sequences issues can impact your messaging guarantees</a></cite></p>
+<p>In PostgreSQL, a plain SELECT query sees of other transactions only the data that was committed before the query began.</p>
+<blockquote lang="en">a SELECT query (without a FOR UPDATE/SHARE clause) sees only data committed before the query began</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.postgresql.org/docs/current/transaction-iso.html#:~:text=a%20SELECT%20query%20(without%20a,committed%20before%20the%20query%20began">PostgreSQL: Transaction Isolation</a></cite></p>
+<p>In the author's example, number 13 commits first. The relay remembers 13, so the next query skips rows 11 and 12, which appear later.</p>
+<blockquote lang="en">We’ll update the position with the newly read maximum one (13), and then the following query will use it, skipping records added after that (11 and 12).</blockquote>
+<p class="cite" lang="en"><cite><a href="https://event-driven.io/en/ordering_in_postgres_outbox/#:~:text=We%E2%80%99ll%20update%20the%20position%20with,after%20that%20(11%20and%2012).">Oskar Dudycz: How Postgres sequences issues can impact your messaging guarantees</a></cite></p>
+<p>A relay that looks for rows with no sent mark finds the late row the next time it looks. The source is an article by a developer, not official documentation.</p>
+<blockquote lang="en">A late-committing row simply shows up as unpublished the next time the relay looks.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://dev.to/subashthiruppathy_5e0f532/the-dual-write-problem-in-distributed-systems-implementing-the-transactional-outbox-pattern-in-19g3#:~:text=A%20late%2Dcommitting%20row%20simply%20shows,next%20time%20the%20relay%20looks.">subashthiruppathy, DEV Community: The Dual-Write Problem in Distributed Systems</a></cite></p>
+<p>The same article advises against searching by the last number. It says to record on each row whether it was sent.</p>
+<blockquote lang="en">Sequence order isn't commit order, and late-committing rows get skipped. Track published state per row.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://dev.to/subashthiruppathy_5e0f532/the-dual-write-problem-in-distributed-systems-implementing-the-transactional-outbox-pattern-in-19g3#:~:text=Sequence%20order%20isn't%20commit%20order%2C,Track%20published%20state%20per%20row.">subashthiruppathy, DEV Community: The Dual-Write Problem in Distributed Systems</a></cite></p>
+<p>A relay that queries the table does not always keep the order: when transactions run in parallel, the order of the rows can differ from the order of the commits.</p>
+<blockquote lang="en">If there are multiple transactions running in parallel, and each one emits an outbox message, it can’t be guaranteed that the order of messages in the outbox table—e.g., designated by timestamps or a sequence field—is the same as the order of commits.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.morling.dev/blog/revisiting-the-outbox-pattern/#:~:text=If%20there%20are%20multiple%20transactions,as%20the%20order%20of%20commits.">Gunnar Morling: Revisiting the Outbox Pattern</a></cite></p>
+<p>A relay that reads the transaction log emits the messages in exactly the order of the commits.</p>
+<blockquote lang="en">By tailing the database’s transaction log (e.g. the write-ahead log, WAL, in case of Postgres), events are emitted in the exact same order as transactions were committed to the database</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.morling.dev/blog/revisiting-the-outbox-pattern/#:~:text=By%20tailing%20the%20database%E2%80%99s%20transaction,were%20committed%20to%20the%20database">Gunnar Morling: Revisiting the Outbox Pattern</a></cite></p>
+<p>Messages must reach the broker in the order in which the service sent them. This also applies to several service instances that update the same aggregate, here an order.</p>
+<blockquote lang="en">Messages must be sent to the message broker in the order they were sent by the service. This ordering must be preserved across multiple service instances that update the same aggregate.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://microservices.io/patterns/data/transactional-outbox.html#:~:text=Messages%20must%20be%20sent%20to,that%20update%20the%20same%20aggregate.">microservices.io: Transactional outbox</a></cite></p>
+<p>The relay considers a message only when no transaction still runs that is older than the one that wrote it.</p>
+<blockquote lang="en">the basic idea is to consider an outbox event only once there are no more transactions running which are older than the one emitting the outbox event</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.morling.dev/blog/revisiting-the-outbox-pattern/#:~:text=the%20basic%20idea%20is%20to,one%20emitting%20the%20outbox%20event">Gunnar Morling: Revisiting the Outbox Pattern</a></cite></p>
+<p>A relay that waits must filter by the id of the transaction, not by the number alone.</p>
+<blockquote lang="en">To solve that, the only option we have is to filter by the transaction id instead of the global position.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://event-driven.io/en/ordering_in_postgres_outbox/#:~:text=To%20solve%20that%2C%20the%20only,instead%20of%20the%20global%20position.">Oskar Dudycz: How Postgres sequences issues can impact your messaging guarantees</a></cite></p>
+<p>When transactions last long, a relay that waits for them gets the messages with a delay.</p>
+<blockquote lang="en">Our queries may be a bit delayed if our transactions last long, so we should ensure they’re processed quickly.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://event-driven.io/en/ordering_in_postgres_outbox/#:~:text=Our%20queries%20may%20be%20a,should%20ensure%20they%E2%80%99re%20processed%20quickly.">Oskar Dudycz: How Postgres sequences issues can impact your messaging guarantees</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Lab</p>
+<h2>Exactly one parcel?</h2>
+<p>With which settings does each saved order have exactly one parcel, and each parcel an order? Choose the service, the relay or the warehouse, and try its settings one by one.</p>
+<p><a class="into open" href="../#/transactional-outbox/lab">Open the lab in 3D</a></p>
+</section>
+<section>
+<h2>Sources</h2>
+<ol lang="en"><li><a href="https://microservices.io/patterns/data/transactional-outbox.html">microservices.io: Transactional outbox</a></li><li><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">AWS Prescriptive Guidance: Transactional outbox pattern</a></li><li><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer">Microsoft Azure Architecture Center: Idempotent Consumer pattern</a></li><li><a href="https://event-driven.io/en/ordering_in_postgres_outbox/">Oskar Dudycz: How Postgres sequences issues can impact your messaging guarantees</a></li><li><a href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL: Transaction Isolation</a></li><li><a href="https://www.morling.dev/blog/revisiting-the-outbox-pattern/">Gunnar Morling: Revisiting the Outbox Pattern</a></li><li><a href="https://dev.to/subashthiruppathy_5e0f532/the-dual-write-problem-in-distributed-systems-implementing-the-transactional-outbox-pattern-in-19g3">subashthiruppathy, DEV Community: The Dual-Write Problem in Distributed Systems</a></li><li><a href="https://microservices.io/post/microservices/patterns/2020/10/16/idempotent-consumer.html">microservices.io: Handling duplicate messages using the Idempotent consumer pattern</a></li></ol>
+<p class="quiet">Checked 26 Dec 2026</p>
+</section>
+</main>
+<footer>
+<nav aria-labelledby="all"><h2 id="all">All lessons</h2><ul><li><a href="../load-balancing/" data-lesson="load-balancing"><span class="emblem" data-lesson="load-balancing" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12h20M2 12h5c4.5 0 4-7 9-7h6M7 12c4.5 0 4 7 9 7h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Load balancing</b><small>How one address spreads traffic over a pool of servers and routes around the ones that fail.</small></span></a></li><li><a href="../circuit-breaker/" data-lesson="circuit-breaker"><span class="emblem" data-lesson="circuit-breaker" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 1.5 5 13.5h5.5L9 22.5l10-13h-6z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></span><span><b>Circuit breaker</b><small>How a service stops waiting for a silent supplier, and how it finds out that the supplier is back.</small></span></a></li><li><a href="../thundering-herd/" data-lesson="thundering-herd"><span class="emblem" data-lesson="thundering-herd" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1v5.5M12 23v-5.5M1 12h5.5M23 12h-5.5M9.4 4.3 12 7l2.6-2.7M9.4 19.7 12 17l2.6 2.7M4.3 9.4 7 12l-2.7 2.6M19.7 9.4 17 12l2.7 2.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg></span><span><b>The thundering herd problem</b><small>How one expired list starts the same query many times, and why clients should not return all at once.</small></span></a></li><li><a href="../guard/" data-lesson="guard"><span class="emblem" data-lesson="guard" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21V4.5a1.5 1.5 0 0 1 3 0V21z" fill="currentColor"/><path d="M6 7.5h16v5H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12.5 3-5h3l-3 5zM15.5 12.5l3-5h3l-3 5z" fill="currentColor"/></svg></span><span><b>A guard in front of the application</b><small>How to stop a thundering herd in front of an application that you cannot change, with Anicetus as the example.</small></span></a></li><li><a href="../transactional-outbox/" aria-current="page" data-lesson="transactional-outbox"><span class="emblem" data-lesson="transactional-outbox" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="0.1 3.1"/><path fill-rule="evenodd" d="M4.5 4.5h15v15h-15zM7 8v8h10V8z" fill="currentColor"/><path d="m8.3 9.8 3.7 2.9 3.7-2.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Transactional outbox</b><small>How to save data and send a message when the database and the broker share no transaction.</small></span></a></li></ul></nav>
+<p class="quiet">By <a href="https://pawlobanano.github.io">Paweł Banach</a></p>
+</footer>
+</body>
+</html>

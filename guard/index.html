@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-lesson="guard">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request coalescing in front of an application · Systems in Motion</title>
+<meta name="description" content="How to stop a thundering herd in front of an application that you cannot change, with Anicetus as the example. 4 steps, a lab, sources.">
+<meta name="author" content="Paweł Banach">
+<meta name="theme-color" content="#080602">
+<link rel="canonical" href="https://pawlobanano.github.io/systems-in-motion/guard/">
+<link rel="alternate" hreflang="en" href="https://pawlobanano.github.io/systems-in-motion/guard/">
+<link rel="alternate" hreflang="pl" href="https://pawlobanano.github.io/systems-in-motion/guard/pl/">
+<link rel="alternate" hreflang="x-default" href="https://pawlobanano.github.io/systems-in-motion/guard/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Systems in Motion">
+<meta property="og:title" content="Request coalescing in front of an application · Systems in Motion">
+<meta property="og:description" content="How to stop a thundering herd in front of an application that you cannot change, with Anicetus as the example. 4 steps, a lab, sources.">
+<meta property="og:url" content="https://pawlobanano.github.io/systems-in-motion/guard/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:image" content="https://pawlobanano.github.io/systems-in-motion/pictures/guard-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="3D scene: A guard in front of the application. The guard lets one request pass, the application cache serves the rest">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../hues.css">
+<style>
+@font-face {
+  font-family: "Geist";
+  src: url(../fonts/geist-latin-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist";
+  src: url(../fonts/geist-latin-ext-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+:root {
+  --text: #f2f4fa;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --text: #15181d;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 400 17px/1.65 "Geist", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+header,
+main,
+footer {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+header a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  color: var(--quiet);
+  text-decoration: none;
+}
+
+header .brand {
+  color: inherit;
+  font-weight: 600;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1 {
+  margin: 18px 0 12px;
+  font-size: clamp(34px, 7vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  margin: 0 0 18px;
+  font-size: clamp(25px, 5vw, 32px);
+}
+
+h3 {
+  margin: 0 0 14px;
+  color: var(--word);
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+h4 {
+  margin: 18px 0 4px;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0 0 16px;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--word);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  border-radius: 6px;
+  outline: 2px solid var(--word);
+  outline-offset: 3px;
+}
+
+main {
+  padding-top: 40px;
+}
+
+section {
+  margin-top: 72px;
+}
+
+.emblem {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1.5px var(--rim);
+  color: var(--on-fill);
+}
+
+.emblem svg {
+  width: 26px;
+  height: 26px;
+}
+
+.lead {
+  max-width: 34em;
+  font-size: 21px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+.start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin: 26px 0 22px;
+}
+
+.open {
+  display: inline-block;
+  padding: 11px 22px;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--on-fill);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.quiet,
+.start span,
+figcaption {
+  color: var(--quiet);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.place {
+  margin: 0 0 8px;
+  color: var(--word);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+figure {
+  margin: 0 0 22px;
+}
+
+figure a {
+  display: block;
+}
+
+img {
+  display: block;
+}
+
+figure img {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+
+figcaption {
+  margin-top: 10px;
+}
+
+.point {
+  padding: 16px 18px;
+  border: 1px solid var(--hem);
+  border-radius: 16px;
+  background: var(--tint);
+  font-weight: 500;
+}
+
+.facts {
+  margin: 26px 0;
+  padding-left: 18px;
+  border-left: 2px solid var(--hem);
+}
+
+.facts :is(p, ul, dl) {
+  margin: 0;
+  font-size: 16px;
+}
+
+.facts p + p {
+  margin-top: 8px;
+}
+
+.facts dl {
+  margin-top: 6px;
+}
+
+.facts dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin: 6px 0;
+}
+
+dt {
+  color: var(--quiet);
+}
+
+dd {
+  margin: 0;
+}
+
+.facts small {
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+ul,
+ol {
+  padding-left: 22px;
+}
+
+li {
+  margin: 6px 0;
+}
+
+details {
+  margin-top: 26px;
+  border-block: 1px solid var(--hem);
+}
+
+summary {
+  padding: 12px 0;
+  color: var(--word);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+details p {
+  margin: 14px 0 6px;
+}
+
+blockquote,
+.cite {
+  margin: 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--hem);
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+.cite {
+  margin-bottom: 22px;
+  padding-top: 4px;
+}
+
+cite {
+  font-style: normal;
+}
+
+footer {
+  padding-top: 72px;
+  padding-bottom: 48px;
+}
+
+nav ul {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 40px;
+  padding: 0;
+  list-style: none;
+}
+
+nav li {
+  margin: 0;
+}
+
+nav li a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--hem);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--text);
+  text-decoration: none;
+}
+
+nav li a[aria-current] {
+  background: var(--tint);
+}
+
+nav .emblem {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+
+nav .emblem svg {
+  width: 22px;
+  height: 22px;
+}
+
+nav span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+nav b {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+nav small {
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+@media (hover: hover) {
+  nav li a:hover {
+    background: var(--tint);
+  }
+
+  .open:hover {
+    filter: brightness(1.08);
+  }
+}
+
+@media (max-width: 560px) {
+  main {
+    padding-top: 24px;
+  }
+
+  section {
+    margin-top: 60px;
+  }
+
+  figure {
+    margin-inline: -12px;
+  }
+
+  figcaption {
+    padding: 0 12px;
+  }
+}
+</style>
+<script>
+{
+  const root = document.documentElement;
+  let saved = "";
+  try {
+    saved = localStorage.getItem("sim:theme");
+  } catch {}
+  const light = matchMedia("(prefers-color-scheme: light)").matches;
+  root.dataset.theme = saved === "light" || (saved === "system" && light) ? "light" : "dark";
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue("--page");
+  const keep = ({ target }) => {
+    if (!target.closest(".into")) return;
+    try {
+      localStorage.setItem("sim:lang", root.lang);
+    } catch {}
+  };
+  for (const press of ["click", "auxclick"]) addEventListener(press, keep, true);
+}
+</script>
+</head>
+<body>
+<header><a class="into brand" href="../"><img src="../favicon.svg" alt="" width="22" height="22">Systems in Motion</a><a href="../guard/pl/" lang="pl" hreflang="pl">Polski</a></header>
+<main>
+<span class="emblem" data-lesson="guard" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21V4.5a1.5 1.5 0 0 1 3 0V21z" fill="currentColor"/><path d="M6 7.5h16v5H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12.5 3-5h3l-3 5zM15.5 12.5l3-5h3l-3 5z" fill="currentColor"/></svg></span>
+<h1>A guard in front of the application</h1>
+<p class="lead">How to stop a thundering herd in front of an application that you cannot change, with Anicetus as the example.</p>
+<p class="start"><a class="into open" href="../#/guard/1">Open the lesson in 3D</a><span>4 steps · lab · 12 min</span></p>
+<p class="quiet">This page is the text of an interactive lesson. In 3D the system runs, you can pull time back, and in the lab you change its settings. The model is simplified, and its numbers are only examples.</p>
+<section>
+<p class="place">Step 1/4 · Problem</p>
+<h2>One message wakes all pages at once</h2>
+<figure><a class="into" href="../#/guard/1"><picture><source media="(max-width: 560px)" srcset="../pictures/guard-1-en-narrow.webp" width="824" height="860"><img src="../pictures/guard-1-en.webp" width="1200" height="675" alt="3D scene: One message wakes all pages at once"></picture></a><figcaption>Six pages asked for the same list at once. Two queries run, four wait, and an order stands behind them.</figcaption></figure>
+<p class="point">A message sent to everyone at once can turn each open page into the same query to the database.</p>
+<p>“Bestsellers today” is the list from the lesson before. Now the shop withdraws the product in first place. The application removes the list from the cache and sends one message to all open pages: the list has changed. Each page asks for the new one at once.</p>
+<p>Nothing expired and nobody new came, but the database gets the same query once for each open page. This is a thundering herd too, but here the shop itself starts it. The old list is no help, because the withdrawn product is on it. If you can change the application, put the new list into the cache first, and only then send the message.</p>
+<p><a class="into" href="../#/guard/1">See this step in 3D →</a></p>
+<section class="facts">
+<h3>In this model</h3>
+<h4>The numbers of this scene</h4>
+<p>The numbers are small, so that you can follow each request. In the lesson before, the same query took 3 s. Here it takes <strong>2 s</strong>, so that the scene with six pages is shorter.</p>
+<dl><div><dt>Open pages</dt><dd>6</dd></div><div><dt>Places in the database</dt><dd>2</dd></div><div><dt>Query for the list</dt><dd>2 s</dd></div><div><dt>Order</dt><dd>0.6 s</dd></div></dl>
+<h4>When there are as many queries as pages</h4>
+<p>When all pages ask <strong>before the first list is in the cache</strong>. The whole query counts, with the way there and back. When this takes 0.1 s and the pages ask within 3 s, <strong>one or two</strong> queries are usually enough.</p>
+</section>
+<section class="facts">
+<h3>In a real system</h3>
+<h4>What to try first</h4>
+<p>When the application is yours, <strong>fill the cache before you send the message</strong>. When two changes come close together, an older list <strong>must not overwrite a newer one</strong>: a version number helps, for example. For the same reason AWS advises you to delete the list from the cache and not to replace it. When the list is the same for everyone, you can also send it <strong>in the message itself</strong>. Sending <strong>one after another</strong> helps when it takes clearly longer than the query. The price is the old list, which some pages show for longer.</p>
+</section>
+<section class="facts">
+<h3>Links</h3>
+<ul><li><a href="https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/ecommerce-caching-valkey.html">Amazon ElastiCache for e-commerce applications</a> <small>AWS</small></li><li><a href="https://graphql-ruby.org/guides/subscriptions/broadcast_md.html">Broadcasts: compute once, deliver to all</a> <small>GraphQL Ruby</small></li><li><a href="https://documentation.onesignal.com/docs/en/throttling">Throttling: messages spread in time</a> <small>OneSignal</small></li></ul>
+</section>
+<details>
+<summary>Sources and quotes (2)</summary>
+<p>An example by Discord: one announcement to everyone, people open the app, and tons of traffic go to the database.</p>
+<blockquote lang="en">Let’s imagine a big announcement on a large server that notifies @everyone: users are going to open the app and read the message, sending tons of traffic to the database.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://discord.com/blog/how-discord-stores-trillions-of-messages#:~:text=Let%E2%80%99s%20imagine%20a%20big%20announcement,of%20traffic%20to%20the%20database.">Discord: How Discord Stores Trillions of Messages</a></cite></p>
+<p>In Turbo for Rails, one broadcast makes all subscribed clients reload the page.</p>
+<blockquote lang="en">You can broadcast &#34;page refresh&#34; stream actions. This will make subscribed clients reload the page.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.rubydoc.info/github/hotwired/turbo-rails/Turbo/Broadcastable#:~:text=You%20can%20broadcast%20%22page%20refresh%22,subscribed%20clients%20reload%20the%20page.">Turbo for Rails: Turbo::Broadcastable</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Step 2/4 · Solution</p>
+<h2>The guard lets one request pass, the application cache serves the rest</h2>
+<figure><a class="into" href="../#/guard/2"><picture><source media="(max-width: 560px)" srcset="../pictures/guard-2-en-narrow.webp" width="824" height="860"><img src="../pictures/guard-2-en.webp" width="1200" height="675" alt="3D scene: The guard lets one request pass, the application cache serves the rest" loading="lazy"></picture></a><figcaption>One query is in the database, and five requests stand at the barrier. The second place was free, so the order went straight in.</figcaption></figure>
+<p class="point">The guard has no answer. It gives the application time to put the answer into its cache. Without that cache, the same herd comes later.</p>
+<p>A guard stands in front of an application that you cannot change. It lets one request pass and puts the barrier down in front of the rest. When the answer comes back, the barrier goes up, and the rest go for the list themselves. The condition: before it answers, the application stores the list in a cache that all its copies share.</p>
+<p>The guard also does request coalescing, but it gives no answer itself. You need no guard if a CDN, Varnish or the application itself already does this. A guard is useful when you do not want a second copy of the list outside the application that somebody has to remove too. Anicetus is such a guard (author: Rafael Dantas Justo). By default it starts only after 1000 such requests, and it sends the stopped ones away with a 503.</p>
+<p><a class="into" href="../#/guard/2">See this step in 3D →</a></p>
+<section class="facts">
+<h3>In this model</h3>
+<h4>From which request, and what about the rest</h4>
+<p>Here the barrier comes down behind the <strong>first</strong> request, and the rest <strong>wait</strong> and go on in one row.</p>
+<p><b>In a real system:</b> The anicetus-http server v3.0.0 has a <strong>threshold, 1000 by default</strong>, and returns a <strong>503</strong> with Retry-After: 1 to the stopped ones. You have to switch the waiting on. Its <strong>library</strong> describes stopping from the first request on (single-flight). The waiting ones go almost together, in no fixed order.</p>
+</section>
+<section class="facts">
+<h3>In a real system</h3>
+<h4>When you need no guard</h4>
+<p>When you can change the application. When a <strong>CDN or Varnish</strong> already joins the requests. When <strong>single-flight</strong> does it in each copy of the application: 4 copies are 4 queries at most, and that is often enough. When the <strong>old list</strong> is good enough for a moment. When the traffic is too low for a herd.</p>
+</section>
+<section class="facts">
+<h3>Risk</h3>
+<h4>First store, then answer</h4>
+<p>When the application answers <strong>before</strong> it stores the list, the barrier goes up too early and the herd passes. With no cache it still sends <strong>6 queries</strong> here, and the last page waits <strong>13.9 s</strong> and not 9.4 s as with no guard. Three copies of the application, each with its own cache, can send 5.</p>
+<h4>What to send through the guard</h4>
+<p>The guard is one more stop, and when it is down, nothing gets through it. So send <strong>only the requests for the list</strong> to it: in the scene the orders and the messages go past it. The program Anicetus would let an order (POST) pass with no stop, and version 3.0.0 does not pass WebSocket connections on. When the barrier goes up, the whole wave comes to the application <strong>at once</strong>. The application and its cache must be able to carry it.</p>
+</section>
+<section class="facts">
+<h3>Links</h3>
+<ul><li><a href="https://github.com/rafaeljusto/anicetus">Anicetus: the repository</a> <small>Rafael Dantas Justo, GitHub</small></li><li><a href="https://github.com/rafaeljusto/anicetus/blob/v3.0.0/internal/http/request.go">Anicetus v3.0.0: request.go</a> <small>Rafael Dantas Justo, GitHub</small></li><li><a href="https://www.youtube.com/watch?v=vInKlTQMKBc">Anicetus: a talk by its author (7 min)</a> <small>Rafael Dantas Justo, YouTube, 2024</small></li></ul>
+</section>
+<details>
+<summary>Sources and quotes (8)</summary>
+<p>The application stores the answers in its cache and serves them from there. Anicetus only gives the cache time to fill.</p>
+<blockquote lang="en">It's the responsibility of the backend application to cache the responses and serve them from the cache. This solution will just give enough time for the cache to be populated.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=It's%20the%20responsibility%20of%20the,the%20cache%20to%20be%20populated.">Anicetus v3.0.0: README and package documentation</a></cite></p>
+<p>When the answer cannot be cached, blocking and then releasing only moves the herd in time.</p>
+<blockquote lang="en">Blocking then releasing only time-shifts the herd; it doesn't remove it.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=Blocking%20then%20releasing%20only%20time%2Dshifts,herd%3B%20it%20doesn't%20remove%20it.">Anicetus v3.0.0: README and package documentation</a></cite></p>
+<p>One request passes, and the others are blocked. When the answer is there, they are released.</p>
+<blockquote lang="en">only allowing a single request to pass through to the resource, while the others are blocked. Once the resource is available, the blocked requests are released.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=only%20allowing%20a%20single%20request,the%20blocked%20requests%20are%20released.">Anicetus v3.0.0: README and package documentation</a></cite></p>
+<p>Anicetus also does request coalescing across many copies of a program. The library singleflight works only inside one process.</p>
+<blockquote lang="en">You run multiple instances and need cross-instance coalescing that in-process singleflight can't give you</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=You%20run%20multiple%20instances%20and,in%2Dprocess%20singleflight%20can't%20give%20you">Anicetus v3.0.0: README and package documentation</a></cite></p>
+<p>The author first asks if you need it at all: many systems already solve this in another place.</p>
+<blockquote lang="en">The thundering herd is a real problem, but a lot of stacks already solve it somewhere else.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=The%20thundering%20herd%20is%20a,already%20solve%20it%20somewhere%20else.">Anicetus v3.0.0: README and package documentation</a></cite></p>
+<p>Who it is for: one request for many processes, in front of an application that you cannot easily change, with no CDN that does it for you.</p>
+<blockquote lang="en">coordinating a single request through to the backend across processes, in front of a backend you can't easily change, without a CDN doing it for you.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=coordinating%20a%20single%20request%20through,CDN%20doing%20it%20for%20you.">Anicetus v3.0.0: README and package documentation</a></cite></p>
+<p>The default threshold of the anicetus-http server is 1000 requests.</p>
+<blockquote lang="en">config.Detector.RequestsPerMinute = 1000</blockquote>
+<p class="cite" lang="en"><cite><a href="https://raw.githubusercontent.com/rafaeljusto/anicetus/v3.0.0/internal/http/config.go#:~:text=config.Detector.RequestsPerMinute%20%3D%201000">Anicetus v3.0.0: settings of the anicetus-http server</a></cite></p>
+<p>With no wait time set, a blocked request gets a 503 with Retry-After at once.</p>
+<blockquote lang="en">Zero disables waiting: blocked requests get an immediate 503 + Retry-After.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://raw.githubusercontent.com/rafaeljusto/anicetus/v3.0.0/internal/http/config.go#:~:text=Zero%20disables%20waiting%3A%20blocked%20requests,an%20immediate%20503%20%2B%20Retry%2DAfter.">Anicetus v3.0.0: settings of the anicetus-http server</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Step 3/4 · Solution</p>
+<h2>The group of requests must match the key of the cache</h2>
+<figure><a class="into" href="../#/guard/3"><picture><source media="(max-width: 560px)" srcset="../pictures/guard-3-en-narrow.webp" width="824" height="860"><img src="../pictures/guard-3-en.webp" width="1200" height="675" alt="3D scene: The group of requests must match the key of the cache" loading="lazy"></picture></a><figcaption>The barrier is up, and the cache has only the Polish list. The three English requests waited for nothing and now ask the database.</figcaption></figure>
+<p class="point">Too wide a group waits for someone else's answer. Too narrow a group stops nobody. The right one is the same as the cache key.</p>
+<p>Three pages are in the Polish version, three in the English one. The address is the same, a header names the language (pl or en), and the cache holds two separate lists. The guard does not see this and has one barrier for all. The Polish list comes back, the barrier goes up, and only now do the three English requests ask the database.</p>
+<p>Then each version has its own barrier, and two queries are enough. The features that tell the guard which requests are the same are the fingerprint. They must match the key of the cache. Nobody gets a wrong list, because the guard gives none.</p>
+<p><a class="into" href="../#/guard/3">See this step in 3D →</a></p>
+<section class="facts">
+<h3>In a real system</h3>
+<h4>What Anicetus takes as the same</h4>
+<p>By default, GET requests with the same protocol, host, path and query string. <strong>You have to add the language header yourself</strong>. Its value must always be written in the same way: “en-US” and “en-US,en;q=0.9” are two groups.</p>
+<h4>A group that is too narrow</h4>
+<p>When the <strong>session cookie</strong> is part of the group, each page is alone in its group. The guard then lets all six pass.</p>
+<h4>CloudFront keeps the two equal by itself</h4>
+<p>There the cache and the joining of requests are <strong>one part</strong>: CloudFront joins only requests with the same cache key. The guard does not know the cache key of the application, so <strong>you</strong> have to keep the two equal.</p>
+</section>
+<section class="facts">
+<h3>Risk</h3>
+<h4>An answer for one person only</h4>
+<p>Each person has a different cart, so such requests <strong>cannot form a group</strong>. What helps is to spread them in time: the last step of the lesson before.</p>
+</section>
+<section class="facts">
+<h3>Links</h3>
+<ul><li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html">Request collapsing and the cache key</a> <small>Amazon CloudFront</small></li><li><a href="https://www.rfc-editor.org/rfc/rfc9111.txt">Constructing responses from caches, section 4</a> <small>RFC 9111</small></li></ul>
+</section>
+<details>
+<summary>Sources and quotes (3)</summary>
+<p>When the fingerprint does not match the cache key, the guard joins requests that do not belong together, or lets the herd through. The cause can be cookies or the headers in Vary, for example the language.</p>
+<blockquote lang="en">The fingerprint can't be aligned with the backend's cache key (auth, cookies, Vary headers, query normalization). A mismatch either over-coalesces unrelated requests or lets the herd leak anyway.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=The%20fingerprint%20can't%20be%20aligned,lets%20the%20herd%20leak%20anyway.">Anicetus v3.0.0: README and package documentation</a></cite></p>
+<p>The HTTP standard says the same about a cache that joins requests. When the answer does not fit some of them, they have to go on. This can cost time.</p>
+<blockquote lang="en">if the cache cannot use the returned response for some or all of the collapsed requests, it will need to forward the requests in order to satisfy them, potentially introducing additional latency.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.rfc-editor.org/rfc/rfc9111.txt#:~:text=if%20the%20cache%20cannot%20use,them%2C%20potentially%20introducing%20additional%20latency.">RFC 9111: HTTP Caching</a></cite></p>
+<p>The application must have an answer in its cache for all requests with the same fingerprint.</p>
+<blockquote lang="en">The backend MUST create a cache response for requests with the same fingerprint to avoid the thundering herd to hit the infrastructure.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=The%20backend%20MUST%20create%20a,herd%20to%20hit%20the%20infrastructure.">Anicetus v3.0.0: README and package documentation</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Step 4/4 · Failure</p>
+<h2>After the wave the barrier stays up</h2>
+<figure><a class="into" href="../#/guard/4"><picture><source media="(max-width: 560px)" srcset="../pictures/guard-4-en-narrow.webp" width="824" height="860"><img src="../pictures/guard-4-en.webp" width="1200" height="675" alt="3D scene: After the wave the barrier stays up" loading="lazy"></picture></a><figcaption>The barrier is up, because the guard still rests. The whole second wave went to the database, and an order waits.</figcaption></figure>
+<p class="point">After each wave the guard rests for a time. The wave of a second change then goes straight to the database.</p>
+<p>The guard does not check if the list is in the cache. It knows only that the answer came back. After that it stops nobody for a set time, so that it does not take the same wave for a new herd. This rest is the cooldown: here 12 s, in the program Anicetus 10 minutes by default.</p>
+<p>The price: a second change in that time has no protection. The list goes, the pages get the message, and the barrier is still up. The same query goes to the database six times, and the order waits again. The cooldown should count from the end of the wave and be clearly shorter than the time between two changes.</p>
+<p><a class="into" href="../#/guard/4">See this step in 3D →</a></p>
+<section class="facts">
+<h3>In this model</h3>
+<h4>The length of the rest</h4>
+<p>Here <strong>12 s</strong>, so that it fits into the scene. With <strong>4.5 s</strong> the barrier could come down before the second wave, and each change would give one query.</p>
+<p><b>In a real system:</b> In the program Anicetus <strong>10 minutes</strong> by default. You can set less, but the barrier still stays up for <strong>at least 30 s</strong>. Do not set <strong>0</strong>: in v3.0.0 with the state in memory the rest then never ends. This note describes version 3.0.0 of July 2026. A newer one can work differently.</p>
+</section>
+<section class="facts">
+<h3>In a real system</h3>
+<h4>Which time to choose</h4>
+<p>Clearly shorter than the time between two changes and than <strong>the life of the cache entry</strong>. In Anicetus v3.0.0 with the state in memory, set <strong>less than half</strong> of that time. On a quiet page the rest can last twice as long there as you set.</p>
+<h4>Ordinary traffic starts the rest too</h4>
+<p>A guard that acts from the first request rests <strong>after one ordinary visit too</strong>. A threshold only puts this off: in the anicetus-http server v3.0.0 it gets back <strong>one request a minute</strong>, so more frequent traffic uses it up in the end. Better is a rest <strong>only after a wave in which somebody waited</strong> (in the Anicetus library: your own code). In <strong>v3.0.0</strong> with the state in memory, each further request starts the rest again. So with steady traffic a shorter cooldown alone does not help. Here no request comes between the waves.</p>
+</section>
+<section class="facts">
+<h3>Risk</h3>
+<h4>An error is an answer too</h4>
+<p>The barrier should go up <strong>only after a good answer</strong>. The anicetus-http server v3.0.0 does not look at the status: after a <strong>500</strong> it raises the barrier with an empty cache. The lab shows it.</p>
+</section>
+<section class="facts">
+<h3>Links</h3>
+<ul><li><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0">Anicetus v3.0.0: README and package documentation</a> <small>pkg.go.dev</small></li><li><a href="https://github.com/rafaeljusto/anicetus/blob/v3.0.0/internal/mapexp/map.go">Anicetus v3.0.0: map.go</a> <small>Rafael Dantas Justo, GitHub</small></li><li><a href="https://github.com/rafaeljusto/anicetus/blob/v3.0.0/storage/options.go">Anicetus v3.0.0: options.go</a> <small>Rafael Dantas Justo, GitHub</small></li></ul>
+</section>
+<details>
+<summary>Sources and quotes (5)</summary>
+<p>After it has handled a herd, the guard does not look at the requests for a while. This is the cooldown.</p>
+<blockquote lang="en">After the thundering herd is handled, the detector will stop analysing the requests for a while (cooldown period).</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=After%20the%20thundering%20herd%20is,for%20a%20while%20(cooldown%20period).">Anicetus v3.0.0: README and package documentation</a></cite></p>
+<p>The reason: the same herd should not be detected twice.</p>
+<blockquote lang="en">This is to avoid the thundering herd to be detected again in a short period of time.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=This%20is%20to%20avoid%20the,a%20short%20period%20of%20time.">Anicetus v3.0.0: README and package documentation</a></cite></p>
+<p>The length of the rest is chosen by the risk of an out-of-date cache.</p>
+<blockquote lang="en">configured taking the stale cache risk of the backend into account.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=configured%20taking%20the%20stale%20cache,of%20the%20backend%20into%20account.">Anicetus v3.0.0: README and package documentation</a></cite></p>
+<p>The anicetus-http server rests for 10 minutes by default.</p>
+<blockquote lang="en">config.Detector.CoolDown = 10 * time.Minute</blockquote>
+<p class="cite" lang="en"><cite><a href="https://raw.githubusercontent.com/rafaeljusto/anicetus/v3.0.0/internal/http/config.go#:~:text=config.Detector.CoolDown%20%3D%2010%20*%20time.Minute">Anicetus v3.0.0: settings of the anicetus-http server</a></cite></p>
+<p>The anicetus-http server reports the end as soon as an answer arrives. It does not check its content or its status.</p>
+<blockquote lang="en">forwardRequestWithResponseHandler(func(*http.Response) error { return resources.Anicetus.RequestDone(r.Context(), fingerprint) }),</blockquote>
+<p class="cite" lang="en"><cite><a href="https://raw.githubusercontent.com/rafaeljusto/anicetus/v3.0.0/internal/http/handlers.go#:~:text=forwardRequestWithResponseHandler(func(*http.Response)%20error%20%7B%20return%20resources.Anicetus.RequestDone(r.Context()%2C%20fingerprint)%20%7D)%2C">Anicetus v3.0.0: request handler of the anicetus-http server</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Lab</p>
+<h2>When does the guard help?</h2>
+<p>Choose a test, then try its settings one by one. The message, the pages and the database are always the same, so only the setting makes the difference.</p>
+<p><a class="into open" href="../#/guard/lab">Open the lab in 3D</a></p>
+</section>
+<section>
+<h2>Sources</h2>
+<ol lang="en"><li><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0">Anicetus v3.0.0: README and package documentation</a></li><li><a href="https://raw.githubusercontent.com/rafaeljusto/anicetus/v3.0.0/internal/http/config.go">Anicetus v3.0.0: settings of the anicetus-http server</a></li><li><a href="https://raw.githubusercontent.com/rafaeljusto/anicetus/v3.0.0/internal/http/handlers.go">Anicetus v3.0.0: request handler of the anicetus-http server</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9111.txt">RFC 9111: HTTP Caching</a></li><li><a href="https://discord.com/blog/how-discord-stores-trillions-of-messages">Discord: How Discord Stores Trillions of Messages</a></li><li><a href="https://www.rubydoc.info/github/hotwired/turbo-rails/Turbo/Broadcastable">Turbo for Rails: Turbo::Broadcastable</a></li></ol>
+<p class="quiet">Checked 28 Dec 2026</p>
+</section>
+</main>
+<footer>
+<nav aria-labelledby="all"><h2 id="all">All lessons</h2><ul><li><a href="../load-balancing/" data-lesson="load-balancing"><span class="emblem" data-lesson="load-balancing" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12h20M2 12h5c4.5 0 4-7 9-7h6M7 12c4.5 0 4 7 9 7h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Load balancing</b><small>How one address spreads traffic over a pool of servers and routes around the ones that fail.</small></span></a></li><li><a href="../circuit-breaker/" data-lesson="circuit-breaker"><span class="emblem" data-lesson="circuit-breaker" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 1.5 5 13.5h5.5L9 22.5l10-13h-6z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></span><span><b>Circuit breaker</b><small>How a service stops waiting for a silent supplier, and how it finds out that the supplier is back.</small></span></a></li><li><a href="../thundering-herd/" data-lesson="thundering-herd"><span class="emblem" data-lesson="thundering-herd" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1v5.5M12 23v-5.5M1 12h5.5M23 12h-5.5M9.4 4.3 12 7l2.6-2.7M9.4 19.7 12 17l2.6 2.7M4.3 9.4 7 12l-2.7 2.6M19.7 9.4 17 12l2.7 2.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg></span><span><b>The thundering herd problem</b><small>How one expired list starts the same query many times, and why clients should not return all at once.</small></span></a></li><li><a href="../guard/" aria-current="page" data-lesson="guard"><span class="emblem" data-lesson="guard" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21V4.5a1.5 1.5 0 0 1 3 0V21z" fill="currentColor"/><path d="M6 7.5h16v5H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12.5 3-5h3l-3 5zM15.5 12.5l3-5h3l-3 5z" fill="currentColor"/></svg></span><span><b>A guard in front of the application</b><small>How to stop a thundering herd in front of an application that you cannot change, with Anicetus as the example.</small></span></a></li><li><a href="../transactional-outbox/" data-lesson="transactional-outbox"><span class="emblem" data-lesson="transactional-outbox" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="0.1 3.1"/><path fill-rule="evenodd" d="M4.5 4.5h15v15h-15zM7 8v8h10V8z" fill="currentColor"/><path d="m8.3 9.8 3.7 2.9 3.7-2.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Transactional outbox</b><small>How to save data and send a message when the database and the broker share no transaction.</small></span></a></li></ul></nav>
+<p class="quiet">By <a href="https://pawlobanano.github.io">Paweł Banach</a></p>
+</footer>
+</body>
+</html>

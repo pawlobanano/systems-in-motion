@@ -1,0 +1,97 @@
+:root {
+  --k: 1.06;
+}
+
+@media (min-width: 1840px) and (min-height: 880px) {
+  :root {
+    --k: 1.12;
+  }
+}
+
+@media (min-width: 2200px) and (min-height: 1040px) {
+  :root {
+    --k: 1.22;
+  }
+}
+
+@media (min-width: 2500px) and (min-height: 1200px) {
+  :root {
+    --k: 1.35;
+  }
+}
+
+.top > *,
+.hud > *,
+.caption > *,
+.model > *,
+.side > .legend > *,
+.dock > :not(.time),
+.outline-box,
+.proof-box,
+.keys-card > *,
+.slip > *,
+.hover-card > *,
+.fit > *,
+.encore button > *,
+.label > * {
+  zoom: var(--k);
+}
+
+.encore button {
+  width: calc(116px * var(--k));
+  height: calc(116px * var(--k));
+}
+
+.top {
+  gap: calc(6px * var(--k));
+  padding: calc(6px * var(--k));
+  padding-left: calc(16px * var(--k));
+}
+
+.left {
+  top: calc(18px + 62px * var(--k));
+  width: calc(430px * var(--k));
+}
+
+.hud {
+  top: calc(18px + 62px * var(--k));
+}
+
+.caption {
+  gap: calc(16px * var(--k));
+  padding: calc(26px * var(--k)) calc(26px * var(--k)) calc(24px * var(--k));
+}
+
+.dock {
+  gap: calc(4px * var(--k));
+  padding: calc(7px * var(--k));
+}
+
+.legend {
+  gap: calc(7px * var(--k));
+  padding: calc(12px * var(--k)) calc(14px * var(--k));
+}
+
+.hint {
+  font-size: calc(12px * var(--k));
+}
+
+.hover-card {
+  max-width: calc(290px * var(--k));
+}
+
+.label {
+  padding: calc(6px * var(--k)) calc(11px * var(--k)) calc(5px * var(--k));
+}
+
+.split-name span,
+.split-grip,
+.split-peek {
+  zoom: var(--k);
+}
+
+.split-row {
+  top: calc(-22px * var(--k));
+  left: calc(-26px * var(--k));
+  height: calc(44px * var(--k));
+}

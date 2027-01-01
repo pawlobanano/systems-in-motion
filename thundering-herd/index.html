@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-lesson="thundering-herd">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thundering herd problem: causes and fixes · Systems in Motion</title>
+<meta name="description" content="How one expired list starts the same query many times, and why clients should not return all at once. 4 steps, a lab, sources.">
+<meta name="author" content="Paweł Banach">
+<meta name="theme-color" content="#080602">
+<link rel="canonical" href="https://pawlobanano.github.io/systems-in-motion/thundering-herd/">
+<link rel="alternate" hreflang="en" href="https://pawlobanano.github.io/systems-in-motion/thundering-herd/">
+<link rel="alternate" hreflang="pl" href="https://pawlobanano.github.io/systems-in-motion/thundering-herd/pl/">
+<link rel="alternate" hreflang="x-default" href="https://pawlobanano.github.io/systems-in-motion/thundering-herd/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Systems in Motion">
+<meta property="og:title" content="Thundering herd problem: causes and fixes · Systems in Motion">
+<meta property="og:description" content="How one expired list starts the same query many times, and why clients should not return all at once. 4 steps, a lab, sources.">
+<meta property="og:url" content="https://pawlobanano.github.io/systems-in-motion/thundering-herd/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:image" content="https://pawlobanano.github.io/systems-in-motion/pictures/thundering-herd-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="3D scene: The thundering herd problem. One expired list floods the database.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../hues.css">
+<style>
+@font-face {
+  font-family: "Geist";
+  src: url(../fonts/geist-latin-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist";
+  src: url(../fonts/geist-latin-ext-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+:root {
+  --text: #f2f4fa;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --text: #15181d;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 400 17px/1.65 "Geist", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+header,
+main,
+footer {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+header a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  color: var(--quiet);
+  text-decoration: none;
+}
+
+header .brand {
+  color: inherit;
+  font-weight: 600;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1 {
+  margin: 18px 0 12px;
+  font-size: clamp(34px, 7vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  margin: 0 0 18px;
+  font-size: clamp(25px, 5vw, 32px);
+}
+
+h3 {
+  margin: 0 0 14px;
+  color: var(--word);
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+h4 {
+  margin: 18px 0 4px;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0 0 16px;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--word);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  border-radius: 6px;
+  outline: 2px solid var(--word);
+  outline-offset: 3px;
+}
+
+main {
+  padding-top: 40px;
+}
+
+section {
+  margin-top: 72px;
+}
+
+.emblem {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1.5px var(--rim);
+  color: var(--on-fill);
+}
+
+.emblem svg {
+  width: 26px;
+  height: 26px;
+}
+
+.lead {
+  max-width: 34em;
+  font-size: 21px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+.start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin: 26px 0 22px;
+}
+
+.open {
+  display: inline-block;
+  padding: 11px 22px;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--on-fill);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.quiet,
+.start span,
+figcaption {
+  color: var(--quiet);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.place {
+  margin: 0 0 8px;
+  color: var(--word);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+figure {
+  margin: 0 0 22px;
+}
+
+figure a {
+  display: block;
+}
+
+img {
+  display: block;
+}
+
+figure img {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+
+figcaption {
+  margin-top: 10px;
+}
+
+.point {
+  padding: 16px 18px;
+  border: 1px solid var(--hem);
+  border-radius: 16px;
+  background: var(--tint);
+  font-weight: 500;
+}
+
+.facts {
+  margin: 26px 0;
+  padding-left: 18px;
+  border-left: 2px solid var(--hem);
+}
+
+.facts :is(p, ul, dl) {
+  margin: 0;
+  font-size: 16px;
+}
+
+.facts p + p {
+  margin-top: 8px;
+}
+
+.facts dl {
+  margin-top: 6px;
+}
+
+.facts dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin: 6px 0;
+}
+
+dt {
+  color: var(--quiet);
+}
+
+dd {
+  margin: 0;
+}
+
+.facts small {
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+ul,
+ol {
+  padding-left: 22px;
+}
+
+li {
+  margin: 6px 0;
+}
+
+details {
+  margin-top: 26px;
+  border-block: 1px solid var(--hem);
+}
+
+summary {
+  padding: 12px 0;
+  color: var(--word);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+details p {
+  margin: 14px 0 6px;
+}
+
+blockquote,
+.cite {
+  margin: 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--hem);
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+.cite {
+  margin-bottom: 22px;
+  padding-top: 4px;
+}
+
+cite {
+  font-style: normal;
+}
+
+footer {
+  padding-top: 72px;
+  padding-bottom: 48px;
+}
+
+nav ul {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 40px;
+  padding: 0;
+  list-style: none;
+}
+
+nav li {
+  margin: 0;
+}
+
+nav li a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--hem);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--text);
+  text-decoration: none;
+}
+
+nav li a[aria-current] {
+  background: var(--tint);
+}
+
+nav .emblem {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+
+nav .emblem svg {
+  width: 22px;
+  height: 22px;
+}
+
+nav span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+nav b {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+nav small {
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+@media (hover: hover) {
+  nav li a:hover {
+    background: var(--tint);
+  }
+
+  .open:hover {
+    filter: brightness(1.08);
+  }
+}
+
+@media (max-width: 560px) {
+  main {
+    padding-top: 24px;
+  }
+
+  section {
+    margin-top: 60px;
+  }
+
+  figure {
+    margin-inline: -12px;
+  }
+
+  figcaption {
+    padding: 0 12px;
+  }
+}
+</style>
+<script>
+{
+  const root = document.documentElement;
+  let saved = "";
+  try {
+    saved = localStorage.getItem("sim:theme");
+  } catch {}
+  const light = matchMedia("(prefers-color-scheme: light)").matches;
+  root.dataset.theme = saved === "light" || (saved === "system" && light) ? "light" : "dark";
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue("--page");
+  const keep = ({ target }) => {
+    if (!target.closest(".into")) return;
+    try {
+      localStorage.setItem("sim:lang", root.lang);
+    } catch {}
+  };
+  for (const press of ["click", "auxclick"]) addEventListener(press, keep, true);
+}
+</script>
+</head>
+<body>
+<header><a class="into brand" href="../"><img src="../favicon.svg" alt="" width="22" height="22">Systems in Motion</a><a href="../thundering-herd/pl/" lang="pl" hreflang="pl">Polski</a></header>
+<main>
+<span class="emblem" data-lesson="thundering-herd" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1v5.5M12 23v-5.5M1 12h5.5M23 12h-5.5M9.4 4.3 12 7l2.6-2.7M9.4 19.7 12 17l2.6 2.7M4.3 9.4 7 12l-2.7 2.6M19.7 9.4 17 12l2.7 2.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg></span>
+<h1>The thundering herd problem</h1>
+<p class="lead">How one expired list starts the same query many times, and why clients should not return all at once.</p>
+<p class="start"><a class="into open" href="../#/thundering-herd/1">Open the lesson in 3D</a><span>4 steps · lab · 13 min</span></p>
+<p class="quiet">This page is the text of an interactive lesson. In 3D the system runs, you can pull time back, and in the lab you change its settings. The model is simplified, and its numbers are only examples.</p>
+<section>
+<p class="place">Step 1/4 · Problem</p>
+<h2>The list expires, and everyone asks the database for the same thing</h2>
+<figure><a class="into" href="../#/thundering-herd/1"><picture><source media="(max-width: 560px)" srcset="../pictures/thundering-herd-1-en-narrow.webp" width="824" height="860"><img src="../pictures/thundering-herd-1-en.webp" width="1200" height="675" alt="3D scene: The list expires, and everyone asks the database for the same thing"></picture></a><figcaption>The new list is already in the cache, but the database still computes it twice. An order waits for a free place.</figcaption></figure>
+<p class="point">When a popular entry leaves the cache, the database computes one answer many times. Other queries may have to wait.</p>
+<p>The home page of the shop shows “Bestsellers today”, one list for everyone. The database takes a long time to build it from all orders of the day, so the finished list stays in a cache. It expires after a set time (time to live).</p>
+<p>The number of buyers does not grow. But until the cache gets a new list, each request for it sends the same query to the database. Here one request comes each second, and the new list takes about 4 s, so 4 queries start. This database runs only two at a time, so a new order waits. This is a thundering herd, and for a cache also a cache stampede.</p>
+<p><a class="into" href="../#/thundering-herd/1">See this step in 3D →</a></p>
+<section class="facts">
+<h3>In this model</h3>
+<h4>The numbers of this scene</h4>
+<p>The numbers are small, so that you can follow each request. <strong>A third place in the database</strong> would be enough here: the order would not wait. There would still be four queries.</p>
+<dl><div><dt>Places in the database</dt><dd>2</dd></div><div><dt>Query for the list</dt><dd>3 s</dd></div><div><dt>Way to the database and back</dt><dd>0.8 s</dd></div><div><dt>Life of the list in the cache</dt><dd>10 s</dd></div></dl>
+<h4>Who asks the database</h4>
+<p>In the scene, a request goes by itself from the buyer to the cache and then to the database.</p>
+<p><b>In a real system:</b> <strong>The code of the shop</strong> does it, or <strong>a cache server</strong> that stands in front of the shop. A place in the database is, for example, a free connection.</p>
+</section>
+<section class="facts">
+<h3>In a real system</h3>
+<h4>First, a faster query</h4>
+<p>If the query took <strong>0.1 s</strong>, the same traffic would give <strong>one</strong> query here and no herd. Also check if the database can carry all the traffic <strong>with an empty cache</strong>. If it can, a herd does not overload it.</p>
+<h4>Not only time removes the list</h4>
+<p>The code of the shop can also remove it <strong>after a write of new data</strong>. If the old list still harms nobody, it is better to <strong>mark it as old</strong> than to remove it (step 3). A query that started <strong>before the write</strong> can put the old answer into the cache after the removal. If that does harm, do not store a result when the entry was removed during the query. A new cache server, or a cache after a restart, is <strong>empty</strong>, so many keys are missing at once.</p>
+</section>
+<section class="facts">
+<h3>Risk</h3>
+<h4>A herd can feed itself</h4>
+<p>Many equal queries <strong>slow the database down</strong>. The new list then takes longer, so more requests join. This scene does not show it: here the database always has the same speed.</p>
+</section>
+<section class="facts">
+<h3>Links</h3>
+<ul><li><a href="https://www.vldb.org/pvldb/vol8/p886-vattani.pdf">Optimal Probabilistic Cache Stampede Prevention</a> <small>VLDB, 2015 (PDF)</small></li><li><a href="https://sre.google/sre-book/addressing-cascading-failures/">Addressing Cascading Failures</a> <small>Google SRE Book</small></li><li><a href="https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf">Scaling Memcache at Facebook</a> <small>USENIX NSDI, 2013 (PDF)</small></li></ul>
+</section>
+<details>
+<summary>Sources and quotes (4)</summary>
+<p>AWS uses this name when many processes miss one cache key at the same time, and each sends the same query to the database.</p>
+<blockquote lang="en">Also known as dog piling, the thundering herd effect is what happens when many different application processes simultaneously request a cache key, get a cache miss, and then each hits the same database query in parallel.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://aws.amazon.com/caching/best-practices/#:~:text=Also%20known%20as%20dog%20piling%2C,same%20database%20query%20in%20parallel.">AWS: Caching Best Practices</a></cite></p>
+<p>In Fastly's example, 50 requests a second and 500 ms for the answer give 25 equal requests at the same time.</p>
+<blockquote lang="en">for an object requested 50 times per second, with a 500ms fetch latency, the origin would be processing 25 concurrent requests for the same object before Fastly had the opportunity to store it in cache.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/#:~:text=for%20an%20object%20requested%2050,to%20store%20it%20in%20cache.">Fastly: Request collapsing</a></cite></p>
+<p>When a popular entry expires, the server behind the cache can get a sudden wave of requests. Fastly calls it a cache stampede.</p>
+<blockquote lang="en">the moment it expires or is evicted the origin server will receive a sudden deluge of requests and become overloaded. This kind of effect is often called a cache stampede problem.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/#:~:text=the%20moment%20it%20expires%20or,called%20a%20cache%20stampede%20problem.">Fastly: Request collapsing</a></cite></p>
+<p>A query for a ranking that reads a large dataset can put a significant load on the database.</p>
+<blockquote lang="en">If the query involved is a top 10 query that requires ranking a large dataset, the impact can be a significant hit.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://aws.amazon.com/caching/best-practices/#:~:text=If%20the%20query%20involved%20is,can%20be%20a%20significant%20hit.">AWS: Caching Best Practices</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Step 2/4 · Solution</p>
+<h2>One asks, the others wait for that answer</h2>
+<figure><a class="into" href="../#/thundering-herd/2"><picture><source media="(max-width: 560px)" srcset="../pictures/thundering-herd-2-en-narrow.webp" width="824" height="860"><img src="../pictures/thundering-herd-2-en.webp" width="1200" height="675" alt="3D scene: One asks, the others wait for that answer" loading="lazy"></picture></a><figcaption>One query runs in the database, and three equal requests wait at the cache. The second place in the database is free.</figcaption></figure>
+<p class="point">When everyone needs the same answer, one query is enough. The price is a shared wait, and it must have a limit.</p>
+<p>Everyone needs the same list, so one query is enough. The first request that does not find the list sends it. The next ones wait at the cache and get the same result. This rule is called request coalescing. A cache server such as Varnish keeps it. When the list is in Redis, the code of the shop does this, or a separate program in front of the shop.</p>
+<p>The price is a shared wait. If that one query returns an error, everyone can get it, and if it hangs, everyone waits. So the query needs a timeout, and the wait needs a limit. When the limit passes, one more request asks. If all of them asked, the herd would be back.</p>
+<p><a class="into" href="../#/thundering-herd/2">See this step in 3D →</a></p>
+<section class="facts">
+<h3>In this model</h3>
+<h4>One query for what?</h4>
+<p>The scene has <strong>one cache</strong>, and the rule works there, so there is also one query.</p>
+<p><b>In a real system:</b> There are as many queries as <strong>copies of the rule</strong>. A library in the memory of the process gives one for each copy of the shop, so 4 copies send up to 4. That is <strong>often enough</strong>. A shared lock, for example in Redis, gives one for all copies if the others <strong>wait and look in the cache</strong>. They must not ask the database in turn. The lock must also <strong>expire by itself</strong>, because the process that holds it can die. A process may release <strong>only its own</strong> lock. In the Redis example (link below), <strong>all who waited</strong> ask the database when the limit passes. Let only one through. <strong>A guard in front of the application</strong> can keep the rule too: that is the next lesson.</p>
+</section>
+<section class="facts">
+<h3>In a real system</h3>
+<h4>You may already have it</h4>
+<p><strong>Varnish</strong> joins such requests by default, but a request with a <strong>cookie</strong> skips the cache by default. For a page that is the same for everyone, remove the cookie from the request. In <strong>nginx</strong> you have to switch on proxy_cache_lock, and it protects only a new entry. The settings for an entry that expired are in step 3.</p>
+<h4>How long the wait may be</h4>
+<p>Longer than a normal query. With the lock on, nginx has two limits, both <strong>5 s</strong> by default. The first (proxy_cache_lock_age) lets one next request through and stores its answer. The second (proxy_cache_lock_timeout) lets <strong>each request through that has waited 5 s itself</strong>, but does not store the answer. Set it clearly longer. A query that hangs still holds its place, so <strong>set a timeout in the database too</strong>.</p>
+<h4>How much it helps</h4>
+<p>Facebook reported the result for keys that were especially prone to herds. The peak was <strong>17,000</strong> queries a second without this rule and <strong>1,300</strong> with it.</p>
+</section>
+<section class="facts">
+<h3>Risk</h3>
+<h4>Not for private answers</h4>
+<p>A page with the data of one buyer <strong>must not reach the others</strong>. Mark it as private, and do not let such requests wait for each other. If they wait, they can go to the database <strong>one after another</strong>.</p>
+</section>
+<section class="facts">
+<h3>Links</h3>
+<ul><li><a href="https://rednafi.com/go/request-coalescing/">Request coalescing with Go singleflight</a> <small>Redowan Delowar</small></li><li><a href="https://redis.io/docs/latest/integrate/fusioncache/">FusionCache for C#/.NET</a> <small>Redis</small></li><li><a href="https://redis.io/docs/latest/develop/use-cases/cache-aside/java-lettuce/">Cache-aside with a lock (Java, Lettuce)</a> <small>Redis</small></li><li><a href="https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf">Scaling Memcache at Facebook</a> <small>USENIX NSDI, 2013 (PDF)</small></li></ul>
+</section>
+<details>
+<summary>Sources and quotes (4)</summary>
+<p>Request coalescing: the servers or an external cache make sure that only one request is out for a missing value.</p>
+<blockquote lang="en">To remedy this issue we use request coalescing, where the servers or external cache ensure that only one pending request is out for uncached resources.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies#:~:text=To%20remedy%20this%20issue%20we,is%20out%20for%20uncached%20resources.">Amazon Builders' Library: Caching challenges and strategies</a></cite></p>
+<p>Varnish joins concurrent requests for the same object by default, if it may be cached. One fetch runs, and the others wait for the result.</p>
+<blockquote lang="en">Concurrent backend requests for the same object are coalesced – only one fetch is executed at a time, and the other pending fetches wait for the result</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.varnish.org/docs/users-guide/increasing-your-hitrate/#:~:text=Concurrent%20backend%20requests%20for%20the,fetches%20wait%20for%20the%20result">Varnish: Achieving a high hitrate</a></cite></p>
+<p>In the Go library singleflight, the next callers wait for the first call and get the same results.</p>
+<blockquote lang="en">If a duplicate comes in, the duplicate caller waits for the original to complete and receives the same results.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/golang.org/x/sync/singleflight#:~:text=If%20a%20duplicate%20comes%20in%2C,and%20receives%20the%20same%20results.">Go: package singleflight</a></cite></p>
+<p>When the request that should fill the cache takes too long, nginx may let one more through (the setting proxy_cache_lock_age).</p>
+<blockquote lang="en">If the last request passed to the proxied server for populating a new cache element has not completed for the specified time, one more request may be passed to the proxied server.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#:~:text=If%20the%20last%20request%20passed,passed%20to%20the%20proxied%20server.">nginx: ngx_http_proxy_module</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Step 3/4 · Solution</p>
+<h2>The old list at once, the new one in the background</h2>
+<figure><a class="into" href="../#/thundering-herd/3"><picture><source media="(max-width: 560px)" srcset="../pictures/thundering-herd-3-en-narrow.webp" width="824" height="860"><img src="../pictures/thundering-herd-3-en.webp" width="1200" height="675" alt="3D scene: The old list at once, the new one in the background" loading="lazy"></picture></a><figcaption>The list from 12:00 is past its time, but buyers get it at once. The database computes a new one in the background, and nobody waits at the cache.</figcaption></figure>
+<p class="point">If an answer may be old for a moment, serve it at once and refresh it in the background. For how long depends on the data.</p>
+<p>A ranking from a moment ago harms nobody, so the cache does not have to throw the old list away at once. After its time it still serves this list, and one query for a new one goes to the database in the background. There is only one, because the rule of step 2 still works. This technique is stale-while-revalidate.</p>
+<p>But the old list may be served only for a limited time, here 10 s after it expires. If the new one is late, requests wait again. An empty cache, for example after a restart, does not even have an old list. Always check the last piece in the database before you sell it.</p>
+<p><a class="into" href="../#/thundering-herd/3">See this step in 3D →</a></p>
+<section class="facts">
+<h3>In this model</h3>
+<h4>How long the old list may be served</h4>
+<p>Here <strong>10 s</strong> after its time.</p>
+<p><b>In a real system:</b> Varnish also has 10 s by default. In <strong>nginx</strong> the header stale-while-revalidate gives this time, and you also have to switch on proxy_cache_background_update. Without it, the first buyer waits. When this time is over, nginx lets <strong>every request</strong> through, even with proxy_cache_lock. The setting proxy_cache_use_stale updating <strong>has no limit of age</strong>.</p>
+</section>
+<section class="facts">
+<h3>In a real system</h3>
+<h4>When the list is in Redis</h4>
+<p>Redis itself <strong>deletes a key</strong> when its time ends, so there would be no old list. The fix: the code of the shop stores the list with <strong>a longer time to live</strong> and its own, earlier time for a refresh. Amazon calls the earlier one the soft TTL and the longer one the hard TTL.</p>
+<h4>When the database returns an error</h4>
+<p><strong>Do not remove the old list</strong>: serve it until the hard TTL. In HTTP, the directive stale-if-error allows this. When there is no old list, <strong>keep the error itself for a short time</strong> (a negative cache). Otherwise each next request asks the failing database again.</p>
+<h4>What about a refresh before the time ends?</h4>
+<p><strong>A background process</strong> can do it. But you have to make sure that it runs, and it computes the list even when <strong>nobody looks at it</strong>. The requests can do it too: shortly before the time ends, each one <strong>draws by chance</strong> if it should refresh the list. Usually <strong>one or a few</strong> do. If all of them did, the herd would only come earlier.</p>
+</section>
+<section class="facts">
+<h3>Risk</h3>
+<h4>The last piece and the price</h4>
+<p>AWS suggests 5 minutes in the cache for product details and <strong>only 30 s for the stock count</strong>, removed at each purchase. At the order, the shop should check the last piece and the price <strong>in the database, not in the cache</strong>. Check and lower the count in <strong>one write with a condition</strong>. Otherwise two buyers can get the same piece.</p>
+<h4>Many keys expire together</h4>
+<p>Keys that are stored at the same moment <strong>with the same time to live</strong> expire together. <strong>A random part in that time</strong> helps. It does nothing for one popular key, which still expires once for everyone. After a restart of the cache, <strong>all keys are missing at once</strong>, so let the traffic in gradually until the cache fills.</p>
+</section>
+<section class="facts">
+<h3>Links</h3>
+<ul><li><a href="https://redis.io/docs/latest/commands/expire/">EXPIRE: how a key is deleted</a> <small>Redis</small></li><li><a href="https://www.varnish.org/docs/users-guide/vcl-grace/">Grace mode and keep</a> <small>Varnish</small></li><li><a href="https://blog.cloudflare.com/sometimes-i-cache/">Sometimes I cache</a> <small>Cloudflare</small></li></ul>
+</section>
+<details>
+<summary>Sources and quotes (5)</summary>
+<p>By default, Varnish serves the old response for 10 s after its time and fetches the new one in the background.</p>
+<blockquote lang="en">By setting a grace time for cached objects (default 10 seconds), you allow Varnish to serve stale content while waiting for coalesced fetches, which are run asynchronously while the stale response is sent to the client.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.varnish.org/docs/users-guide/increasing-your-hitrate/#:~:text=By%20setting%20a%20grace%20time,is%20sent%20to%20the%20client.">Varnish: Achieving a high hitrate</a></cite></p>
+<p>In the example of the RFC, a response is fresh for 600 s. For 30 s more, the cache may serve it stale while it checks for a new one.</p>
+<blockquote lang="en">indicates that it is fresh for 600 seconds, and it may continue to be served stale for up to an additional 30 seconds while an asynchronous validation is attempted.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.rfc-editor.org/rfc/rfc5861.txt#:~:text=indicates%20that%20it%20is%20fresh,an%20asynchronous%20validation%20is%20attempted.">RFC 5861: HTTP Cache-Control Extensions for Stale Content</a></cite></p>
+<p>When this time ends with no new response, the next request waits as usual.</p>
+<blockquote lang="en">function will cease to operate, and the cached response will be &#34;truly&#34; stale (i.e., the next request will block and be handled normally).</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.rfc-editor.org/rfc/rfc5861.txt#:~:text=function%20will%20cease%20to%20operate%2C,block%20and%20be%20handled%20normally).">RFC 5861: HTTP Cache-Control Extensions for Stale Content</a></cite></p>
+<p>A server that has just joined with an empty local cache can cause a herd too.</p>
+<blockquote lang="en">This can also occur when a server comes up and joins the fleet with an empty local cache.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies#:~:text=This%20can%20also%20occur%20when,with%20an%20empty%20local%20cache.">Amazon Builders' Library: Caching challenges and strategies</a></cite></p>
+<p>An old stock count can make a shop sell more than it has. So AWS recommends a very short time to live for it, and removing the entry at each purchase.</p>
+<blockquote lang="en">Stale inventory can cause overselling. Very short TTL ensures counts refresh frequently. Explicit invalidation on purchase for immediate accuracy.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/ecommerce-caching-valkey.html#:~:text=Stale%20inventory%20can%20cause%20overselling.,on%20purchase%20for%20immediate%20accuracy.">AWS: Amazon ElastiCache for e-commerce applications</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Step 4/4 · Solution</p>
+<h2>When each one asks for something different, spread the returns in time</h2>
+<figure><a class="into" href="../#/thundering-herd/4"><picture><source media="(max-width: 560px)" srcset="../pictures/thundering-herd-4-en-narrow.webp" width="824" height="860"><img src="../pictures/thundering-herd-4-en.webp" width="1200" height="675" alt="3D scene: When each one asks for something different, spread the returns in time" loading="lazy"></picture></a><figcaption>Each app waits a different, random time, so a new order goes straight in. With equal waits it stood 2.2 s behind four requests.</figcaption></figure>
+<p class="point">When everyone needs the same answer, let one ask. When each one needs its own, spread the returns in time.</p>
+<p>A thundering herd also happens with no cache. Four apps follow the status of an order, each a different one, so one answer is not enough for all. The database restarts, and they all get an error at once. When each waits the same time, they come back in one wave, and a new order stands behind them.</p>
+<p>A wait that only grows after each failure (exponential backoff) just moves this wave if everyone waits the same time. A random extra helps, called jitter: the requests then come one after another. The spread must be clearly longer than the work. Here the database serves the wave in 3 s, and the spread is 5 s.</p>
+<p><a class="into" href="../#/thundering-herd/4">See this step in 3D →</a></p>
+<section class="facts">
+<h3>In this model</h3>
+<h4>The numbers of this scene</h4>
+<p>We chose this draw because it is easy to read. In other draws, the order waited over a second about <strong>once in 30</strong>.</p>
+<dl><div><dt>Equal wait</dt><dd>2 s</dd></div><div><dt>Random extra</dt><dd>0 to 5 s</dd></div><div><dt>Request for a status</dt><dd>1.5 s</dd></div><div><dt>Restart of the database</dt><dd>1.4 s</dd></div></dl>
+<h4>Who really asks the database</h4>
+<p>In the scene, an app asks the database directly and always waits for the answer.</p>
+<p><b>In a real system:</b> An app connects to <strong>the server of the shop</strong>, and that server asks the database. An app can also give up and <strong>ask again</strong>. The database then often still runs the old query, so the wave comes back larger.</p>
+</section>
+<section class="facts">
+<h3>In a real system</h3>
+<h4>Does your library randomise the wait</h4>
+<p>The WebSocket standard calls a random <strong>0 to 5 s</strong> a reasonable first wait. Each next one should be longer, <strong>up to a set limit</strong>, and still random. The JavaScript client of SignalR, with reconnecting switched on, waits <strong>the same for everyone</strong> by default: 0, 2, 10 and 30 s, with no random part. After the fourth failed try it stops.</p>
+<h4>An early use of the name</h4>
+<p>In 1992, Unix engineers used it when <strong>all</strong> waiting processes woke up, although only <strong>one</strong> could get the work. Google also uses the name for jobs that many teams schedule for midnight.</p>
+</section>
+<section class="facts">
+<h3>Risk</h3>
+<h4>Jitter does not reduce the work</h4>
+<p>With <strong>100 apps</strong> the work would take 75 s here, so a spread of 5 s would not be enough. In a long overload, random waits only put the work off. Then you have to <strong>limit the entry</strong> and raise the limit in small steps.</p>
+</section>
+<section class="facts">
+<h3>Links</h3>
+<ul><li><a href="https://brooker.co.za/blog/2022/08/11/backoff.html">What is Backoff For?</a> <small>Marc Brooker</small></li><li><a href="https://www.rfc-editor.org/rfc/rfc6455.txt">The WebSocket Protocol, 7.2.3</a> <small>RFC 6455</small></li><li><a href="https://learn.microsoft.com/en-us/aspnet/core/signalr/javascript-client">SignalR JavaScript client</a> <small>Microsoft</small></li><li><a href="https://discmaster.textfiles.com/view/30665/NN_1992_18.iso/spool/comp/unix/programm/4308">Re: SVR4 semaphore overhead???</a> <small>Usenet, 1992</small></li><li><a href="https://sre.google/sre-book/distributed-periodic-scheduling/">Distributed Periodic Scheduling with Cron Service</a> <small>Google SRE Book</small></li></ul>
+</section>
+<details>
+<summary>Sources and quotes (3)</summary>
+<p>In September 2025 Cloudflare restarted a service, and the dashboards of all users began to authenticate again at once. The API became unstable again.</p>
+<blockquote lang="en">When we restarted the Tenant Service, everyone’s dashboard began to re-authenticate with the API. This caused the API to become unstable again causing issues with everyone’s dashboard. This pattern is a common one often referred to as a Thundering Herd.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://blog.cloudflare.com/deep-dive-into-cloudflares-sept-12-dashboard-and-api-outage/#:~:text=When%20we%20restarted%20the%20Tenant,to%20as%20a%20Thundering%20Herd.">Cloudflare: A deep dive into the September 12, 2025 outage</a></cite></p>
+<p>An answer for one user cannot serve the rest: each waiting request must go on by itself.</p>
+<blockquote lang="en">each of the queued requests must then be sent to the backend independently.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/#:~:text=each%20of%20the%20queued%20requests,sent%20to%20the%20backend%20independently.">Fastly: Request collapsing</a></cite></p>
+<p>Calls that wait the same time come back together and overload the service again. Jitter adds a random part and spreads them in time.</p>
+<blockquote lang="en">If all the failed calls back off to the same time, they cause contention or overload again when they are retried. Our solution is jitter. Jitter adds some amount of randomness to the backoff to spread the retries around in time.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter#:~:text=If%20all%20the%20failed%20calls,the%20retries%20around%20in%20time.">Amazon Builders' Library: Timeouts, retries, and backoff with jitter</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Lab</p>
+<h2>What helps with a herd?</h2>
+<p>Choose a test, then try its settings one by one. Inside a test the traffic is always the same, so only the setting makes the difference. Pause, then choose a setting, and you see its result at once.</p>
+<p><a class="into open" href="../#/thundering-herd/lab">Open the lab in 3D</a></p>
+</section>
+<section>
+<h2>Sources</h2>
+<ol lang="en"><li><a href="https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/">Fastly: Request collapsing</a></li><li><a href="https://aws.amazon.com/caching/best-practices/">AWS: Caching Best Practices</a></li><li><a href="https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies">Amazon Builders' Library: Caching challenges and strategies</a></li><li><a href="https://www.varnish.org/docs/users-guide/increasing-your-hitrate/">Varnish: Achieving a high hitrate</a></li><li><a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html">nginx: ngx_http_proxy_module</a></li><li><a href="https://pkg.go.dev/golang.org/x/sync/singleflight">Go: package singleflight</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc5861.txt">RFC 5861: HTTP Cache-Control Extensions for Stale Content</a></li><li><a href="https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/ecommerce-caching-valkey.html">AWS: Amazon ElastiCache for e-commerce applications</a></li><li><a href="https://blog.cloudflare.com/deep-dive-into-cloudflares-sept-12-dashboard-and-api-outage/">Cloudflare: A deep dive into the September 12, 2025 outage</a></li><li><a href="https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter">Amazon Builders' Library: Timeouts, retries, and backoff with jitter</a></li></ol>
+<p class="quiet">Checked 26 Dec 2026</p>
+</section>
+</main>
+<footer>
+<nav aria-labelledby="all"><h2 id="all">All lessons</h2><ul><li><a href="../load-balancing/" data-lesson="load-balancing"><span class="emblem" data-lesson="load-balancing" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12h20M2 12h5c4.5 0 4-7 9-7h6M7 12c4.5 0 4 7 9 7h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Load balancing</b><small>How one address spreads traffic over a pool of servers and routes around the ones that fail.</small></span></a></li><li><a href="../circuit-breaker/" data-lesson="circuit-breaker"><span class="emblem" data-lesson="circuit-breaker" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 1.5 5 13.5h5.5L9 22.5l10-13h-6z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></span><span><b>Circuit breaker</b><small>How a service stops waiting for a silent supplier, and how it finds out that the supplier is back.</small></span></a></li><li><a href="../thundering-herd/" aria-current="page" data-lesson="thundering-herd"><span class="emblem" data-lesson="thundering-herd" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1v5.5M12 23v-5.5M1 12h5.5M23 12h-5.5M9.4 4.3 12 7l2.6-2.7M9.4 19.7 12 17l2.6 2.7M4.3 9.4 7 12l-2.7 2.6M19.7 9.4 17 12l2.7 2.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg></span><span><b>The thundering herd problem</b><small>How one expired list starts the same query many times, and why clients should not return all at once.</small></span></a></li><li><a href="../guard/" data-lesson="guard"><span class="emblem" data-lesson="guard" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21V4.5a1.5 1.5 0 0 1 3 0V21z" fill="currentColor"/><path d="M6 7.5h16v5H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12.5 3-5h3l-3 5zM15.5 12.5l3-5h3l-3 5z" fill="currentColor"/></svg></span><span><b>A guard in front of the application</b><small>How to stop a thundering herd in front of an application that you cannot change, with Anicetus as the example.</small></span></a></li><li><a href="../transactional-outbox/" data-lesson="transactional-outbox"><span class="emblem" data-lesson="transactional-outbox" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="0.1 3.1"/><path fill-rule="evenodd" d="M4.5 4.5h15v15h-15zM7 8v8h10V8z" fill="currentColor"/><path d="m8.3 9.8 3.7 2.9 3.7-2.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Transactional outbox</b><small>How to save data and send a message when the database and the broker share no transaction.</small></span></a></li></ul></nav>
+<p class="quiet">By <a href="https://pawlobanano.github.io">Paweł Banach</a></p>
+</footer>
+</body>
+</html>

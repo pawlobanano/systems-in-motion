@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="pl" data-theme="dark" data-lesson="circuit-breaker">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wzorzec circuit breaker krok po kroku · Systems in Motion</title>
+<meta name="description" content="Jak serwis przestaje czekać na milczącego dostawcę i jak sprawdza, czy ten już wrócił. 4 kroki, laboratorium, źródła.">
+<meta name="author" content="Paweł Banach">
+<meta name="theme-color" content="#080602">
+<link rel="canonical" href="https://pawlobanano.github.io/systems-in-motion/circuit-breaker/pl/">
+<link rel="alternate" hreflang="en" href="https://pawlobanano.github.io/systems-in-motion/circuit-breaker/">
+<link rel="alternate" hreflang="pl" href="https://pawlobanano.github.io/systems-in-motion/circuit-breaker/pl/">
+<link rel="alternate" hreflang="x-default" href="https://pawlobanano.github.io/systems-in-motion/circuit-breaker/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Systems in Motion">
+<meta property="og:title" content="Wzorzec circuit breaker krok po kroku · Systems in Motion">
+<meta property="og:description" content="Jak serwis przestaje czekać na milczącego dostawcę i jak sprawdza, czy ten już wrócił. 4 kroki, laboratorium, źródła.">
+<meta property="og:url" content="https://pawlobanano.github.io/systems-in-motion/circuit-breaker/pl/">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://pawlobanano.github.io/systems-in-motion/pictures/circuit-breaker-pl.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Scena 3D: Circuit breaker. Otwarty circuit breaker odmawia od razu">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../hues.css">
+<style>
+@font-face {
+  font-family: "Geist";
+  src: url(../../fonts/geist-latin-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist";
+  src: url(../../fonts/geist-latin-ext-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+:root {
+  --text: #f2f4fa;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --text: #15181d;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 400 17px/1.65 "Geist", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+header,
+main,
+footer {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+header a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  color: var(--quiet);
+  text-decoration: none;
+}
+
+header .brand {
+  color: inherit;
+  font-weight: 600;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1 {
+  margin: 18px 0 12px;
+  font-size: clamp(34px, 7vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  margin: 0 0 18px;
+  font-size: clamp(25px, 5vw, 32px);
+}
+
+h3 {
+  margin: 0 0 14px;
+  color: var(--word);
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+h4 {
+  margin: 18px 0 4px;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0 0 16px;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--word);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  border-radius: 6px;
+  outline: 2px solid var(--word);
+  outline-offset: 3px;
+}
+
+main {
+  padding-top: 40px;
+}
+
+section {
+  margin-top: 72px;
+}
+
+.emblem {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1.5px var(--rim);
+  color: var(--on-fill);
+}
+
+.emblem svg {
+  width: 26px;
+  height: 26px;
+}
+
+.lead {
+  max-width: 34em;
+  font-size: 21px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+.start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin: 26px 0 22px;
+}
+
+.open {
+  display: inline-block;
+  padding: 11px 22px;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--on-fill);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.quiet,
+.start span,
+figcaption {
+  color: var(--quiet);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.place {
+  margin: 0 0 8px;
+  color: var(--word);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+figure {
+  margin: 0 0 22px;
+}
+
+figure a {
+  display: block;
+}
+
+img {
+  display: block;
+}
+
+figure img {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+
+figcaption {
+  margin-top: 10px;
+}
+
+.point {
+  padding: 16px 18px;
+  border: 1px solid var(--hem);
+  border-radius: 16px;
+  background: var(--tint);
+  font-weight: 500;
+}
+
+.facts {
+  margin: 26px 0;
+  padding-left: 18px;
+  border-left: 2px solid var(--hem);
+}
+
+.facts :is(p, ul, dl) {
+  margin: 0;
+  font-size: 16px;
+}
+
+.facts p + p {
+  margin-top: 8px;
+}
+
+.facts dl {
+  margin-top: 6px;
+}
+
+.facts dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin: 6px 0;
+}
+
+dt {
+  color: var(--quiet);
+}
+
+dd {
+  margin: 0;
+}
+
+.facts small {
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+ul,
+ol {
+  padding-left: 22px;
+}
+
+li {
+  margin: 6px 0;
+}
+
+details {
+  margin-top: 26px;
+  border-block: 1px solid var(--hem);
+}
+
+summary {
+  padding: 12px 0;
+  color: var(--word);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+details p {
+  margin: 14px 0 6px;
+}
+
+blockquote,
+.cite {
+  margin: 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--hem);
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+.cite {
+  margin-bottom: 22px;
+  padding-top: 4px;
+}
+
+cite {
+  font-style: normal;
+}
+
+footer {
+  padding-top: 72px;
+  padding-bottom: 48px;
+}
+
+nav ul {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 40px;
+  padding: 0;
+  list-style: none;
+}
+
+nav li {
+  margin: 0;
+}
+
+nav li a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--hem);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--text);
+  text-decoration: none;
+}
+
+nav li a[aria-current] {
+  background: var(--tint);
+}
+
+nav .emblem {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+
+nav .emblem svg {
+  width: 22px;
+  height: 22px;
+}
+
+nav span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+nav b {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+nav small {
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+@media (hover: hover) {
+  nav li a:hover {
+    background: var(--tint);
+  }
+
+  .open:hover {
+    filter: brightness(1.08);
+  }
+}
+
+@media (max-width: 560px) {
+  main {
+    padding-top: 24px;
+  }
+
+  section {
+    margin-top: 60px;
+  }
+
+  figure {
+    margin-inline: -12px;
+  }
+
+  figcaption {
+    padding: 0 12px;
+  }
+}
+</style>
+<script>
+{
+  const root = document.documentElement;
+  let saved = "";
+  try {
+    saved = localStorage.getItem("sim:theme");
+  } catch {}
+  const light = matchMedia("(prefers-color-scheme: light)").matches;
+  root.dataset.theme = saved === "light" || (saved === "system" && light) ? "light" : "dark";
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue("--page");
+  const keep = ({ target }) => {
+    if (!target.closest(".into")) return;
+    try {
+      localStorage.setItem("sim:lang", root.lang);
+    } catch {}
+  };
+  for (const press of ["click", "auxclick"]) addEventListener(press, keep, true);
+}
+</script>
+</head>
+<body>
+<header><a class="into brand" href="../../"><img src="../../favicon.svg" alt="" width="22" height="22">Systems in Motion</a><a href="../../circuit-breaker/" lang="en" hreflang="en">English</a></header>
+<main>
+<span class="emblem" data-lesson="circuit-breaker" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 1.5 5 13.5h5.5L9 22.5l10-13h-6z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></span>
+<h1>Circuit breaker</h1>
+<p class="lead">Jak serwis przestaje czekać na milczącego dostawcę i jak sprawdza, czy ten już wrócił.</p>
+<p class="start"><a class="into open" href="../../#/circuit-breaker/1">Otwórz lekcję w 3D</a><span>4 kroki · laboratorium · 13 min</span></p>
+<p class="quiet">Ta strona to tekst interaktywnej lekcji. W 3D system działa, czas można cofnąć, a w laboratorium zmieniasz ustawienia. Model jest uproszczony, a jego liczby to tylko przykłady.</p>
+<section>
+<p class="place">Krok 1/4 · Problem</p>
+<h2>Milczący przewoźnik blokuje też pytania o status</h2>
+<figure><a class="into" href="../../#/circuit-breaker/1"><picture><source media="(max-width: 560px)" srcset="../../pictures/circuit-breaker-1-pl-narrow.webp" width="824" height="860"><img src="../../pictures/circuit-breaker-1-pl.webp" width="1200" height="675" alt="Scena 3D: Milczący przewoźnik blokuje też pytania o status"></picture></a><figcaption>Dwa pytania o cenę czekają na milczącego przewoźnika i zajmują oba miejsca. Pytanie o status stoi przed serwisem, choć przewoźnika nie potrzebuje.</figcaption></figure>
+<p class="point">Wywołanie bez odpowiedzi trzyma miejsce do timeoutu. Gdy miejsc zabraknie, czekają nawet żądania bez udziału przewoźnika.</p>
+<p>Kupujący pyta serwis zamówień o cenę dostawy albo o status zamówienia. Status jest w bazie serwisu, a cenę zna tylko przewoźnik, czyli zewnętrzna firma. Każde żądanie zajmuje w serwisie miejsce: wątek, połączenie albo pamięć. Oddaje je dopiero z odpowiedzią.</p>
+<p>Gdy przewoźnik szybko zwraca błąd, miejsce zaraz się zwalnia. Gdy milczy, wywołanie czeka aż do timeoutu. Kiedy takich wywołań zbierze się tyle, ile jest miejsc, czeka także pytanie o status. Po timeoucie kod serwisu podaje stawkę zapasową, czyli stałą cenę z ustawień sklepu.</p>
+<p><a class="into" href="../../#/circuit-breaker/1">Zobacz ten krok w 3D →</a></p>
+<section class="facts">
+<h3>W tym modelu</h3>
+<h4>Liczby tej sceny</h4>
+<p>Liczby są małe, żeby dało się śledzić każde żądanie. <strong>Trzecie miejsce</strong> albo <strong>timeout 3 s</strong> wystarczyłyby, żeby żaden status tu nie czekał.</p>
+<dl><div><dt>Miejsca</dt><dd>2</dd></div><div><dt>Timeout</dt><dd>5 s</dd></div><div><dt>Odpowiedź przewoźnika</dt><dd>1 s</dd></div><div><dt>Status liczymy jako „czekał”</dt><dd>po 1 s przed serwisem</dd></div></dl>
+<h4>Dwie ceny na metkach</h4>
+<p><strong>14</strong> od przewoźnika i <strong>20</strong> z ustawień sklepu to liczby wymyślone dla tej sceny.</p>
+<p><b>W prawdziwym systemie:</b> Shopify też pokazuje <strong>stawki zapasowe</strong>, gdy wszystkie ceny od przewoźników zawiodą z powodu problemu technicznego i nie ma innej stawki.</p>
+</section>
+<section class="facts">
+<h3>W prawdziwym systemie</h3>
+<h4>Ile miejsc jest zajętych</h4>
+<p>Średnio tyle, ile wynosi <strong>liczba żądań na sekundę razy czas odpowiedzi</strong>. W przykładzie Google 1000 żądań na sekundę po 100 ms zajmuje 100 z 1000 wątków. Gdy 5% z nich wisi przez 100 s, serwis obsłuży już tylko 19,6% żądań.</p>
+<h4>Najpierw krótszy timeout</h4>
+<p>To dobry pierwszy krok, także w przykładzie Google, i <strong>przy małym ruchu może wystarczyć</strong>. Timeout musi jednak być dłuższy niż zwykła odpowiedź. Przy dużym ruchu nawet krótkie czekanie potrafi zająć wszystkie miejsca.</p>
+</section>
+<section class="facts">
+<h3>Linki</h3>
+<ul><li><a href="https://sre.google/sre-book/addressing-cascading-failures/">Addressing Cascading Failures</a> <small>Google SRE Book</small></li><li><a href="https://sirupsen.com/napkin/problem-11-circuit-breakers">Napkin Math: Circuit Breakers</a> <small>Simon Hørup Eskildsen</small></li><li><a href="https://help.shopify.com/en/manual/fulfillment/setup/shipping-rates/backup-rates">How backup shipping rates work</a> <small>Shopify</small></li></ul>
+</section>
+<details>
+<summary>Źródła i cytaty (3)</summary>
+<p>Żądanie, które czeka, może trzymać pamięć, wątek albo połączenie. Gdy ich zabraknie, zawodzą też niepowiązane części systemu, które ich potrzebują.</p>
+<blockquote lang="en">These blocked requests might hold critical system resources, such as memory, threads, and database connections. This problem can exhaust resources, which might fail other unrelated parts of the system that need to use the same resources.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker#:~:text=These%20blocked%20requests%20might%20hold,to%20use%20the%20same%20resources.">Microsoft Azure Architecture Center: Circuit Breaker pattern</a></cite></p>
+<p>Usługa, która nie działa, zwykle szybko zwraca błąd. Powolna jest gorsza: wątek czeka aż do timeoutu.</p>
+<blockquote lang="en">When services are down they typically fail fast with errors like ECONNREFUSED and ECONNRESET which can be rescued in code. However, slow resources fail slowly. The thread serving the request blocks until it hits the timeout for the slow resource.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://github.com/Shopify/semian#:~:text=When%20services%20are%20down%20they,timeout%20for%20the%20slow%20resource.">Shopify: Semian README</a></cite></p>
+<p>Gdy wielu czeka na dostawcę, który nie odpowiada, może zabraknąć zasobów, a awaria przenosi się na kolejne systemy.</p>
+<blockquote lang="en">What's worse if you have many callers on a unresponsive supplier, then you can run out of critical resources leading to cascading failures across multiple systems.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://martinfowler.com/bliki/CircuitBreaker.html#:~:text=What's%20worse%20if%20you%20have,cascading%20failures%20across%20multiple%20systems.">Martin Fowler: Circuit Breaker</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Krok 2/4 · Rozwiązanie</p>
+<h2>Otwarty circuit breaker odmawia od razu</h2>
+<figure><a class="into" href="../../#/circuit-breaker/2"><picture><source media="(max-width: 560px)" srcset="../../pictures/circuit-breaker-2-pl-narrow.webp" width="824" height="860"><img src="../../pictures/circuit-breaker-2-pl.webp" width="1200" height="675" alt="Scena 3D: Otwarty circuit breaker odmawia od razu" loading="lazy"></picture></a><figcaption>Połowa ostatnich wyników to błędy, więc breaker jest otwarty. Nowe pytanie o cenę od razu dostaje odmowę, a starsze dalej czeka na swój timeout.</figcaption></figure>
+<p class="point">Gdy wyników jest dość, a udział błędów osiągnie próg, breaker się otwiera. Nowe wywołania od razu dostają błąd.</p>
+<p>Circuit breaker to kod w serwisie zamówień, przez który przechodzi każde wywołanie do przewoźnika. Zamknięty (closed) przepuszcza je jak zamknięty styk w obwodzie elektrycznym. Wynik zna dopiero wtedy, gdy wywołanie się skończy, dlatego samo wywołanie musi mieć timeout.</p>
+<p>Breaker patrzy tylko na ostatnie wyniki. Gdy jest ich dość, a udział błędów osiągnie próg, tutaj połowę, breaker się otwiera (open). Nowe wywołanie nie idzie wtedy do przewoźnika, tylko od razu kończy się błędem (fail fast). Kod serwisu wokół breakera zamienia ten błąd na stawkę zapasową (fallback).</p>
+<p><a class="into" href="../../#/circuit-breaker/2">Zobacz ten krok w 3D →</a></p>
+<section class="facts">
+<h3>W tym modelu</h3>
+<h4>Reguła tej sceny</h4>
+<p>Liczą się <strong>4 ostatnie wyniki</strong>, a breaker decyduje dopiero wtedy, gdy ma wszystkie cztery. Otwiera się przy <strong>50% błędów</strong> i odmawia przez <strong>6 s</strong>.</p>
+<p><b>W prawdziwym systemie:</b> Resilience4j domyślnie otwiera się przy 50% błędów w <strong>100 ostatnich wywołaniach</strong>, a przerwa trwa 60 s. Polly (.NET) domyślnie otwiera się przy 10% błędów w <strong>30 s</strong>, a przerwa trwa 5 s.</p>
+<h4>Co liczy się jako błąd</h4>
+<p>Tutaj liczy się <strong>timeout</strong> (✕). Stare wywołanie, które kończy się przy otwartym breakerze, <strong>niczego już nie zmienia</strong>. Odmowa (−) się nie liczy, bo wywołania nie było. Odmowa trwa tu 0,6 s, żeby było ją widać.</p>
+<p><b>W prawdziwym systemie:</b> Liczy się też błąd serwera. Standardowy handler HTTP w .NET liczy <strong>500 i wyższe, 408 i 429</strong>. Poprawne „nie”, na przykład „paczka jest za ciężka”, to zwykła odpowiedź i <strong>nie powinno otwierać</strong> breakera. Resilience4j domyślnie liczy <strong>każdy wyjątek</strong>, więc takie odpowiedzi trzeba wykluczyć w ustawieniach.</p>
+</section>
+<section class="facts">
+<h3>W prawdziwym systemie</h3>
+<h4>Kolejność: retry, breaker, timeout</h4>
+<p>Tak, od zewnątrz do środka, układają je .NET i Resilience4j. Timeout stoi <strong>pod breakerem</strong>, bo inaczej breaker może go nie policzyć. Musi też <strong>naprawdę przerwać wywołanie</strong>, na przykład w kliencie HTTP. <strong>Każde ponowienie to osobne wywołanie</strong> w wynikach i dodatkowy ruch u dostawcy, więc przy otwartym breakerze retry powinien przestać. Żądanie zajmuje miejsce przez <strong>wszystkie próby i przerwy między nimi</strong>, więc ogranicz też łączny czas: standardowy handler HTTP w .NET daje domyślnie 30 s. Ponawiaj tylko to, <strong>co wolno powtórzyć</strong>. Ten sam handler domyślnie ponawia także POST: wyłącz to tam, gdzie powtórka szkodzi.</p>
+</section>
+<section class="facts">
+<h3>Ryzyko</h3>
+<h4>Przy małym ruchu breaker może się nie otworzyć</h4>
+<p>Obie biblioteki potrzebują domyślnie <strong>co najmniej 100 wywołań</strong>, a Polly w ciągu 30 s. Kopia serwisu, która razem z ponowieniami wysyła stale 3 wywołania na sekundę, zbiera ich w tym czasie tylko 90, więc breaker z Polly <strong>się nie otworzy</strong>. Ten z Resilience4j zacznie oceniać wyniki dopiero po około 33 s. Przy małym ruchu zmniejsz to minimum.</p>
+<h4>Zamknięty breaker nie chroni miejsc</h4>
+<p>Breaker nie otworzy się, gdy dostawca odpowiada <strong>wolno, ale przed timeoutem</strong>. Nie otworzy go też mała część wiszących wywołań: 5% z przykładu Google to mniej niż próg 50%. Resilience4j ma osobny próg powolnych wywołań, ale domyślnie liczy dopiero te ponad 60 s. Liczbę jednoczesnych wywołań ogranicza inny wzorzec, <strong>bulkhead</strong>: pokazuje go test „Zwłoka” w laboratorium.</p>
+<h4>Odpowiedź zastępcza ma granice</h4>
+<p>Gdy breaker jest otwarty, nikt nie pyta przewoźnika. Serwis powinien <strong>sam sprawdzić</strong> wagę i kraj, zanim poda stawkę zapasową. Płatności nie da się tak zastąpić. Można ją odłożyć <strong>do kolejki</strong> tylko wtedy, gdy już pierwsze wywołanie dostało odmowę (−). Po choćby jednym timeoucie (✕) <strong>nie wiadomo, czy karta została obciążona</strong>. Sprawdź to albo, jeśli dostawca obsługuje <strong>idempotency key</strong>, ponów płatność z tym samym kluczem.</p>
+</section>
+<section class="facts">
+<h3>Linki</h3>
+<ul><li><a href="https://resilience4j.readme.io/docs/circuitbreaker">CircuitBreaker</a> <small>Resilience4j</small></li><li><a href="https://www.pollydocs.org/strategies/circuit-breaker.html">Circuit breaker resilience strategy</a> <small>Polly</small></li><li><a href="https://learn.microsoft.com/en-us/dotnet/core/resilience/http-resilience">Build resilient HTTP apps</a> <small>Microsoft</small></li></ul>
+</section>
+<details>
+<summary>Źródła i cytaty (6)</summary>
+<p>Breaker owija chronione wywołanie i liczy błędy. Gdy dojdą do progu, otwiera się, a kolejne wywołania dostają błąd i nie trafiają do dostawcy.</p>
+<blockquote lang="en">You wrap a protected function call in a circuit breaker object, which monitors for failures. Once the failures reach a certain threshold, the circuit breaker trips, and all further calls to the circuit breaker return with an error, without the protected call being made at all.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://martinfowler.com/bliki/CircuitBreaker.html#:~:text=You%20wrap%20a%20protected%20function,call%20being%20made%20at%20all.">Martin Fowler: Circuit Breaker</a></cite></p>
+<p>Breaker może wykryć timeout i policzyć go jako błąd. Gdy timeoutów jest za dużo, obwód się otwiera.</p>
+<blockquote lang="en">If the payment service times out, the circuit breaker can detect the timeout and track the failure. If the timeouts exceed a specified threshold, the application opens the circuit.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.html#:~:text=If%20the%20payment%20service%20times,the%20application%20opens%20the%20circuit.">AWS Prescriptive Guidance: Circuit breaker pattern</a></cite></p>
+<p>Resilience4j patrzy tylko na ostatnie wyniki: N ostatnich wywołań albo wywołania z ostatnich N sekund.</p>
+<blockquote lang="en">The count-based sliding window aggregrates the outcome of the last N calls. The time-based sliding window aggregrates the outcome of the calls of the last N seconds.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://resilience4j.readme.io/docs/circuitbreaker#:~:text=The%20count%2Dbased%20sliding%20window%20aggregrates,of%20the%20last%20N%20seconds.">Resilience4j: CircuitBreaker</a></cite></p>
+<p>Resilience4j liczy udział błędów dopiero wtedy, gdy ma ustaloną najmniejszą liczbę wywołań.</p>
+<blockquote lang="en">Configures the minimum number of calls which are required (per sliding window period) before the CircuitBreaker can calculate the error rate or slow call rate.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://resilience4j.readme.io/docs/circuitbreaker#:~:text=Configures%20the%20minimum%20number%20of,rate%20or%20slow%20call%20rate.">Resilience4j: CircuitBreaker</a></cite></p>
+<p>Breaker otwiera się, gdy udział błędów jest równy progowi albo większy. W Resilience4j próg to domyślnie 50%.</p>
+<blockquote lang="en">When the failure rate is equal or greater than the threshold the CircuitBreaker transitions to open and starts short-circuiting calls.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://resilience4j.readme.io/docs/circuitbreaker#:~:text=When%20the%20failure%20rate%20is,open%20and%20starts%20short%2Dcircuiting%20calls.">Resilience4j: CircuitBreaker</a></cite></p>
+<p>Sam breaker nie wystarcza: kod, który go używa, musi zdecydować, co zrobić z jego błędem.</p>
+<blockquote lang="en">Breakers on their own are valuable, but clients using them need to react to breaker failures.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://martinfowler.com/bliki/CircuitBreaker.html#:~:text=Breakers%20on%20their%20own%20are,to%20react%20to%20breaker%20failures.">Martin Fowler: Circuit Breaker</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Krok 3/4 · Rozwiązanie</p>
+<h2>Jedno prawdziwe żądanie sprawdza przewoźnika</h2>
+<figure><a class="into" href="../../#/circuit-breaker/3"><picture><source media="(max-width: 560px)" srcset="../../pictures/circuit-breaker-3-pl-narrow.webp" width="824" height="860"><img src="../../pictures/circuit-breaker-3-pl.webp" width="1200" height="675" alt="Scena 3D: Jedno prawdziwe żądanie sprawdza przewoźnika" loading="lazy"></picture></a><figcaption>Przewoźnik już działa, ale breaker jeszcze o tym nie wie. Pytanie o cenę dostaje odmowę, a potem stawkę zapasową.</figcaption></figure>
+<p class="point">Po przerwie breaker przepuszcza na próbę prawdziwe żądania, tutaj jedno. Udana próba go zamyka, a nieudana znów otwiera.</p>
+<p>Otwarty breaker odmawia przez ustaloną przerwę, ale jej koniec jeszcze go nie zamyka. Następne pytanie o cenę idzie do przewoźnika jako próba: to stan half-open. Próbą jest żądanie prawdziwego kupującego. Gdy przewoźnik nadal milczy, ten kupujący czeka cały timeout, a pozostali od razu dostają stawkę zapasową.</p>
+<p>Tutaj decyduje jedna próba: nieudana otwiera breaker na kolejną przerwę, a udana go zamyka. Breaker nie naprawia przewoźnika, tylko wysyła mu mniej wywołań. O jego powrocie dowiaduje się dopiero z następnej próby. Do tego czasu sklep niepotrzebnie podaje stawkę zapasową.</p>
+<p><a class="into" href="../../#/circuit-breaker/3">Zobacz ten krok w 3D →</a></p>
+<section class="facts">
+<h3>W tym modelu</h3>
+<h4>Decyduje jedna próba</h4>
+<p>Tu breaker przepuszcza <strong>jedną</strong> próbę, tak jak Polly.</p>
+<p><b>W prawdziwym systemie:</b> Resilience4j domyślnie przepuszcza <strong>10 prób</strong> i liczy udział nieudanych. W bibliotece Semian próba może mieć <strong>krótszy timeout</strong> niż zwykłe wywołania. Gdy próba zawiedzie, kupujący czeka wtedy krócej.</p>
+<h4>Próbę zaczyna następne żądanie</h4>
+<p>Zegar jest pusty, a styk stoi, <strong>dopóki nikt nie zapyta o cenę</strong>. Tak działają Resilience4j i Polly.</p>
+<p><b>W prawdziwym systemie:</b> We wzorcu Microsoftu i w bibliotece opossum stan zmienia <strong>zegar</strong>, bez żadnego żądania.</p>
+</section>
+<section class="facts">
+<h3>W prawdziwym systemie</h3>
+<h4>Pozostali w czasie próby</h4>
+<p>Tu od razu dostają odmowę, jak w Resilience4j. <strong>Semian</strong> przepuszcza w tym stanie także inne żądania.</p>
+<h4>Dlaczego nie wszyscy naraz</h4>
+<p>Kilka prób <strong>chroni przewoźnika, który dopiero wraca</strong>: nie dostaje od razu całego ruchu.</p>
+</section>
+<section class="facts">
+<h3>Ryzyko</h3>
+<h4>Udana próba może mylić</h4>
+<p>Gdy zawodzi 90% wywołań, jedna próba ma <strong>10% szans</strong> zamknąć breaker za wcześnie. Taki breaker często się przełącza. Pomaga wymóg kilku udanych prób z rzędu.</p>
+</section>
+<section class="facts">
+<h3>Linki</h3>
+<ul><li><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker">Circuit Breaker pattern</a> <small>Microsoft</small></li><li><a href="https://shopify.engineering/circuit-breaker-misconfigured">Your Circuit Breaker is Misconfigured</a> <small>Shopify Engineering</small></li><li><a href="https://github.com/nodeshift/opossum">opossum</a> <small>Nodeshift</small></li></ul>
+</section>
+<details>
+<summary>Źródła i cytaty (7)</summary>
+<p>W Resilience4j breaker domyślnie przechodzi do stanu half-open dopiero z następnym wywołaniem, nawet gdy przerwa już minęła.</p>
+<blockquote lang="en">Whereas, if set to false the transition to HALF_OPEN only happens if a call is made, even after waitDurationInOpenState is passed.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://resilience4j.readme.io/docs/circuitbreaker#:~:text=Whereas%2C%20if%20set%20to%20false,even%20after%20waitDurationInOpenState%20is%20passed.">Resilience4j: CircuitBreaker</a></cite></p>
+<p>Semian, biblioteka Shopify, sprawdza usługę prawdziwym żądaniem, a nie osobnym testem.</p>
+<blockquote lang="en">It does this by letting a real request through.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://shopify.engineering/circuit-breaker-misconfigured#:~:text=It%20does%20this%20by%20letting,a%20real%20request%20through.">Shopify Engineering: Your Circuit Breaker is Misconfigured</a></cite></p>
+<p>Dopóki próby się nie skończą, Resilience4j od razu odrzuca pozostałe wywołania.</p>
+<blockquote lang="en">Further calls are rejected with a CallNotPermittedException, until all permitted calls have completed.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://resilience4j.readme.io/docs/circuitbreaker#:~:text=Further%20calls%20are%20rejected%20with,all%20permitted%20calls%20have%20completed.">Resilience4j: CircuitBreaker</a></cite></p>
+<p>We wzorcu Microsoftu breaker zamyka się po ustalonej liczbie udanych prób z rzędu, a jedna nieudana od razu go otwiera. W tej scenie wystarcza jedna udana.</p>
+<blockquote lang="en">The circuit breaker reverts to the Closed state after a specified number of successful, consecutive operation invocations. If any invocation fails, the circuit breaker enters the Open state immediately and the success counter resets the next time it enters the Half-Open state.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker#:~:text=The%20circuit%20breaker%20reverts%20to,it%20enters%20the%20Half%2DOpen%20state.">Microsoft Azure Architecture Center: Circuit Breaker pattern</a></cite></p>
+<p>Dostawca może potrzebować pomocy z zewnątrz, na przykład restartu albo naprawy sieci. Breaker go nie naprawia.</p>
+<blockquote lang="en">System recovery is based on external operations, such as restoring or restarting a failed component or repairing a network connection.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker#:~:text=System%20recovery%20is%20based%20on,or%20repairing%20a%20network%20connection.">Microsoft Azure Architecture Center: Circuit Breaker pattern</a></cite></p>
+<p>Otwarty breaker chroni wywołującego przed czekaniem na timeout, a dostawcę przed dodatkowym ruchem.</p>
+<blockquote lang="en">You avoid waiting on timeouts for the client, and a broken circuit avoids putting load on a struggling server.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://martinfowler.com/bliki/CircuitBreaker.html#:~:text=You%20avoid%20waiting%20on%20timeouts,load%20on%20a%20struggling%20server.">Martin Fowler: Circuit Breaker</a></cite></p>
+<p>Breaker, który długo jest otwarty, może zwracać błędy także wtedy, gdy przyczyna awarii już zniknęła.</p>
+<blockquote lang="en">For example, if the circuit breaker remains in the Open state for a long period, it can raise exceptions even if the reason for the failure is resolved.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker#:~:text=For%20example%2C%20if%20the%20circuit,for%20the%20failure%20is%20resolved.">Microsoft Azure Architecture Center: Circuit Breaker pattern</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Krok 4/4 · Awaria</p>
+<h2>Breaker zna tylko wywołania swojej kopii</h2>
+<figure><a class="into" href="../../#/circuit-breaker/4"><picture><source media="(max-width: 560px)" srcset="../../pictures/circuit-breaker-4-pl-narrow.webp" width="824" height="860"><img src="../../pictures/circuit-breaker-4-pl.webp" width="1200" height="675" alt="Scena 3D: Breaker zna tylko wywołania swojej kopii" loading="lazy"></picture></a><figcaption>Przewoźnik działa. Breaker kopii A widział dwa błędy i odmawia. Breaker kopii B widział jeden i przepuszcza, więc kupujący dostają dwie różne ceny.</figcaption></figure>
+<p class="point">Otwarty breaker nie znaczy, że przewoźnik nie działa. Znaczy, że ta kopia niedawno widziała dość błędów.</p>
+<p>Serwis zamówień działa teraz w dwóch kopiach i każda ma własny breaker. Żądania trafiają do kopii po kolei. Gdy przewoźnik milczy, kopia A pyta go dwa razy. Kopia B pyta tylko raz, bo dostała też pytanie o status.</p>
+<p>Breaker A ma dwa błędy w czterech wynikach, więc się otwiera. Breaker B ma jeden i zostaje zamknięty. Potem przewoźnik znowu działa, ale kopia A dalej podaje stawkę zapasową, a kopia B już prawdziwą cenę. Kopia A sprawdzi przewoźnika dopiero po swojej przerwie.</p>
+<p><a class="into" href="../../#/circuit-breaker/4">Zobacz ten krok w 3D →</a></p>
+<section class="facts">
+<h3>W tym modelu</h3>
+<h4>Kto rozdziela żądania</h4>
+<p>Load balancer, którego nie ma na scenie: <strong>A, B, A, B</strong>. Nie patrzy, o co pyta kupujący. Dlatego kopia B dostała status, a kopia A dwa pytania o cenę. Różnica między kopiami jest zwykła i mija po następnej udanej próbie. Przy innym układzie żądań otworzyłyby się <strong>obie</strong>.</p>
+</section>
+<section class="facts">
+<h3>W prawdziwym systemie</h3>
+<h4>Jeden breaker na jednego dostawcę</h4>
+<p>Wspólny breaker dla kilku przewoźników <strong>odcina też zdrowego</strong>. Każda kopia ma więc tyle breakerów, ilu ma dostawców. Kopie mogą natomiast dzielić stan: AWS Powertools dla Pythona trzyma go w DynamoDB.</p>
+<h4>Ta sama nazwa w Envoy</h4>
+<p>W Envoy „circuit breaking” to <strong>limit jednoczesnych żądań</strong>, a nie licznik błędów. Błędy liczy tam <strong>outlier detection</strong>, które na pewien czas wyłącza z ruchu pojedyncze serwery.</p>
+<h4>Otwarty breaker musi być widoczny</h4>
+<p>Stawka zapasowa <strong>ukrywa awarię</strong>: kupujący dostaje odpowiedź, więc nikt nie zgłasza błędu. Zapisuj w logach <strong>każdą zmianę stanu</strong> i ustaw <strong>alert</strong> na otwarcie breakera.</p>
+</section>
+<section class="facts">
+<h3>Ryzyko</h3>
+<h4>Częściowa awaria może stać się całkowitą</h4>
+<p>Dane dostawcy mogą leżeć w kilku częściach, czyli shardach. Gdy milczy <strong>jeden shard</strong>, breaker na całego dostawcę może się otworzyć i <strong>odciąć też zdrowe</strong>.</p>
+<h4>Kiedy nie i ile to kosztuje</h4>
+<p>Gdy wystarcza ponawianie, breaker tylko <strong>komplikuje system</strong>. Dodaje drugi tryb pracy, trudny do testowania, i może wydłużyć powrót po awarii. Inne sposoby to krótszy timeout, bulkhead albo limit samych ponowień.</p>
+</section>
+<section class="facts">
+<h3>Linki</h3>
+<ul><li><a href="https://brooker.co.za/blog/2022/02/16/circuit-breakers.html">Will circuit breakers solve my problems?</a> <small>Marc Brooker</small></li><li><a href="https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter">Timeouts, retries, and backoff with jitter</a> <small>AWS</small></li><li><a href="https://www.envoyproxy.io/docs/envoy/v1.40.0/intro/arch_overview/upstream/circuit_breaking">Circuit breaking</a> <small>Envoy</small></li><li><a href="https://www.envoyproxy.io/docs/envoy/v1.40.0/intro/arch_overview/upstream/outlier">Outlier detection</a> <small>Envoy</small></li><li><a href="https://docs.aws.amazon.com/powertools/python/latest/utilities/circuit_breaker/">Circuit Breaker</a> <small>AWS Powertools for Python</small></li></ul>
+</section>
+<details>
+<summary>Źródła i cytaty (3)</summary>
+<p>W Semian stan breakera należy do jednego procesu i procesy na tym samym serwerze go nie dzielą.</p>
+<blockquote lang="en">The state of the circuit breaker is local to the worker and is not shared across all workers on a server.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://github.com/Shopify/semian#:~:text=The%20state%20of%20the%20circuit,all%20workers%20on%20a%20server.">Shopify: Semian README</a></cite></p>
+<p>Breaker w .NET z Polly działa osobno na każdym podzie albo maszynie. Tam, gdzie ruch jest wyraźnie mniejszy, może się rzadko otwierać.</p>
+<blockquote lang="en">Circuit Breaker policies in .NET with Polly operate at the individual pod or machine level and assume a reasonably balanced load. If some pods receive disproportionately low traffic, the circuit breaker on those pods may rarely activate, leading to low overall coverage.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://devblogs.microsoft.com/dotnet/circuit-breaker-policy-finetuning-best-practice/#:~:text=Circuit%20Breaker%20policies%20in%20.NET,leading%20to%20low%20overall%20coverage.">.NET Blog: Circuit Breaker Policy Fine-tuning Best Practice</a></cite></p>
+<p>Breaker, który długo jest otwarty, może zwracać błędy także wtedy, gdy przyczyna awarii już zniknęła.</p>
+<blockquote lang="en">For example, if the circuit breaker remains in the Open state for a long period, it can raise exceptions even if the reason for the failure is resolved.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker#:~:text=For%20example%2C%20if%20the%20circuit,for%20the%20failure%20is%20resolved.">Microsoft Azure Architecture Center: Circuit Breaker pattern</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Laboratorium</p>
+<h2>Kiedy breaker pomaga?</h2>
+<p>Liczą się dwie szkody: status czeka ponad sekundę, bo miejsca są zajęte, albo breaker odmawia, choć przewoźnik działa. Pokazują je dwie sumy nad sceną. Przy których ustawieniach są najmniejsze?</p>
+<p><a class="into open" href="../../#/circuit-breaker/lab">Otwórz laboratorium w 3D</a></p>
+</section>
+<section>
+<h2>Źródła</h2>
+<ol lang="en"><li><a href="https://martinfowler.com/bliki/CircuitBreaker.html">Martin Fowler: Circuit Breaker</a></li><li><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker">Microsoft Azure Architecture Center: Circuit Breaker pattern</a></li><li><a href="https://github.com/Shopify/semian">Shopify: Semian README</a></li><li><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.html">AWS Prescriptive Guidance: Circuit breaker pattern</a></li><li><a href="https://resilience4j.readme.io/docs/circuitbreaker">Resilience4j: CircuitBreaker</a></li><li><a href="https://shopify.engineering/circuit-breaker-misconfigured">Shopify Engineering: Your Circuit Breaker is Misconfigured</a></li><li><a href="https://devblogs.microsoft.com/dotnet/circuit-breaker-policy-finetuning-best-practice/">.NET Blog: Circuit Breaker Policy Fine-tuning Best Practice</a></li></ol>
+<p class="quiet">Sprawdzono 26.12.2026</p>
+</section>
+</main>
+<footer>
+<nav aria-labelledby="all"><h2 id="all">Wszystkie lekcje</h2><ul><li><a href="../../load-balancing/pl/" data-lesson="load-balancing"><span class="emblem" data-lesson="load-balancing" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12h20M2 12h5c4.5 0 4-7 9-7h6M7 12c4.5 0 4 7 9 7h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Load balancing</b><small>Jak jeden adres rozkłada ruch na pulę serwerów i omija te, które padły.</small></span></a></li><li><a href="../../circuit-breaker/pl/" aria-current="page" data-lesson="circuit-breaker"><span class="emblem" data-lesson="circuit-breaker" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 1.5 5 13.5h5.5L9 22.5l10-13h-6z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></span><span><b>Circuit breaker</b><small>Jak serwis przestaje czekać na milczącego dostawcę i jak sprawdza, czy ten już wrócił.</small></span></a></li><li><a href="../../thundering-herd/pl/" data-lesson="thundering-herd"><span class="emblem" data-lesson="thundering-herd" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1v5.5M12 23v-5.5M1 12h5.5M23 12h-5.5M9.4 4.3 12 7l2.6-2.7M9.4 19.7 12 17l2.6 2.7M4.3 9.4 7 12l-2.7 2.6M19.7 9.4 17 12l2.7 2.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg></span><span><b>The thundering herd problem</b><small>Jak jedna wygasła lista uruchamia to samo zapytanie wiele razy i dlaczego klienci nie powinni wracać naraz.</small></span></a></li><li><a href="../../guard/pl/" data-lesson="guard"><span class="emblem" data-lesson="guard" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21V4.5a1.5 1.5 0 0 1 3 0V21z" fill="currentColor"/><path d="M6 7.5h16v5H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12.5 3-5h3l-3 5zM15.5 12.5l3-5h3l-3 5z" fill="currentColor"/></svg></span><span><b>Strażnik przed aplikacją</b><small>Jak zatrzymać thundering herd przed aplikacją, której nie możesz zmienić, na przykładzie programu Anicetus.</small></span></a></li><li><a href="../../transactional-outbox/pl/" data-lesson="transactional-outbox"><span class="emblem" data-lesson="transactional-outbox" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="0.1 3.1"/><path fill-rule="evenodd" d="M4.5 4.5h15v15h-15zM7 8v8h10V8z" fill="currentColor"/><path d="m8.3 9.8 3.7 2.9 3.7-2.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Transactional outbox</b><small>Jak zapisać dane i wysłać wiadomość, gdy baza danych i broker nie mają wspólnej transakcji.</small></span></a></li></ul></nav>
+<p class="quiet">Autor: <a href="https://pawlobanano.github.io">Paweł Banach</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "id": "/systems-in-motion/",
+  "name": "Systems in Motion",
+  "lang": "en",
+  "description": "See how web systems break, and what saves them. Interactive 3D lessons on the patterns behind reliable software. No sign-up. No tracking.",
+  "description_localized": {
+    "pl": "Zobacz, jak systemy webowe się psują i co je ratuje. Interaktywne lekcje 3D o wzorcach, na których stoją niezawodne systemy. Bez konta i bez śledzenia."
+  },
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#080602",
+  "background_color": "#080602",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "screen-wide.jpg", "sizes": "1280x800", "type": "image/jpeg", "form_factor": "wide", "label": "An open circuit breaker, with the text of the step and the tape" },
+    { "src": "screen-narrow.jpg", "sizes": "618x1350", "type": "image/jpeg", "form_factor": "narrow", "label": "A load balancer routes around a broken server" },
+    { "src": "screen-narrow-breaker.jpg", "sizes": "618x1350", "type": "image/jpeg", "form_factor": "narrow", "label": "An open circuit breaker refuses a call at once" },
+    { "src": "screen-narrow-herd.jpg", "sizes": "618x1350", "type": "image/jpeg", "form_factor": "narrow", "label": "One expired list floods the database with the same query" }
+  ]
+}

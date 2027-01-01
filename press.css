@@ -1,0 +1,41 @@
+@property --press {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root .pressed {
+  --press: 1;
+  box-shadow: inset 0 0 0 100px color-mix(in srgb, var(--text) calc(var(--press) * 12%), transparent);
+}
+
+.pressed:is(.brand, .word, .note-close, .outline-close, .model-note a, .proof-source a, .sources a, .byline a) {
+  border-radius: 12px;
+}
+
+#pause.pressed {
+  border-radius: 50%;
+}
+
+.model-chip.pressed {
+  border-radius: inherit;
+}
+
+:root :is(.line, .course-tile).pressed {
+  box-shadow: none;
+}
+
+:root :is(.drawer :is(.jump, .speed), .share button).pressed {
+  box-shadow: none;
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pressed:not(.outline-row, .line, .course-tile, .course-head, .offer-link, .outline-news, .worded button, .model-chip, .list button, .tray .tool, a:not(.brand)) {
+    scale: 0.96;
+  }
+}

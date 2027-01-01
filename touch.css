@@ -1,0 +1,251 @@
+html,
+body {
+  overscroll-behavior: none;
+}
+
+body {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input {
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+input[type="range"] {
+  touch-action: pan-y;
+}
+
+.top,
+.caption button,
+.model-chip,
+.pin button,
+.fit {
+  touch-action: manipulation;
+}
+
+.wheel-layer,
+.tour,
+.dock,
+.dock input[type="range"] {
+  touch-action: none;
+}
+
+.top {
+  --row: 44px;
+}
+
+.hint {
+  visibility: hidden;
+}
+
+.fit::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+.top button,
+.dock button,
+.proof-chip,
+.proof-close,
+.proof-check,
+.word,
+.model-chip,
+.tour-ok,
+.proof-source a,
+.byline a {
+  position: relative;
+}
+
+.proof-source a,
+.byline a {
+  display: inline-block;
+}
+
+.top button::after,
+.dock button::after,
+.proof-chip::after,
+.proof-close::after,
+.proof-check::after,
+.word::after,
+.model-chip::after,
+.tour-ok::after,
+.tour-spot::after,
+.proof-source a::after,
+.byline a::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+:root.drawer-open[data-sheet="peek"]:has(#time:not([hidden])) .word::after {
+  top: calc(50% + 9px);
+  height: 54px;
+}
+
+.ref::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -3px;
+  width: max(100% + 3px, 44px);
+  height: 44px;
+  transform: translateY(-50%);
+}
+
+.ref:has(+ .ref)::after {
+  right: -1.5px;
+  width: max(100% + 1.5px, 44px);
+}
+
+.ref + .ref::after {
+  left: -1.5px;
+  right: auto;
+  width: max(100% + 4.5px, 44px);
+}
+
+.ref + .ref:has(+ .ref)::after {
+  right: -1.5px;
+  width: auto;
+}
+
+.sources ol {
+  margin: -4px 0 -12px;
+}
+
+.sources a {
+  display: block;
+  padding: 12.5px 0;
+}
+
+.caption .scroll p {
+  overflow-x: clip;
+}
+
+.hint {
+  visibility: visible;
+  font-family: var(--sans);
+}
+
+.copy button::after {
+  inset: -8px -14px -20px;
+}
+
+.where:hover {
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.tool:hover:not([aria-expanded="true"]) {
+  background: none;
+  color: var(--muted);
+}
+
+.tray .tool:hover,
+.list button:hover {
+  background: none;
+  color: var(--text);
+}
+
+.proof-chip:hover,
+.proof-check:hover:enabled {
+  border-color: var(--line-strong);
+  color: var(--muted);
+}
+
+.step-list button:not(.current):hover,
+.segments button:not([aria-pressed="true"]):hover {
+  color: var(--muted);
+}
+
+.dock-btn:hover:not(:disabled, [aria-disabled="true"]) {
+  color: var(--muted);
+  background: none;
+}
+
+.proof-close:hover {
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.copy button:hover {
+  color: var(--muted);
+}
+
+.outline-foot a:hover,
+.outline-news:hover {
+  color: inherit;
+}
+
+.ref:hover {
+  box-shadow: none;
+}
+
+.fit:hover {
+  border-color: var(--line-strong);
+}
+
+.notice button {
+  min-height: 44px;
+}
+
+.drawer .speed {
+  right: 10px;
+}
+
+.outline-foot {
+  padding-bottom: 4px;
+}
+
+.outline-foot a,
+.outline-news,
+.offer-link {
+  min-height: 44px;
+}
+
+.worded button {
+  min-height: 44px;
+}
+
+.worded button::after {
+  inset: 0 -14px;
+}
+
+.offer-link {
+  margin: 0 -14px;
+  padding: 0 14px;
+  border-radius: 14px;
+}
+
+.offer-link:is(:focus-visible, .sought) {
+  outline-offset: -6px;
+}
+
+@media (max-width: 383px) {
+  .outline-foot {
+    font-size: 11px;
+  }
+}
+
+.dock::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: calc(50% - 12px);
+  width: 24px;
+  height: 6px;
+  background: var(--line-strong);
+  clip-path: path("M.95 2.69 11.7 .04a1.25 1.25 0 0 1 .6 0l10.75 2.65a1.25 1.25 0 0 1-.6 2.42L12 2.54 1.55 5.11a1.25 1.25 0 0 1-.6-2.42z");
+}

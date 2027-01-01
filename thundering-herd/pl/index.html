@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="pl" data-theme="dark" data-lesson="thundering-herd">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thundering herd: skąd się bierze i co pomaga · Systems in Motion</title>
+<meta name="description" content="Jak jedna wygasła lista uruchamia to samo zapytanie wiele razy i dlaczego klienci nie powinni wracać naraz. 4 kroki, laboratorium, źródła.">
+<meta name="author" content="Paweł Banach">
+<meta name="theme-color" content="#080602">
+<link rel="canonical" href="https://pawlobanano.github.io/systems-in-motion/thundering-herd/pl/">
+<link rel="alternate" hreflang="en" href="https://pawlobanano.github.io/systems-in-motion/thundering-herd/">
+<link rel="alternate" hreflang="pl" href="https://pawlobanano.github.io/systems-in-motion/thundering-herd/pl/">
+<link rel="alternate" hreflang="x-default" href="https://pawlobanano.github.io/systems-in-motion/thundering-herd/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Systems in Motion">
+<meta property="og:title" content="Thundering herd: skąd się bierze i co pomaga · Systems in Motion">
+<meta property="og:description" content="Jak jedna wygasła lista uruchamia to samo zapytanie wiele razy i dlaczego klienci nie powinni wracać naraz. 4 kroki, laboratorium, źródła.">
+<meta property="og:url" content="https://pawlobanano.github.io/systems-in-motion/thundering-herd/pl/">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://pawlobanano.github.io/systems-in-motion/pictures/thundering-herd-pl.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Scena 3D: The thundering herd problem. Jedna wygasła lista zalewa bazę.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../hues.css">
+<style>
+@font-face {
+  font-family: "Geist";
+  src: url(../../fonts/geist-latin-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist";
+  src: url(../../fonts/geist-latin-ext-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+:root {
+  --text: #f2f4fa;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --text: #15181d;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 400 17px/1.65 "Geist", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+header,
+main,
+footer {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+header a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  color: var(--quiet);
+  text-decoration: none;
+}
+
+header .brand {
+  color: inherit;
+  font-weight: 600;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1 {
+  margin: 18px 0 12px;
+  font-size: clamp(34px, 7vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  margin: 0 0 18px;
+  font-size: clamp(25px, 5vw, 32px);
+}
+
+h3 {
+  margin: 0 0 14px;
+  color: var(--word);
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+h4 {
+  margin: 18px 0 4px;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0 0 16px;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--word);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  border-radius: 6px;
+  outline: 2px solid var(--word);
+  outline-offset: 3px;
+}
+
+main {
+  padding-top: 40px;
+}
+
+section {
+  margin-top: 72px;
+}
+
+.emblem {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1.5px var(--rim);
+  color: var(--on-fill);
+}
+
+.emblem svg {
+  width: 26px;
+  height: 26px;
+}
+
+.lead {
+  max-width: 34em;
+  font-size: 21px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+.start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin: 26px 0 22px;
+}
+
+.open {
+  display: inline-block;
+  padding: 11px 22px;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--on-fill);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.quiet,
+.start span,
+figcaption {
+  color: var(--quiet);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.place {
+  margin: 0 0 8px;
+  color: var(--word);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+figure {
+  margin: 0 0 22px;
+}
+
+figure a {
+  display: block;
+}
+
+img {
+  display: block;
+}
+
+figure img {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+
+figcaption {
+  margin-top: 10px;
+}
+
+.point {
+  padding: 16px 18px;
+  border: 1px solid var(--hem);
+  border-radius: 16px;
+  background: var(--tint);
+  font-weight: 500;
+}
+
+.facts {
+  margin: 26px 0;
+  padding-left: 18px;
+  border-left: 2px solid var(--hem);
+}
+
+.facts :is(p, ul, dl) {
+  margin: 0;
+  font-size: 16px;
+}
+
+.facts p + p {
+  margin-top: 8px;
+}
+
+.facts dl {
+  margin-top: 6px;
+}
+
+.facts dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin: 6px 0;
+}
+
+dt {
+  color: var(--quiet);
+}
+
+dd {
+  margin: 0;
+}
+
+.facts small {
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+ul,
+ol {
+  padding-left: 22px;
+}
+
+li {
+  margin: 6px 0;
+}
+
+details {
+  margin-top: 26px;
+  border-block: 1px solid var(--hem);
+}
+
+summary {
+  padding: 12px 0;
+  color: var(--word);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+details p {
+  margin: 14px 0 6px;
+}
+
+blockquote,
+.cite {
+  margin: 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--hem);
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+.cite {
+  margin-bottom: 22px;
+  padding-top: 4px;
+}
+
+cite {
+  font-style: normal;
+}
+
+footer {
+  padding-top: 72px;
+  padding-bottom: 48px;
+}
+
+nav ul {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 40px;
+  padding: 0;
+  list-style: none;
+}
+
+nav li {
+  margin: 0;
+}
+
+nav li a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--hem);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--text);
+  text-decoration: none;
+}
+
+nav li a[aria-current] {
+  background: var(--tint);
+}
+
+nav .emblem {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+
+nav .emblem svg {
+  width: 22px;
+  height: 22px;
+}
+
+nav span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+nav b {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+nav small {
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+@media (hover: hover) {
+  nav li a:hover {
+    background: var(--tint);
+  }
+
+  .open:hover {
+    filter: brightness(1.08);
+  }
+}
+
+@media (max-width: 560px) {
+  main {
+    padding-top: 24px;
+  }
+
+  section {
+    margin-top: 60px;
+  }
+
+  figure {
+    margin-inline: -12px;
+  }
+
+  figcaption {
+    padding: 0 12px;
+  }
+}
+</style>
+<script>
+{
+  const root = document.documentElement;
+  let saved = "";
+  try {
+    saved = localStorage.getItem("sim:theme");
+  } catch {}
+  const light = matchMedia("(prefers-color-scheme: light)").matches;
+  root.dataset.theme = saved === "light" || (saved === "system" && light) ? "light" : "dark";
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue("--page");
+  const keep = ({ target }) => {
+    if (!target.closest(".into")) return;
+    try {
+      localStorage.setItem("sim:lang", root.lang);
+    } catch {}
+  };
+  for (const press of ["click", "auxclick"]) addEventListener(press, keep, true);
+}
+</script>
+</head>
+<body>
+<header><a class="into brand" href="../../"><img src="../../favicon.svg" alt="" width="22" height="22">Systems in Motion</a><a href="../../thundering-herd/" lang="en" hreflang="en">English</a></header>
+<main>
+<span class="emblem" data-lesson="thundering-herd" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1v5.5M12 23v-5.5M1 12h5.5M23 12h-5.5M9.4 4.3 12 7l2.6-2.7M9.4 19.7 12 17l2.6 2.7M4.3 9.4 7 12l-2.7 2.6M19.7 9.4 17 12l2.7 2.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg></span>
+<h1>The thundering herd problem</h1>
+<p class="lead">Jak jedna wygasła lista uruchamia to samo zapytanie wiele razy i dlaczego klienci nie powinni wracać naraz.</p>
+<p class="start"><a class="into open" href="../../#/thundering-herd/1">Otwórz lekcję w 3D</a><span>4 kroki · laboratorium · 13 min</span></p>
+<p class="quiet">Ta strona to tekst interaktywnej lekcji. W 3D system działa, czas można cofnąć, a w laboratorium zmieniasz ustawienia. Model jest uproszczony, a jego liczby to tylko przykłady.</p>
+<section>
+<p class="place">Krok 1/4 · Problem</p>
+<h2>Lista wygasa i każdy pyta bazę o to samo</h2>
+<figure><a class="into" href="../../#/thundering-herd/1"><picture><source media="(max-width: 560px)" srcset="../../pictures/thundering-herd-1-pl-narrow.webp" width="824" height="860"><img src="../../pictures/thundering-herd-1-pl.webp" width="1200" height="675" alt="Scena 3D: Lista wygasa i każdy pyta bazę o to samo"></picture></a><figcaption>Nowa lista leży już w cache, a baza liczy ją jeszcze dwa razy. Zamówienie czeka, aż zwolni się miejsce.</figcaption></figure>
+<p class="point">Gdy popularny wpis znika z cache, baza liczy jedną odpowiedź wiele razy. Inne zapytania mogą przez to czekać.</p>
+<p>Strona główna sklepu pokazuje „Bestsellery dziś”, jedną listę dla wszystkich. Baza długo układa ją z zamówień całego dnia, dlatego gotowa lista leży w cache. Wygasa po ustalonym czasie (time to live).</p>
+<p>Kupujących nie przybywa. Dopóki cache nie dostanie nowej listy, każde żądanie o nią wysyła do bazy to samo zapytanie. Żądanie przychodzi tu co sekundę, a nowa lista jest gotowa po około 4 s, więc zapytań jest 4. Ta baza wykonuje naraz tylko dwa, więc nowe zamówienie czeka. To thundering herd, a przy cache także cache stampede.</p>
+<p><a class="into" href="../../#/thundering-herd/1">Zobacz ten krok w 3D →</a></p>
+<section class="facts">
+<h3>W tym modelu</h3>
+<h4>Liczby tej sceny</h4>
+<p>Liczby są małe, żeby dało się śledzić każde żądanie. <strong>Trzecie miejsce w bazie</strong> wystarczyłoby, żeby zamówienie tu nie czekało. Zapytań nadal byłoby cztery.</p>
+<dl><div><dt>Miejsca w bazie</dt><dd>2</dd></div><div><dt>Zapytanie o listę</dt><dd>3 s</dd></div><div><dt>Droga do bazy i z powrotem</dt><dd>0,8 s</dd></div><div><dt>Życie listy w cache</dt><dd>10 s</dd></div></dl>
+<h4>Kto pyta bazę</h4>
+<p>Na scenie żądanie samo idzie od kupującego do cache, a potem do bazy.</p>
+<p><b>W prawdziwym systemie:</b> Robi to <strong>kod sklepu</strong> albo <strong>serwer cache</strong>, który stoi przed sklepem. Miejsce w bazie to na przykład wolne połączenie.</p>
+</section>
+<section class="facts">
+<h3>W prawdziwym systemie</h3>
+<h4>Najpierw szybsze zapytanie</h4>
+<p>Gdyby zapytanie trwało <strong>0,1 s</strong>, przy tym samym ruchu byłoby tu <strong>jedno</strong> zapytanie, a nie stado. Sprawdź też, czy baza wytrzyma cały ruch <strong>z pustym cache</strong>. Jeśli tak, stado jej nie przeciąży.</p>
+<h4>Lista znika nie tylko z upływem czasu</h4>
+<p>Kod sklepu może ją też usunąć <strong>po zapisie nowych danych</strong>. Jeśli stara lista jeszcze nikomu nie szkodzi, lepiej <strong>oznaczyć ją jako starą</strong> niż usuwać (krok 3). Zapytanie, które ruszyło <strong>przed zapisem</strong>, może po usunięciu włożyć do cache starą odpowiedź. Jeśli to szkodzi, nie zapisuj wyniku, gdy wpis usunięto w trakcie zapytania. Nowy serwer cache albo cache po restarcie jest <strong>pusty</strong>, więc brakuje w nim wielu kluczy naraz.</p>
+</section>
+<section class="facts">
+<h3>Ryzyko</h3>
+<h4>Stado potrafi się samo napędzać</h4>
+<p>Wiele takich samych zapytań <strong>spowalnia bazę</strong>. Na nową listę czeka się wtedy dłużej, więc dochodzą kolejne żądania. Ta scena tego nie pokazuje: baza ma tu zawsze tę samą prędkość.</p>
+</section>
+<section class="facts">
+<h3>Linki</h3>
+<ul><li><a href="https://www.vldb.org/pvldb/vol8/p886-vattani.pdf">Optimal Probabilistic Cache Stampede Prevention</a> <small>VLDB, 2015 (PDF)</small></li><li><a href="https://sre.google/sre-book/addressing-cascading-failures/">Addressing Cascading Failures</a> <small>Google SRE Book</small></li><li><a href="https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf">Scaling Memcache at Facebook</a> <small>USENIX NSDI, 2013 (PDF)</small></li></ul>
+</section>
+<details>
+<summary>Źródła i cytaty (4)</summary>
+<p>AWS nazywa tak sytuację, w której wiele procesów naraz nie znajduje w cache jednego klucza i każdy wysyła do bazy to samo zapytanie.</p>
+<blockquote lang="en">Also known as dog piling, the thundering herd effect is what happens when many different application processes simultaneously request a cache key, get a cache miss, and then each hits the same database query in parallel.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://aws.amazon.com/caching/best-practices/#:~:text=Also%20known%20as%20dog%20piling%2C,same%20database%20query%20in%20parallel.">AWS: Caching Best Practices</a></cite></p>
+<p>W przykładzie Fastly 50 żądań na sekundę i 500 ms czekania na odpowiedź dają 25 takich samych żądań naraz.</p>
+<blockquote lang="en">for an object requested 50 times per second, with a 500ms fetch latency, the origin would be processing 25 concurrent requests for the same object before Fastly had the opportunity to store it in cache.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/#:~:text=for%20an%20object%20requested%2050,to%20store%20it%20in%20cache.">Fastly: Request collapsing</a></cite></p>
+<p>Gdy popularny wpis wygasa, serwer za cache może dostać nagłą falę żądań. Fastly nazywa to cache stampede.</p>
+<blockquote lang="en">the moment it expires or is evicted the origin server will receive a sudden deluge of requests and become overloaded. This kind of effect is often called a cache stampede problem.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/#:~:text=the%20moment%20it%20expires%20or,called%20a%20cache%20stampede%20problem.">Fastly: Request collapsing</a></cite></p>
+<p>Zapytanie o ranking, które przegląda duży zbiór danych, może mocno obciążyć bazę.</p>
+<blockquote lang="en">If the query involved is a top 10 query that requires ranking a large dataset, the impact can be a significant hit.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://aws.amazon.com/caching/best-practices/#:~:text=If%20the%20query%20involved%20is,can%20be%20a%20significant%20hit.">AWS: Caching Best Practices</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Krok 2/4 · Rozwiązanie</p>
+<h2>Pyta jeden, reszta czeka na jego odpowiedź</h2>
+<figure><a class="into" href="../../#/thundering-herd/2"><picture><source media="(max-width: 560px)" srcset="../../pictures/thundering-herd-2-pl-narrow.webp" width="824" height="860"><img src="../../pictures/thundering-herd-2-pl.webp" width="1200" height="675" alt="Scena 3D: Pyta jeden, reszta czeka na jego odpowiedź" loading="lazy"></picture></a><figcaption>W bazie działa jedno zapytanie, a trzy takie same żądania czekają przy cache. Drugie miejsce w bazie jest wolne.</figcaption></figure>
+<p class="point">Gdy wszyscy potrzebują tej samej odpowiedzi, wystarczy jedno zapytanie. Ceną jest wspólne czekanie, które musi mieć limit.</p>
+<p>Wszyscy potrzebują tej samej listy, więc wystarczy jedno zapytanie. Wysyła je pierwsze żądanie, które nie znajdzie listy. Następne czekają przy cache i dostają ten sam wynik. Ta reguła to request coalescing. Pilnuje jej serwer cache, na przykład Varnish. Przy Redisie robi to kod sklepu albo program przed sklepem.</p>
+<p>Ceną jest wspólne czekanie. Jeśli to jedno zapytanie zwróci błąd, mogą go dostać wszyscy, a jeśli zawiśnie, wszyscy czekają. Dlatego zapytanie potrzebuje timeoutu, a czekanie limitu. Gdy limit minie, pyta jeszcze jedno żądanie. Gdyby zapytały wszystkie, stado by wróciło.</p>
+<p><a class="into" href="../../#/thundering-herd/2">Zobacz ten krok w 3D →</a></p>
+<section class="facts">
+<h3>W tym modelu</h3>
+<h4>Jedno zapytanie na co?</h4>
+<p>Na scenie jest <strong>jeden cache</strong> i przy nim działa reguła, więc zapytanie też jest jedno.</p>
+<p><b>W prawdziwym systemie:</b> Zapytań jest tyle, ile <strong>kopii tej reguły</strong>. Biblioteka w pamięci procesu daje jedno na kopię sklepu, więc 4 kopie wyślą do 4. To <strong>często wystarcza</strong>. Wspólna blokada, na przykład w Redisie, daje jedno na wszystkie, jeśli reszta <strong>czeka i zagląda do cache</strong>, zamiast pytać bazę po kolei. Musi też <strong>sama wygasać</strong>, bo proces, który ją trzyma, może paść. Proces może zwolnić <strong>tylko własną</strong> blokadę. W przykładzie Redisa (link niżej) po upływie limitu pytają bazę <strong>wszyscy, którzy czekali</strong>. Przepuść tylko jednego. Regułę może też trzymać <strong>strażnik przed aplikacją</strong>: to następna lekcja.</p>
+</section>
+<section class="facts">
+<h3>W prawdziwym systemie</h3>
+<h4>Czy masz to już włączone</h4>
+<p><strong>Varnish</strong> łączy takie żądania domyślnie, ale żądanie z <strong>ciasteczkiem</strong> domyślnie omija cache. Na stronie wspólnej dla wszystkich usuń ciasteczko z żądania. W <strong>nginx</strong> trzeba włączyć proxy_cache_lock, a chroni on tylko nowy wpis. Ustawienia dla wpisu, który wygasł, są w kroku 3.</p>
+<h4>Jaki limit czekania</h4>
+<p>Dłuższy niż zwykłe zapytanie. nginx z włączoną blokadą ma dwa limity, oba domyślnie po <strong>5 s</strong>. Pierwszy (proxy_cache_lock_age) przepuszcza jedno następne żądanie i zapisuje jego odpowiedź. Drugi (proxy_cache_lock_timeout) przepuszcza <strong>każde, które samo czeka 5 s</strong>, a odpowiedzi nie zapisuje. Ustaw dla niego wyraźnie dłuższy czas. Zawieszone zapytanie nadal zajmuje miejsce, dlatego <strong>ustaw timeout także w bazie</strong>.</p>
+<h4>Ile to daje</h4>
+<p>Facebook podał wynik dla kluczy szczególnie podatnych na stado. W szczycie było to <strong>17 000</strong> zapytań na sekundę bez tej reguły i <strong>1300</strong> z nią.</p>
+</section>
+<section class="facts">
+<h3>Ryzyko</h3>
+<h4>Nie dla prywatnych odpowiedzi</h4>
+<p>Strona z danymi jednego kupującego <strong>nie może trafić do innych</strong>. Oznacz ją jako prywatną i nie każ takim żądaniom czekać na siebie. Inaczej mogą iść do bazy <strong>jedno po drugim</strong>.</p>
+</section>
+<section class="facts">
+<h3>Linki</h3>
+<ul><li><a href="https://rednafi.com/go/request-coalescing/">Request coalescing with Go singleflight</a> <small>Redowan Delowar</small></li><li><a href="https://redis.io/docs/latest/integrate/fusioncache/">FusionCache for C#/.NET</a> <small>Redis</small></li><li><a href="https://redis.io/docs/latest/develop/use-cases/cache-aside/java-lettuce/">Cache-aside with a lock (Java, Lettuce)</a> <small>Redis</small></li><li><a href="https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf">Scaling Memcache at Facebook</a> <small>USENIX NSDI, 2013 (PDF)</small></li></ul>
+</section>
+<details>
+<summary>Źródła i cytaty (4)</summary>
+<p>Request coalescing: serwery albo zewnętrzny cache pilnują, żeby o brakującą wartość pytało tylko jedno żądanie.</p>
+<blockquote lang="en">To remedy this issue we use request coalescing, where the servers or external cache ensure that only one pending request is out for uncached resources.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies#:~:text=To%20remedy%20this%20issue%20we,is%20out%20for%20uncached%20resources.">Amazon Builders' Library: Caching challenges and strategies</a></cite></p>
+<p>Varnish domyślnie łączy równoczesne żądania o ten sam obiekt, jeśli wolno go trzymać w cache. Trwa jedno pobranie, a reszta czeka na wynik.</p>
+<blockquote lang="en">Concurrent backend requests for the same object are coalesced – only one fetch is executed at a time, and the other pending fetches wait for the result</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.varnish.org/docs/users-guide/increasing-your-hitrate/#:~:text=Concurrent%20backend%20requests%20for%20the,fetches%20wait%20for%20the%20result">Varnish: Achieving a high hitrate</a></cite></p>
+<p>W bibliotece singleflight dla Go kolejne wywołania czekają na pierwsze i dostają ten sam wynik.</p>
+<blockquote lang="en">If a duplicate comes in, the duplicate caller waits for the original to complete and receives the same results.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/golang.org/x/sync/singleflight#:~:text=If%20a%20duplicate%20comes%20in%2C,and%20receives%20the%20same%20results.">Go: package singleflight</a></cite></p>
+<p>Gdy żądanie, które ma wypełnić cache, trwa zbyt długo, nginx może przepuścić jeszcze jedno (ustawienie proxy_cache_lock_age).</p>
+<blockquote lang="en">If the last request passed to the proxied server for populating a new cache element has not completed for the specified time, one more request may be passed to the proxied server.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#:~:text=If%20the%20last%20request%20passed,passed%20to%20the%20proxied%20server.">nginx: ngx_http_proxy_module</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Krok 3/4 · Rozwiązanie</p>
+<h2>Stara lista od razu, nowa w tle</h2>
+<figure><a class="into" href="../../#/thundering-herd/3"><picture><source media="(max-width: 560px)" srcset="../../pictures/thundering-herd-3-pl-narrow.webp" width="824" height="860"><img src="../../pictures/thundering-herd-3-pl.webp" width="1200" height="675" alt="Scena 3D: Stara lista od razu, nowa w tle" loading="lazy"></picture></a><figcaption>Lista z 12:00 jest już po terminie, ale kupujący dostają ją od razu. Baza liczy w tle nową, a przy cache nikt nie czeka.</figcaption></figure>
+<p class="point">Jeśli odpowiedź może być przez chwilę nieaktualna, podaj starą od razu, a nową pobierz w tle. Jak długo wolno, zależy od danych.</p>
+<p>Ranking sprzed chwili nikomu nie szkodzi, więc cache nie musi od razu wyrzucać starej listy. Po terminie nadal ją podaje, a w tle idzie do bazy jedno zapytanie o nową. Jest jedno, bo reguła z kroku 2 dalej działa. Ta technika to stale-while-revalidate.</p>
+<p>Starą listę wolno jednak podawać tylko przez pewien czas, tutaj 10 s po terminie. Jeśli nowa nie zdąży, żądania znowu czekają. Pusty cache, na przykład po restarcie, nie ma nawet starej listy. Ostatnią sztukę zawsze sprawdź w bazie, zanim ją sprzedasz.</p>
+<p><a class="into" href="../../#/thundering-herd/3">Zobacz ten krok w 3D →</a></p>
+<section class="facts">
+<h3>W tym modelu</h3>
+<h4>Jak długo wolno podawać starą listę</h4>
+<p>Tutaj <strong>10 s</strong> po terminie.</p>
+<p><b>W prawdziwym systemie:</b> Varnish też ma domyślnie 10 s. W <strong>nginx</strong> ten czas podaje nagłówek stale-while-revalidate, a do tego trzeba włączyć proxy_cache_background_update. Bez niego pierwszy kupujący czeka. Gdy ten czas minie, nginx przepuszcza <strong>każde żądanie</strong>, także z proxy_cache_lock. Ustawienie proxy_cache_use_stale updating <strong>nie ma limitu wieku</strong>.</p>
+</section>
+<section class="facts">
+<h3>W prawdziwym systemie</h3>
+<h4>Gdy lista leży w Redisie</h4>
+<p>Redis sam <strong>usuwa klucz</strong>, gdy mija jego czas, więc starej listy by nie było. Dlatego kod sklepu zapisuje listę z <strong>dłuższym czasem życia</strong>, a obok niej własny, wcześniejszy termin odświeżenia. Amazon nazywa wcześniejszy termin soft TTL, a dłuższy czas hard TTL.</p>
+<h4>Gdy baza zwraca błąd</h4>
+<p><strong>Nie usuwaj starej listy</strong>: podawaj ją aż do hard TTL. W HTTP pozwala na to dyrektywa stale-if-error. Gdy starej listy nie ma, <strong>zapamiętaj na krótko sam błąd</strong> (negative cache). Inaczej każde następne żądanie znów pyta bazę, która zawodzi.</p>
+<h4>A może odświeżyć przed terminem?</h4>
+<p>Może to robić <strong>proces w tle</strong>. Trzeba jednak pilnować, żeby działał, a listę liczy on także wtedy, gdy <strong>nikt jej nie ogląda</strong>. Mogą to też robić same żądania: krótko przed terminem każde <strong>losuje</strong>, czy ma odświeżyć listę, i zwykle wypada na <strong>jedno albo kilka</strong>. Gdyby odświeżały wszystkie, stado tylko przyszłoby wcześniej.</p>
+</section>
+<section class="facts">
+<h3>Ryzyko</h3>
+<h4>Ostatnia sztuka i cena</h4>
+<p>AWS proponuje trzymać w cache opis produktu przez 5 minut, a <strong>stan magazynu tylko 30 s</strong>, i usuwać go przy każdym zakupie. Czy jest ostatnia sztuka i jaka jest cena, sklep powinien sprawdzić przy zamówieniu <strong>w bazie, a nie w cache</strong>. Sprawdź i zmniejsz stan <strong>jednym zapisem z warunkiem</strong>. Inaczej dwaj kupujący mogą dostać tę samą sztukę.</p>
+<h4>Wiele kluczy wygasa razem</h4>
+<p>Klucze zapisane w tej samej chwili <strong>z tym samym czasem życia</strong> wygasają razem. Pomaga <strong>losowy dodatek do tego czasu</strong>. Jednemu popularnemu kluczowi nie pomoże, bo ten i tak wygasa raz dla wszystkich. Po restarcie cache brakuje <strong>wszystkich kluczy naraz</strong>, więc wpuszczaj ruch stopniowo, aż cache się napełni.</p>
+</section>
+<section class="facts">
+<h3>Linki</h3>
+<ul><li><a href="https://redis.io/docs/latest/commands/expire/">EXPIRE: how a key is deleted</a> <small>Redis</small></li><li><a href="https://www.varnish.org/docs/users-guide/vcl-grace/">Grace mode and keep</a> <small>Varnish</small></li><li><a href="https://blog.cloudflare.com/sometimes-i-cache/">Sometimes I cache</a> <small>Cloudflare</small></li></ul>
+</section>
+<details>
+<summary>Źródła i cytaty (5)</summary>
+<p>Varnish domyślnie jeszcze przez 10 s po terminie podaje starą odpowiedź, a nową pobiera w tle.</p>
+<blockquote lang="en">By setting a grace time for cached objects (default 10 seconds), you allow Varnish to serve stale content while waiting for coalesced fetches, which are run asynchronously while the stale response is sent to the client.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.varnish.org/docs/users-guide/increasing-your-hitrate/#:~:text=By%20setting%20a%20grace%20time,is%20sent%20to%20the%20client.">Varnish: Achieving a high hitrate</a></cite></p>
+<p>W przykładzie z RFC odpowiedź jest świeża przez 600 s. Przez następne 30 s cache może podawać starą i sprawdzać nową w tle.</p>
+<blockquote lang="en">indicates that it is fresh for 600 seconds, and it may continue to be served stale for up to an additional 30 seconds while an asynchronous validation is attempted.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.rfc-editor.org/rfc/rfc5861.txt#:~:text=indicates%20that%20it%20is%20fresh,an%20asynchronous%20validation%20is%20attempted.">RFC 5861: HTTP Cache-Control Extensions for Stale Content</a></cite></p>
+<p>Gdy ten czas minie bez nowej odpowiedzi, następne żądanie czeka jak zwykle.</p>
+<blockquote lang="en">function will cease to operate, and the cached response will be &#34;truly&#34; stale (i.e., the next request will block and be handled normally).</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.rfc-editor.org/rfc/rfc5861.txt#:~:text=function%20will%20cease%20to%20operate%2C,block%20and%20be%20handled%20normally).">RFC 5861: HTTP Cache-Control Extensions for Stale Content</a></cite></p>
+<p>Serwer, który dopiero dołącza i ma pusty cache lokalny, też może wywołać stado.</p>
+<blockquote lang="en">This can also occur when a server comes up and joins the fleet with an empty local cache.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies#:~:text=This%20can%20also%20occur%20when,with%20an%20empty%20local%20cache.">Amazon Builders' Library: Caching challenges and strategies</a></cite></p>
+<p>Nieaktualny stan magazynu może sprawić, że sklep sprzeda więcej sztuk, niż ma. Dlatego AWS zaleca dla niego bardzo krótki czas życia i usuwanie wpisu przy każdym zakupie.</p>
+<blockquote lang="en">Stale inventory can cause overselling. Very short TTL ensures counts refresh frequently. Explicit invalidation on purchase for immediate accuracy.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/ecommerce-caching-valkey.html#:~:text=Stale%20inventory%20can%20cause%20overselling.,on%20purchase%20for%20immediate%20accuracy.">AWS: Amazon ElastiCache for e-commerce applications</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Krok 4/4 · Rozwiązanie</p>
+<h2>Gdy każdy pyta o co innego, rozłóż powroty w czasie</h2>
+<figure><a class="into" href="../../#/thundering-herd/4"><picture><source media="(max-width: 560px)" srcset="../../pictures/thundering-herd-4-pl-narrow.webp" width="824" height="860"><img src="../../pictures/thundering-herd-4-pl.webp" width="1200" height="675" alt="Scena 3D: Gdy każdy pyta o co innego, rozłóż powroty w czasie" loading="lazy"></picture></a><figcaption>Każda aplikacja czeka inny, losowy czas, więc nowe zamówienie wchodzi od razu. Przy równym czekaniu stało 2,2 s za czterema pytaniami.</figcaption></figure>
+<p class="point">Gdy wszyscy potrzebują tej samej odpowiedzi, niech zapyta jeden. Gdy każdy potrzebuje własnej, rozłóż powroty w czasie.</p>
+<p>Thundering herd powstaje też bez cache. Cztery aplikacje śledzą status zamówienia, każda innego, więc jedna odpowiedź nie wystarczy dla wszystkich. Baza uruchamia się ponownie i wszystkie naraz dostają błąd. Gdy każda czeka tyle samo, wracają jedną falą, a nowe zamówienie staje za nimi.</p>
+<p>Coraz dłuższe czekanie po każdym błędzie (exponential backoff) tylko przesuwa tę falę, jeśli jest równe dla wszystkich. Pomaga losowy dodatek, czyli jitter: pytania przychodzą po kolei. Rozrzut musi być wyraźnie dłuższy niż praca. Tutaj baza obsługuje falę w 3 s, a rozrzut to 5 s.</p>
+<p><a class="into" href="../../#/thundering-herd/4">Zobacz ten krok w 3D →</a></p>
+<section class="facts">
+<h3>W tym modelu</h3>
+<h4>Liczby tej sceny</h4>
+<p>To losowanie wybraliśmy, bo jest czytelne. W innych losowaniach zamówienie czekało ponad sekundę mniej więcej <strong>raz na 30</strong>.</p>
+<dl><div><dt>Równe czekanie</dt><dd>2 s</dd></div><div><dt>Losowy dodatek</dt><dd>0 do 5 s</dd></div><div><dt>Pytanie o status</dt><dd>1,5 s</dd></div><div><dt>Restart bazy</dt><dd>1,4 s</dd></div></dl>
+<h4>Kto naprawdę pyta bazę</h4>
+<p>Na scenie aplikacja pyta bazę wprost i zawsze czeka na odpowiedź.</p>
+<p><b>W prawdziwym systemie:</b> Aplikacja łączy się z <strong>serwerem sklepu</strong>, a dopiero on z bazą. Może też się poddać i <strong>zapytać jeszcze raz</strong>. Baza często liczy wtedy dalej stare zapytanie, więc fala wraca większa.</p>
+</section>
+<section class="facts">
+<h3>W prawdziwym systemie</h3>
+<h4>Czy twoja biblioteka losuje czas czekania</h4>
+<p>Standard WebSocket uznaje losowe <strong>0 do 5 s</strong> za rozsądne pierwsze czekanie. Każde następne ma być dłuższe, <strong>do ustalonej granicy</strong>, i nadal losowe. Klient SignalR w JavaScripcie po włączeniu ponawiania czeka domyślnie <strong>u każdego tak samo</strong>: 0, 2, 10 i 30 s, bez losowania. Po czwartej nieudanej próbie przestaje.</p>
+<h4>Dawne użycie tej nazwy</h4>
+<p>W 1992 r. nazywano tak w Uniksie budzenie <strong>wszystkich</strong> czekających procesów, gdy pracę mógł dostać <strong>jeden</strong>. Google używa tej nazwy także dla zadań, które wiele zespołów ustawia na północ.</p>
+</section>
+<section class="facts">
+<h3>Ryzyko</h3>
+<h4>Jitter nie zmniejsza pracy</h4>
+<p>Przy <strong>100 aplikacjach</strong> praca trwałaby tu 75 s, więc rozrzut 5 s by nie wystarczył. Gdy przeciążenie trwa długo, losowe czekanie tylko odkłada pracę. Trzeba wtedy <strong>ograniczyć wejście</strong> i zwiększać limit małymi krokami.</p>
+</section>
+<section class="facts">
+<h3>Linki</h3>
+<ul><li><a href="https://brooker.co.za/blog/2022/08/11/backoff.html">What is Backoff For?</a> <small>Marc Brooker</small></li><li><a href="https://www.rfc-editor.org/rfc/rfc6455.txt">The WebSocket Protocol, 7.2.3</a> <small>RFC 6455</small></li><li><a href="https://learn.microsoft.com/en-us/aspnet/core/signalr/javascript-client">SignalR JavaScript client</a> <small>Microsoft</small></li><li><a href="https://discmaster.textfiles.com/view/30665/NN_1992_18.iso/spool/comp/unix/programm/4308">Re: SVR4 semaphore overhead???</a> <small>Usenet, 1992</small></li><li><a href="https://sre.google/sre-book/distributed-periodic-scheduling/">Distributed Periodic Scheduling with Cron Service</a> <small>Google SRE Book</small></li></ul>
+</section>
+<details>
+<summary>Źródła i cytaty (3)</summary>
+<p>We wrześniu 2025 r. Cloudflare zrestartował usługę, a panele wszystkich użytkowników naraz zaczęły się ponownie uwierzytelniać. API znowu przestało działać stabilnie.</p>
+<blockquote lang="en">When we restarted the Tenant Service, everyone’s dashboard began to re-authenticate with the API. This caused the API to become unstable again causing issues with everyone’s dashboard. This pattern is a common one often referred to as a Thundering Herd.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://blog.cloudflare.com/deep-dive-into-cloudflares-sept-12-dashboard-and-api-outage/#:~:text=When%20we%20restarted%20the%20Tenant,to%20as%20a%20Thundering%20Herd.">Cloudflare: A deep dive into the September 12, 2025 outage</a></cite></p>
+<p>Odpowiedź dla jednego użytkownika nie obsłuży reszty: każde czekające żądanie musi pójść dalej osobno.</p>
+<blockquote lang="en">each of the queued requests must then be sent to the backend independently.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/#:~:text=each%20of%20the%20queued%20requests,sent%20to%20the%20backend%20independently.">Fastly: Request collapsing</a></cite></p>
+<p>Wywołania, które czekają tyle samo, wracają razem i znowu przeciążają usługę. Jitter dodaje losową część i rozkłada je w czasie.</p>
+<blockquote lang="en">If all the failed calls back off to the same time, they cause contention or overload again when they are retried. Our solution is jitter. Jitter adds some amount of randomness to the backoff to spread the retries around in time.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter#:~:text=If%20all%20the%20failed%20calls,the%20retries%20around%20in%20time.">Amazon Builders' Library: Timeouts, retries, and backoff with jitter</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Laboratorium</p>
+<h2>Co pomaga na stado?</h2>
+<p>Wybierz test, a potem sprawdź po kolei jego ustawienia. W jednym teście ruch jest zawsze taki sam, więc o różnicy decyduje tylko ustawienie. Włącz pauzę i wybierz ustawienie, a od razu zobaczysz jego wynik.</p>
+<p><a class="into open" href="../../#/thundering-herd/lab">Otwórz laboratorium w 3D</a></p>
+</section>
+<section>
+<h2>Źródła</h2>
+<ol lang="en"><li><a href="https://www.fastly.com/documentation/guides/concepts/cache/request-collapsing/">Fastly: Request collapsing</a></li><li><a href="https://aws.amazon.com/caching/best-practices/">AWS: Caching Best Practices</a></li><li><a href="https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies">Amazon Builders' Library: Caching challenges and strategies</a></li><li><a href="https://www.varnish.org/docs/users-guide/increasing-your-hitrate/">Varnish: Achieving a high hitrate</a></li><li><a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html">nginx: ngx_http_proxy_module</a></li><li><a href="https://pkg.go.dev/golang.org/x/sync/singleflight">Go: package singleflight</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc5861.txt">RFC 5861: HTTP Cache-Control Extensions for Stale Content</a></li><li><a href="https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/ecommerce-caching-valkey.html">AWS: Amazon ElastiCache for e-commerce applications</a></li><li><a href="https://blog.cloudflare.com/deep-dive-into-cloudflares-sept-12-dashboard-and-api-outage/">Cloudflare: A deep dive into the September 12, 2025 outage</a></li><li><a href="https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter">Amazon Builders' Library: Timeouts, retries, and backoff with jitter</a></li></ol>
+<p class="quiet">Sprawdzono 26.12.2026</p>
+</section>
+</main>
+<footer>
+<nav aria-labelledby="all"><h2 id="all">Wszystkie lekcje</h2><ul><li><a href="../../load-balancing/pl/" data-lesson="load-balancing"><span class="emblem" data-lesson="load-balancing" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12h20M2 12h5c4.5 0 4-7 9-7h6M7 12c4.5 0 4 7 9 7h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Load balancing</b><small>Jak jeden adres rozkłada ruch na pulę serwerów i omija te, które padły.</small></span></a></li><li><a href="../../circuit-breaker/pl/" data-lesson="circuit-breaker"><span class="emblem" data-lesson="circuit-breaker" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 1.5 5 13.5h5.5L9 22.5l10-13h-6z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></span><span><b>Circuit breaker</b><small>Jak serwis przestaje czekać na milczącego dostawcę i jak sprawdza, czy ten już wrócił.</small></span></a></li><li><a href="../../thundering-herd/pl/" aria-current="page" data-lesson="thundering-herd"><span class="emblem" data-lesson="thundering-herd" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1v5.5M12 23v-5.5M1 12h5.5M23 12h-5.5M9.4 4.3 12 7l2.6-2.7M9.4 19.7 12 17l2.6 2.7M4.3 9.4 7 12l-2.7 2.6M19.7 9.4 17 12l2.7 2.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg></span><span><b>The thundering herd problem</b><small>Jak jedna wygasła lista uruchamia to samo zapytanie wiele razy i dlaczego klienci nie powinni wracać naraz.</small></span></a></li><li><a href="../../guard/pl/" data-lesson="guard"><span class="emblem" data-lesson="guard" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21V4.5a1.5 1.5 0 0 1 3 0V21z" fill="currentColor"/><path d="M6 7.5h16v5H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12.5 3-5h3l-3 5zM15.5 12.5l3-5h3l-3 5z" fill="currentColor"/></svg></span><span><b>Strażnik przed aplikacją</b><small>Jak zatrzymać thundering herd przed aplikacją, której nie możesz zmienić, na przykładzie programu Anicetus.</small></span></a></li><li><a href="../../transactional-outbox/pl/" data-lesson="transactional-outbox"><span class="emblem" data-lesson="transactional-outbox" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="0.1 3.1"/><path fill-rule="evenodd" d="M4.5 4.5h15v15h-15zM7 8v8h10V8z" fill="currentColor"/><path d="m8.3 9.8 3.7 2.9 3.7-2.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Transactional outbox</b><small>Jak zapisać dane i wysłać wiadomość, gdy baza danych i broker nie mają wspólnej transakcji.</small></span></a></li></ul></nav>
+<p class="quiet">Autor: <a href="https://pawlobanano.github.io">Paweł Banach</a></p>
+</footer>
+</body>
+</html>

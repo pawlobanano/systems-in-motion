@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-visual">
+  <title>Systems in Motion: interactive 3D course on system design</title>
+  <meta name="description" content="Interactive 3D course on system design. Watch web systems fail, then see what makes them hold. No sign-up. No tracking.">
+  <link rel="canonical" href="https://pawlobanano.github.io/systems-in-motion/">
+  <meta name="theme-color" content="#080602">
+  <meta name="google-site-verification" content="ytcLTHHSwxZ487TZ3yHYcSbktY9KFQS1Xah2B_e8ceQ">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Systems in Motion">
+  <meta property="og:title" content="Systems in Motion: interactive 3D course on system design">
+  <meta property="og:description" content="Interactive 3D course on system design. Watch web systems fail, then see what makes them hold. No sign-up. No tracking.">
+  <meta property="og:url" content="https://pawlobanano.github.io/systems-in-motion/">
+  <meta property="og:image" content="https://pawlobanano.github.io/systems-in-motion/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A 3D scene of a load balancer and its servers, with the words: Watch systems fail. Then see what makes them hold.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-apple.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/geist-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/geist-mono-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="lines.css">
+  <link rel="stylesheet" href="compare.css">
+  <link rel="stylesheet" href="hold.css">
+  <link rel="stylesheet" href="ending.css">
+  <link rel="stylesheet" href="encore.css">
+  <link rel="stylesheet" href="pin.css">
+  <link rel="stylesheet" href="install.css">
+  <link rel="stylesheet" href="wide.css" media="(min-width: 1680px) and (min-height: 820px) and (pointer: fine)">
+  <link rel="stylesheet" href="compact.css" media="(max-width: 1039px) and (min-height: 480.02px), (pointer: coarse)">
+  <link rel="stylesheet" href="course.css" media="(max-width: 1039px) and (min-height: 480.02px), (pointer: coarse)">
+  <link rel="stylesheet" href="touch.css" media="(pointer: coarse)">
+  <link rel="stylesheet" href="low.css" media="(max-height: 480px) and (pointer: fine), (max-height: 480px) and (pointer: none)">
+  <link rel="stylesheet" href="first.css">
+  <link rel="stylesheet" href="press.css">
+  <link rel="stylesheet" href="hues.css">
+  <script>
+    {
+      const root = document.documentElement;
+      const recall = (key) => {
+        try {
+          return localStorage.getItem(key);
+        } catch (e) {}
+      };
+      const choice = recall("sim:theme") || "dark";
+      const system = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      const theme = choice === "system" ? system : choice;
+      const place = /^(#\/?)?$/.test(location.hash) ? recall("sim:place") || "#/start" : location.hash;
+      const [, name = ""] = place.match(/^#\/([^/?]+)/) || [];
+      root.dataset.theme = theme;
+      root.dataset.lesson = name === "lab" ? "load-balancing" : name;
+      document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue("--page");
+      if (place === "#/start") {
+        const href = `still-${matchMedia("(max-width: 699px), (pointer: coarse)").matches ? "phone" : "desk"}-${theme}.webp`;
+        document.head.append(Object.assign(document.createElement("link"), { rel: "preload", as: "image", fetchPriority: "high", href }));
+        root.classList.add("fronted");
+        root.style.setProperty("--still", "url(" + href + ")");
+      }
+    }
+  </script>
+  <script>
+    {
+      const course = ["pl", "en"];
+      let saved = "";
+      try {
+        saved = localStorage.getItem("sim:lang");
+      } catch (e) {}
+      const asked = (navigator.languages || []).map((tag) => tag.split("-")[0].toLowerCase());
+      document.documentElement.lang = [saved, ...asked].find((lang) => course.includes(lang)) || "en";
+    }
+  </script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./libs/three/build/three.module.js",
+        "three/addons/": "./libs/three/examples/jsm/"
+      }
+    }
+  </script>
+  <script>
+    function stuck() {
+      var boot = document.getElementById("boot");
+      if (boot && !boot.classList.contains("gone")) boot.className = "boot stuck";
+    }
+    addEventListener("error", stuck, true);
+    function renew() {
+      var boot = document.getElementById("boot");
+      if (!boot || !boot.classList.contains("gone")) location.reload();
+    }
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("controllerchange", renew);
+    function reload() {
+      var workers = navigator.serviceWorker;
+      function load() {
+        location.reload();
+      }
+      if (!workers || !workers.controller) return load();
+      document.getElementById("boot").className = "boot";
+      setTimeout(load, 10000);
+      workers.addEventListener("controllerchange", load);
+      workers.getRegistration().then(function (own) {
+        return own.waiting || own.update().then(function () {
+          return own.installing || own.waiting;
+        });
+      }).then(function (next) {
+        if (next) next.postMessage("take");
+        else load();
+      }).catch(load);
+    }
+    function leave() {
+      location.hash = "#/load-balancing/1";
+      document.documentElement.classList.remove("fronted");
+    }
+  </script>
+  <template id="first">
+    <link rel="modulepreload" href="lessons/index.js">
+    <link rel="modulepreload" href="whereabouts.js">
+    <link rel="modulepreload" href="lessons/heads.js">
+    <link rel="modulepreload" href="back.js">
+    <link rel="modulepreload" href="place.js">
+    <link rel="modulepreload" href="trail.js">
+    <link rel="modulepreload" href="prefs.js">
+    <link rel="modulepreload" href="again.js">
+    <link rel="modulepreload" href="bring.js">
+    <link rel="modulepreload" href="caption.js">
+    <link rel="modulepreload" href="cards.js">
+    <link rel="modulepreload" href="colours.js">
+    <link rel="modulepreload" href="comeback.js">
+    <link rel="modulepreload" href="hues.js">
+    <link rel="modulepreload" href="cue.js">
+    <link rel="modulepreload" href="dissolve.js">
+    <link rel="modulepreload" href="dock.js">
+    <link rel="modulepreload" href="dom.js">
+    <link rel="modulepreload" href="drawer.js">
+    <link rel="modulepreload" href="ending.js">
+    <link rel="modulepreload" href="encore.js">
+    <link rel="modulepreload" href="engine.js">
+    <link rel="modulepreload" href="events.js">
+    <link rel="modulepreload" href="fade.js">
+    <link rel="modulepreload" href="fit.js">
+    <link rel="modulepreload" href="focus.js">
+    <link rel="modulepreload" href="form.js">
+    <link rel="modulepreload" href="front.js">
+    <link rel="modulepreload" href="catalog.js">
+    <link rel="modulepreload" href="glance.js">
+    <link rel="modulepreload" href="hints.js">
+    <link rel="modulepreload" href="hold.js">
+    <link rel="modulepreload" href="hotkeys.js">
+    <link rel="modulepreload" href="install.js">
+    <link rel="modulepreload" href="invite.js">
+    <link rel="modulepreload" href="lab.js">
+    <link rel="modulepreload" href="layers.js">
+    <link rel="modulepreload" href="live.js">
+    <link rel="modulepreload" href="leaf.js">
+    <link rel="modulepreload" href="leads.js">
+    <link rel="modulepreload" href="letters.js">
+    <link rel="modulepreload" href="lull.js">
+    <link rel="modulepreload" href="model-note.js">
+    <link rel="modulepreload" href="nudge.js">
+    <link rel="modulepreload" href="numbers.js">
+    <link rel="modulepreload" href="offline.js">
+    <link rel="modulepreload" href="opening.js">
+    <link rel="modulepreload" href="pause.js">
+    <link rel="modulepreload" href="press.js">
+    <link rel="modulepreload" href="presses.js">
+    <link rel="modulepreload" href="reading.js">
+    <link rel="modulepreload" href="retreat.js">
+    <link rel="modulepreload" href="rings.js">
+    <link rel="modulepreload" href="room.js">
+    <link rel="modulepreload" href="scene-menu.js">
+    <link rel="modulepreload" href="seek.js">
+    <link rel="modulepreload" href="settings.js">
+    <link rel="modulepreload" href="share.js">
+    <link rel="modulepreload" href="sheet.js">
+    <link rel="modulepreload" href="sight.js">
+    <link rel="modulepreload" href="slumber.js">
+    <link rel="modulepreload" href="standstill.js">
+    <link rel="modulepreload" href="switches.js">
+    <link rel="modulepreload" href="timeline.js">
+    <link rel="modulepreload" href="tips.js">
+    <link rel="modulepreload" href="top.js">
+    <link rel="modulepreload" href="tray.js">
+    <link rel="modulepreload" href="understudy.js">
+    <link rel="modulepreload" href="visits.js">
+    <link rel="modulepreload" href="voice.js">
+    <link rel="modulepreload" href="wheel.js">
+    <link rel="modulepreload" href="ghost.js">
+    <link rel="modulepreload" href="tap.js">
+    <link rel="modulepreload" href="copy.js">
+    <link rel="modulepreload" href="icons.js">
+    <link rel="modulepreload" href="emblem.js">
+    <link rel="modulepreload" href="onward.js">
+    <link rel="modulepreload" href="refs.js">
+    <link rel="modulepreload" href="tie.js">
+    <link rel="modulepreload" href="buzz.js">
+    <link rel="modulepreload" href="facts.js">
+    <link rel="modulepreload" href="handles.js">
+    <link rel="modulepreload" href="hover.js">
+    <link rel="modulepreload" href="pin.js">
+    <link rel="modulepreload" href="traffic.js">
+    <link rel="modulepreload" href="words.js">
+    <link rel="modulepreload" href="keys.js">
+    <link rel="modulepreload" href="slide.js">
+    <link rel="modulepreload" href="count.js">
+    <link rel="modulepreload" href="sweep.js">
+    <link rel="modulepreload" href="swipe.js">
+    <link rel="modulepreload" href="safari.js">
+    <link rel="modulepreload" href="tape.js">
+    <link rel="modulepreload" href="upright.js">
+    <link rel="modulepreload" href="follow.js">
+    <link rel="modulepreload" href="onscreen.js">
+    <link rel="modulepreload" href="nook.js">
+    <link rel="modulepreload" href="roll.js">
+    <link rel="modulepreload" href="route.js">
+    <link rel="modulepreload" href="ruler.js">
+    <link rel="modulepreload" href="spring.js">
+    <link rel="modulepreload" href="compare.js">
+    <link rel="modulepreload" href="check.js">
+    <link rel="modulepreload" href="citations.js">
+    <link rel="modulepreload" href="course.js">
+    <link rel="modulepreload" href="guide.js">
+    <link rel="modulepreload" href="install-card.js">
+    <link rel="modulepreload" href="news-card.js">
+    <link rel="modulepreload" href="news.js">
+    <link rel="modulepreload" href="slip.js">
+    <link rel="modulepreload" href="lift.js">
+    <link rel="modulepreload" href="outline.js">
+    <link rel="modulepreload" href="overlays.js">
+    <link rel="modulepreload" href="proof.js">
+    <link rel="modulepreload" href="gaps.js">
+    <link rel="modulepreload" href="signs.js">
+    <link rel="modulepreload" href="pager.js">
+    <link rel="modulepreload" href="lines.js">
+    <link rel="modulepreload" href="mentions.js">
+    <link rel="modulepreload" href="field.js">
+    <link rel="modulepreload" href="note.js">
+    <link rel="modulepreload" href="notice.js">
+    <link rel="modulepreload" href="tale.js">
+    <link rel="modulepreload" href="menu.js">
+    <link rel="modulepreload" href="fall.js">
+    <link rel="modulepreload" href="latch.js">
+    <link rel="modulepreload" href="idle.js">
+    <link rel="modulepreload" href="asleep.js">
+    <link rel="modulepreload" href="gpu.js">
+    <link rel="modulepreload" href="loss.js">
+    <link rel="modulepreload" href="choice.js">
+    <link rel="modulepreload" href="runs.js">
+    <link rel="modulepreload" href="link.js">
+    <link rel="modulepreload" href="moments.js">
+    <link rel="modulepreload" href="dial.js">
+    <link rel="modulepreload" href="force.js">
+    <link rel="modulepreload" href="liquid.js">
+    <link rel="modulepreload" href="aim.js">
+    <link rel="modulepreload" href="modal.js">
+    <link rel="modulepreload" href="range.js">
+    <link rel="modulepreload" href="trips.js">
+    <link rel="modulepreload" href="rod.js">
+    <link rel="modulepreload" href="glimpse.js">
+    <link rel="modulepreload" href="pair.js">
+    <link rel="modulepreload" href="colophon.js">
+    <link rel="modulepreload" href="version.js">
+    <link rel="modulepreload" href="offer-button.js">
+    <link rel="modulepreload" href="offers.js">
+    <link rel="modulepreload" href="float.js">
+    <link rel="modulepreload" href="push.js">
+    <link rel="modulepreload" href="tour.js">
+    <link rel="modulepreload" href="search.js">
+    <link rel="modulepreload" href="sag.js">
+    <link rel="modulepreload" href="pad.js">
+    <link rel="modulepreload" href="barriers.js">
+    <link rel="modulepreload" href="calls.js">
+    <link rel="modulepreload" href="herds.js">
+    <link rel="modulepreload" href="story.js">
+    <link rel="modulepreload" href="plates.js">
+    <link rel="modulepreload" href="agenda.js">
+    <link rel="modulepreload" href="barrier.js">
+    <link rel="modulepreload" href="barrier-moment.js">
+    <link rel="modulepreload" href="replay.js">
+    <link rel="modulepreload" href="moment.js">
+    <link rel="modulepreload" href="outage.js">
+    <link rel="modulepreload" href="herd.js">
+    <link rel="modulepreload" href="herd-moment.js">
+    <link rel="modulepreload" href="reel.js">
+    <link rel="modulepreload" href="bays.js">
+    <link rel="modulepreload" href="legs.js">
+  </template>
+  <template id="engine">
+    <link rel="modulepreload" href="world.js">
+    <link rel="modulepreload" href="libs/three/examples/jsm/controls/OrbitControls.js">
+    <link rel="modulepreload" href="libs/three/examples/jsm/environments/RoomEnvironment.js">
+    <link rel="modulepreload" href="libs/three/examples/jsm/postprocessing/OutputPass.js">
+    <link rel="modulepreload" href="libs/three/examples/jsm/renderers/CSS2DRenderer.js">
+    <link rel="modulepreload" href="afterglow.js">
+    <link rel="modulepreload" href="bloom.js">
+    <link rel="modulepreload" href="flicker.js">
+    <link rel="modulepreload" href="ground.js">
+    <link rel="modulepreload" href="haze.js">
+    <link rel="modulepreload" href="loop.js">
+    <link rel="modulepreload" href="nearest.js">
+    <link rel="modulepreload" href="orbit.js">
+    <link rel="modulepreload" href="pinch.js">
+    <link rel="modulepreload" href="smooth.js">
+    <link rel="modulepreload" href="split.js">
+    <link rel="modulepreload" href="spread.js">
+    <link rel="modulepreload" href="tiltshift.js">
+    <link rel="modulepreload" href="libs/three/examples/jsm/postprocessing/Pass.js">
+    <link rel="modulepreload" href="libs/three/examples/jsm/shaders/OutputShader.js">
+    <link rel="modulepreload" href="libs/three/examples/jsm/shaders/CopyShader.js">
+    <link rel="modulepreload" href="libs/three/examples/jsm/postprocessing/UnrealBloomPass.js">
+    <link rel="modulepreload" href="libs/three/examples/jsm/postprocessing/EffectComposer.js">
+    <link rel="modulepreload" href="libs/three/examples/jsm/postprocessing/RenderPass.js">
+    <link rel="modulepreload" href="libs/three/examples/jsm/postprocessing/ShaderPass.js">
+    <link rel="modulepreload" href="libs/three/examples/jsm/shaders/LuminosityHighPassShader.js">
+    <link rel="modulepreload" href="libs/three/examples/jsm/postprocessing/MaskPass.js">
+    <link rel="modulepreload" href="diorama.js">
+    <link rel="modulepreload" href="badges.js">
+    <link rel="modulepreload" href="barriers-look.js">
+    <link rel="modulepreload" href="beats.js">
+    <link rel="modulepreload" href="calls-look.js">
+    <link rel="modulepreload" href="herds-look.js">
+    <link rel="modulepreload" href="hoop.js">
+    <link rel="modulepreload" href="kit.js">
+    <link rel="modulepreload" href="layout.js">
+    <link rel="modulepreload" href="look.js">
+    <link rel="modulepreload" href="models.js">
+    <link rel="modulepreload" href="packets.js">
+    <link rel="modulepreload" href="wire.js">
+    <link rel="modulepreload" href="passage.js">
+    <link rel="modulepreload" href="ports.js">
+    <link rel="modulepreload" href="queue.js">
+    <link rel="modulepreload" href="swap.js">
+    <link rel="modulepreload" href="things.js">
+    <link rel="modulepreload" href="barriers-ways.js">
+    <link rel="modulepreload" href="podium.js">
+    <link rel="modulepreload" href="shape.js">
+    <link rel="modulepreload" href="stage.js">
+    <link rel="modulepreload" href="calls-ways.js">
+    <link rel="modulepreload" href="desk-kit.js">
+    <link rel="modulepreload" href="herds-ways.js">
+    <link rel="modulepreload" href="film.js">
+    <link rel="modulepreload" href="pulser.js">
+    <link rel="modulepreload" href="debris.js">
+    <link rel="modulepreload" href="routes.js">
+    <link rel="modulepreload" href="libs/three/examples/jsm/geometries/RoundedBoxGeometry.js">
+    <link rel="modulepreload" href="barrier-models.js">
+    <link rel="modulepreload" href="clock.js">
+    <link rel="modulepreload" href="desk-models.js">
+    <link rel="modulepreload" href="outbox-models.js">
+    <link rel="modulepreload" href="shelf-models.js">
+    <link rel="modulepreload" href="elbow.js">
+    <link rel="modulepreload" href="probe.js">
+    <link rel="modulepreload" href="faces.js">
+    <link rel="modulepreload" href="furniture.js">
+    <link rel="modulepreload" href="once.js">
+    <link rel="modulepreload" href="breaker.js">
+    <link rel="modulepreload" href="barrier-marks.js">
+    <link rel="modulepreload" href="calls-marks.js">
+    <link rel="modulepreload" href="herd-marks.js">
+    <link rel="modulepreload" href="marks.js">
+    <link rel="modulepreload" href="pen.js">
+    <link rel="modulepreload" href="breaker-knife.js">
+    <link rel="modulepreload" href="glass.js">
+    <link rel="modulepreload" href="backdrop.js">
+    <link rel="modulepreload" href="crop.js">
+    <link rel="modulepreload" href="optics.js">
+    <link rel="modulepreload" href="double.js">
+    <link rel="modulepreload" href="pane.js">
+    <link rel="modulepreload" href="twin.js">
+    <link rel="modulepreload" href="libs/three/build/three.module.js">
+    <link rel="modulepreload" href="libs/three/build/three.core.js">
+  </template>
+  <script>
+    document.head.append(document.getElementById("first").content);
+  </script>
+  <script type="module" src="ahead.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="stage early" id="stage"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <section class="front" id="front" role="main">
+    <header>
+      <div class="front-brand">
+        <img src="favicon.svg" alt="" width="22" height="22">
+        <div>
+          Systems in Motion
+          <p class="byline"><span lang="pl">Autor:</span><span lang="en">By</span> <a href="https://pawlobanano.github.io" target="_blank" rel="noopener" onclick="return event.detail < 2">Paweł Banach</a></p>
+        </div>
+      </div>
+    </header>
+    <h1><span lang="pl">Zobacz, jak systemy webowe się psują i&nbsp;co je ratuje.</span><span lang="en">See how web systems break, and what saves them.</span></h1>
+  </section>
+  <div class="frame" id="frame" aria-hidden="true" hidden></div>
+
+  <header class="top">
+    <a class="brand" href="#/" aria-haspopup="dialog">
+      <img src="favicon.svg" alt="" width="22" height="22">
+      <span>Systems in Motion</span>
+    </a>
+    <button class="where" id="where" type="button" aria-haspopup="dialog" aria-keyshortcuts="/"></button>
+    <div class="modes" role="group">
+      <button type="button" id="mode-lesson" aria-keyshortcuts="L"></button>
+      <button type="button" id="mode-lab" aria-keyshortcuts="L"></button>
+    </div>
+    <button class="tool" type="button" id="menu" data-part="scene" aria-haspopup="menu" aria-keyshortcuts="Q"></button>
+    <div class="choice" data-part="view"></div>
+    <div class="choice" data-part="lang"></div>
+    <div class="choice" data-part="theme"></div>
+    <button class="tool" type="button" data-part="hints" aria-keyshortcuts="?"></button>
+    <button class="tool" type="button" id="more" aria-expanded="false" aria-controls="tray"></button>
+    <div class="tray" id="tray" role="group">
+      <button class="tool" type="button" data-part="scene" aria-haspopup="menu"></button>
+      <div class="choice" data-part="view"></div>
+      <div class="choice" data-part="lang"></div>
+      <div class="choice" data-part="theme"></div>
+      <button class="tool" type="button" id="graphics" role="switch"></button>
+      <button class="tool" type="button" id="buzz" role="switch" hidden></button>
+      <button class="tool" type="button" data-part="hints" aria-keyshortcuts="?"></button>
+    </div>
+  </header>
+
+  <aside class="hud" id="hud"></aside>
+
+  <main class="left">
+    <button class="grip" id="grip" type="button" hidden></button>
+    <article class="caption" id="caption"></article>
+    <article class="caption next" id="leaf" aria-hidden="true" inert hidden></article>
+    <aside class="model" id="model"></aside>
+  </main>
+
+  <div class="side">
+    <div class="legend" id="legend"></div>
+    <div class="legend" id="brief" hidden></div>
+  </div>
+
+  <nav class="dock">
+    <div class="time" id="time" hidden><div class="drawer" id="drawer"></div></div>
+    <div class="steps" id="steps">
+      <button class="dock-btn" id="back" type="button" aria-keyshortcuts="ArrowLeft"></button>
+      <div class="step-list" id="step-list"></div>
+      <button class="dock-btn" id="next" type="button" aria-keyshortcuts="ArrowRight"></button>
+      <span class="sep"></span>
+    </div>
+    <button class="dock-btn" id="replay" type="button" aria-keyshortcuts="R"></button>
+    <button class="dock-btn" id="pause" type="button" aria-keyshortcuts="Space"></button>
+    <div class="lab" id="lab" hidden></div>
+  </nav>
+
+  <div class="front" id="ways">
+    <div class="front-ways">
+      <button type="button" onclick="leave()"><span lang="pl">Pomiń</span><span lang="en">Skip</span></button>
+    </div>
+  </div>
+  <p class="hint" id="hint"></p>
+  <p class="voice" id="voice" role="status"></p>
+  <div class="boot" id="boot">
+    <span class="spinner"></span>
+    <div class="about">
+      <b>Systems in Motion</b>
+      <p lang="pl">Interaktywne lekcje 3D o&nbsp;wzorcach, na których stoją niezawodne systemy.</p>
+      <p lang="en">Interactive 3D lessons on the patterns behind reliable software.</p>
+    </div>
+    <div class="words">
+<div lang="en">
+<h1>See how web systems break, and what saves them.</h1>
+<p>Interactive 3D course on system design. No sign-up. No tracking.</p>
+<ol class="catalog-list">
+<li><a class="catalog-row" href="load-balancing/" data-lesson="load-balancing"><span class="emblem" data-lesson="load-balancing" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12h20M2 12h5c4.5 0 4-7 9-7h6M7 12c4.5 0 4 7 9 7h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Load balancing</b><small>How one address spreads traffic over a pool of servers and routes around the ones that fail.</small></span><i>5 min</i></a></li>
+<li><a class="catalog-row" href="circuit-breaker/" data-lesson="circuit-breaker"><span class="emblem" data-lesson="circuit-breaker" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 1.5 5 13.5h5.5L9 22.5l10-13h-6z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></span><span><b>Circuit breaker</b><small>How a service stops waiting for a silent supplier, and how it finds out that the supplier is back.</small></span><i>13 min</i></a></li>
+<li><a class="catalog-row" href="thundering-herd/" data-lesson="thundering-herd"><span class="emblem" data-lesson="thundering-herd" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1v5.5M12 23v-5.5M1 12h5.5M23 12h-5.5M9.4 4.3 12 7l2.6-2.7M9.4 19.7 12 17l2.6 2.7M4.3 9.4 7 12l-2.7 2.6M19.7 9.4 17 12l2.7 2.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg></span><span><b>The thundering herd problem</b><small>How one expired list starts the same query many times, and why clients should not return all at once.</small></span><i>13 min</i></a></li>
+<li><a class="catalog-row" href="guard/" data-lesson="guard"><span class="emblem" data-lesson="guard" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21V4.5a1.5 1.5 0 0 1 3 0V21z" fill="currentColor"/><path d="M6 7.5h16v5H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12.5 3-5h3l-3 5zM15.5 12.5l3-5h3l-3 5z" fill="currentColor"/></svg></span><span><b>A guard in front of the application</b><small>How to stop a thundering herd in front of an application that you cannot change, with Anicetus as the example.</small></span><i>12 min</i></a></li>
+<li><a class="catalog-row" href="transactional-outbox/" data-lesson="transactional-outbox"><span class="emblem" data-lesson="transactional-outbox" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="0.1 3.1"/><path fill-rule="evenodd" d="M4.5 4.5h15v15h-15zM7 8v8h10V8z" fill="currentColor"/><path d="m8.3 9.8 3.7 2.9 3.7-2.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Transactional outbox</b><small>How to save data and send a message when the database and the broker share no transaction.</small></span><i>10 min</i></a></li>
+</ol>
+<div class="catalog-note" data-nosnippet><p>Here each lesson works as text, without its 3D scene. Load the page again in a few minutes. If that does not help, use a newer browser.</p><button type="button" onclick="reload()">Load again</button></div>
+<p class="byline">By <a href="https://pawlobanano.github.io">Paweł Banach</a></p>
+</div>
+<div lang="pl">
+<h1>Zobacz, jak systemy webowe się psują i co je ratuje.</h1>
+<p>Interaktywny kurs 3D o projektowaniu systemów. Bez konta i bez śledzenia.</p>
+<ol class="catalog-list">
+<li><a class="catalog-row" href="load-balancing/pl/" data-lesson="load-balancing"><span class="emblem" data-lesson="load-balancing" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12h20M2 12h5c4.5 0 4-7 9-7h6M7 12c4.5 0 4 7 9 7h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Load balancing</b><small>Jak jeden adres rozkłada ruch na pulę serwerów i omija te, które padły.</small></span><i>5 min</i></a></li>
+<li><a class="catalog-row" href="circuit-breaker/pl/" data-lesson="circuit-breaker"><span class="emblem" data-lesson="circuit-breaker" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 1.5 5 13.5h5.5L9 22.5l10-13h-6z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></span><span><b>Circuit breaker</b><small>Jak serwis przestaje czekać na milczącego dostawcę i jak sprawdza, czy ten już wrócił.</small></span><i>13 min</i></a></li>
+<li><a class="catalog-row" href="thundering-herd/pl/" data-lesson="thundering-herd"><span class="emblem" data-lesson="thundering-herd" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1v5.5M12 23v-5.5M1 12h5.5M23 12h-5.5M9.4 4.3 12 7l2.6-2.7M9.4 19.7 12 17l2.6 2.7M4.3 9.4 7 12l-2.7 2.6M19.7 9.4 17 12l2.7 2.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg></span><span><b>The thundering herd problem</b><small>Jak jedna wygasła lista uruchamia to samo zapytanie wiele razy i dlaczego klienci nie powinni wracać naraz.</small></span><i>13 min</i></a></li>
+<li><a class="catalog-row" href="guard/pl/" data-lesson="guard"><span class="emblem" data-lesson="guard" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21V4.5a1.5 1.5 0 0 1 3 0V21z" fill="currentColor"/><path d="M6 7.5h16v5H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12.5 3-5h3l-3 5zM15.5 12.5l3-5h3l-3 5z" fill="currentColor"/></svg></span><span><b>Strażnik przed aplikacją</b><small>Jak zatrzymać thundering herd przed aplikacją, której nie możesz zmienić, na przykładzie programu Anicetus.</small></span><i>12 min</i></a></li>
+<li><a class="catalog-row" href="transactional-outbox/pl/" data-lesson="transactional-outbox"><span class="emblem" data-lesson="transactional-outbox" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="0.1 3.1"/><path fill-rule="evenodd" d="M4.5 4.5h15v15h-15zM7 8v8h10V8z" fill="currentColor"/><path d="m8.3 9.8 3.7 2.9 3.7-2.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Transactional outbox</b><small>Jak zapisać dane i wysłać wiadomość, gdy baza danych i broker nie mają wspólnej transakcji.</small></span><i>10 min</i></a></li>
+</ol>
+<div class="catalog-note" data-nosnippet><p>Tutaj każda lekcja działa jako tekst, bez sceny 3D. Wczytaj stronę ponownie za kilka minut. Jeśli to nie pomoże, użyj nowszej przeglądarki.</p><button type="button" onclick="reload()">Wczytaj ponownie</button></div>
+<p class="byline">Autor: <a href="https://pawlobanano.github.io">Paweł Banach</a></p>
+</div>
+</div>
+    <div class="notice" lang="pl" data-nosnippet>
+      <h2>Strona się nie uruchomiła</h2>
+      <p>Wczytaj ją ponownie za kilka minut. Jeśli to nie pomoże, użyj nowszej przeglądarki.</p>
+      <button type="button" onclick="reload()">Wczytaj ponownie</button>
+    </div>
+    <div class="notice" lang="en" data-nosnippet>
+      <h2>The page did not start</h2>
+      <p>Load it again in a few minutes. If that does not help, use a newer browser.</p>
+      <button type="button" onclick="reload()">Load again</button>
+    </div>
+    <noscript>
+      <style>.spinner, .about, body > :not(.boot) { display: none; } .boot { align-content: safe center; gap: 24px; padding: 48px 24px; overflow: auto; } .words:not(:empty) { display: block; } .words .catalog-note { display: none; }</style>
+      <div class="notice" data-nosnippet>
+        <h2>Systems in Motion</h2>
+        <p>These interactive 3D lessons need JavaScript.</p>
+      </div>
+    </noscript>
+  </div>
+  <script nomodule>stuck();</script>
+  <dialog class="upright" id="upright" aria-labelledby="upright-title" aria-describedby="upright-text">
+    <div class="upright-card">
+      <h2 id="upright-title"></h2>
+      <p id="upright-text"></p>
+    </div>
+  </dialog>
+</body>
+</html>

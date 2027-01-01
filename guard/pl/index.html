@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="pl" data-theme="dark" data-lesson="guard">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request coalescing: strażnik przed aplikacją · Systems in Motion</title>
+<meta name="description" content="Jak zatrzymać thundering herd przed aplikacją, której nie możesz zmienić, na przykładzie programu Anicetus. 4 kroki, laboratorium, źródła.">
+<meta name="author" content="Paweł Banach">
+<meta name="theme-color" content="#080602">
+<link rel="canonical" href="https://pawlobanano.github.io/systems-in-motion/guard/pl/">
+<link rel="alternate" hreflang="en" href="https://pawlobanano.github.io/systems-in-motion/guard/">
+<link rel="alternate" hreflang="pl" href="https://pawlobanano.github.io/systems-in-motion/guard/pl/">
+<link rel="alternate" hreflang="x-default" href="https://pawlobanano.github.io/systems-in-motion/guard/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Systems in Motion">
+<meta property="og:title" content="Request coalescing: strażnik przed aplikacją · Systems in Motion">
+<meta property="og:description" content="Jak zatrzymać thundering herd przed aplikacją, której nie możesz zmienić, na przykładzie programu Anicetus. 4 kroki, laboratorium, źródła.">
+<meta property="og:url" content="https://pawlobanano.github.io/systems-in-motion/guard/pl/">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://pawlobanano.github.io/systems-in-motion/pictures/guard-pl.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Scena 3D: Strażnik przed aplikacją. Strażnik przepuszcza jedno żądanie, resztę obsłuży cache aplikacji">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../hues.css">
+<style>
+@font-face {
+  font-family: "Geist";
+  src: url(../../fonts/geist-latin-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist";
+  src: url(../../fonts/geist-latin-ext-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+:root {
+  --text: #f2f4fa;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --text: #15181d;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 400 17px/1.65 "Geist", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+header,
+main,
+footer {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+header a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  color: var(--quiet);
+  text-decoration: none;
+}
+
+header .brand {
+  color: inherit;
+  font-weight: 600;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1 {
+  margin: 18px 0 12px;
+  font-size: clamp(34px, 7vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  margin: 0 0 18px;
+  font-size: clamp(25px, 5vw, 32px);
+}
+
+h3 {
+  margin: 0 0 14px;
+  color: var(--word);
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+h4 {
+  margin: 18px 0 4px;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0 0 16px;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--word);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  border-radius: 6px;
+  outline: 2px solid var(--word);
+  outline-offset: 3px;
+}
+
+main {
+  padding-top: 40px;
+}
+
+section {
+  margin-top: 72px;
+}
+
+.emblem {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1.5px var(--rim);
+  color: var(--on-fill);
+}
+
+.emblem svg {
+  width: 26px;
+  height: 26px;
+}
+
+.lead {
+  max-width: 34em;
+  font-size: 21px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+.start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin: 26px 0 22px;
+}
+
+.open {
+  display: inline-block;
+  padding: 11px 22px;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--on-fill);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.quiet,
+.start span,
+figcaption {
+  color: var(--quiet);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.place {
+  margin: 0 0 8px;
+  color: var(--word);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+figure {
+  margin: 0 0 22px;
+}
+
+figure a {
+  display: block;
+}
+
+img {
+  display: block;
+}
+
+figure img {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+
+figcaption {
+  margin-top: 10px;
+}
+
+.point {
+  padding: 16px 18px;
+  border: 1px solid var(--hem);
+  border-radius: 16px;
+  background: var(--tint);
+  font-weight: 500;
+}
+
+.facts {
+  margin: 26px 0;
+  padding-left: 18px;
+  border-left: 2px solid var(--hem);
+}
+
+.facts :is(p, ul, dl) {
+  margin: 0;
+  font-size: 16px;
+}
+
+.facts p + p {
+  margin-top: 8px;
+}
+
+.facts dl {
+  margin-top: 6px;
+}
+
+.facts dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin: 6px 0;
+}
+
+dt {
+  color: var(--quiet);
+}
+
+dd {
+  margin: 0;
+}
+
+.facts small {
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+ul,
+ol {
+  padding-left: 22px;
+}
+
+li {
+  margin: 6px 0;
+}
+
+details {
+  margin-top: 26px;
+  border-block: 1px solid var(--hem);
+}
+
+summary {
+  padding: 12px 0;
+  color: var(--word);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+details p {
+  margin: 14px 0 6px;
+}
+
+blockquote,
+.cite {
+  margin: 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--hem);
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+.cite {
+  margin-bottom: 22px;
+  padding-top: 4px;
+}
+
+cite {
+  font-style: normal;
+}
+
+footer {
+  padding-top: 72px;
+  padding-bottom: 48px;
+}
+
+nav ul {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 40px;
+  padding: 0;
+  list-style: none;
+}
+
+nav li {
+  margin: 0;
+}
+
+nav li a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--hem);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--text);
+  text-decoration: none;
+}
+
+nav li a[aria-current] {
+  background: var(--tint);
+}
+
+nav .emblem {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+
+nav .emblem svg {
+  width: 22px;
+  height: 22px;
+}
+
+nav span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+nav b {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+nav small {
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+@media (hover: hover) {
+  nav li a:hover {
+    background: var(--tint);
+  }
+
+  .open:hover {
+    filter: brightness(1.08);
+  }
+}
+
+@media (max-width: 560px) {
+  main {
+    padding-top: 24px;
+  }
+
+  section {
+    margin-top: 60px;
+  }
+
+  figure {
+    margin-inline: -12px;
+  }
+
+  figcaption {
+    padding: 0 12px;
+  }
+}
+</style>
+<script>
+{
+  const root = document.documentElement;
+  let saved = "";
+  try {
+    saved = localStorage.getItem("sim:theme");
+  } catch {}
+  const light = matchMedia("(prefers-color-scheme: light)").matches;
+  root.dataset.theme = saved === "light" || (saved === "system" && light) ? "light" : "dark";
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue("--page");
+  const keep = ({ target }) => {
+    if (!target.closest(".into")) return;
+    try {
+      localStorage.setItem("sim:lang", root.lang);
+    } catch {}
+  };
+  for (const press of ["click", "auxclick"]) addEventListener(press, keep, true);
+}
+</script>
+</head>
+<body>
+<header><a class="into brand" href="../../"><img src="../../favicon.svg" alt="" width="22" height="22">Systems in Motion</a><a href="../../guard/" lang="en" hreflang="en">English</a></header>
+<main>
+<span class="emblem" data-lesson="guard" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21V4.5a1.5 1.5 0 0 1 3 0V21z" fill="currentColor"/><path d="M6 7.5h16v5H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12.5 3-5h3l-3 5zM15.5 12.5l3-5h3l-3 5z" fill="currentColor"/></svg></span>
+<h1>Strażnik przed aplikacją</h1>
+<p class="lead">Jak zatrzymać thundering herd przed aplikacją, której nie możesz zmienić, na przykładzie programu Anicetus.</p>
+<p class="start"><a class="into open" href="../../#/guard/1">Otwórz lekcję w 3D</a><span>4 kroki · laboratorium · 12 min</span></p>
+<p class="quiet">Ta strona to tekst interaktywnej lekcji. W 3D system działa, czas można cofnąć, a w laboratorium zmieniasz ustawienia. Model jest uproszczony, a jego liczby to tylko przykłady.</p>
+<section>
+<p class="place">Krok 1/4 · Problem</p>
+<h2>Jedna wiadomość budzi wszystkie strony naraz</h2>
+<figure><a class="into" href="../../#/guard/1"><picture><source media="(max-width: 560px)" srcset="../../pictures/guard-1-pl-narrow.webp" width="824" height="860"><img src="../../pictures/guard-1-pl.webp" width="1200" height="675" alt="Scena 3D: Jedna wiadomość budzi wszystkie strony naraz"></picture></a><figcaption>Sześć stron zapytało naraz o tę samą listę. Dwa zapytania trwają, cztery czekają, a zamówienie stoi za nimi.</figcaption></figure>
+<p class="point">Wiadomość wysłana do wszystkich naraz może zamienić każdą otwartą stronę w to samo zapytanie do bazy.</p>
+<p>„Bestsellery dziś” to lista z poprzedniej lekcji. Teraz sklep wycofuje produkt z pierwszego miejsca. Aplikacja usuwa listę z cache i wysyła do wszystkich otwartych stron jedną wiadomość: lista się zmieniła. Każda od razu prosi o nową.</p>
+<p>Nic nie wygasło i nikt nowy nie przyszedł, a baza dostaje tyle takich samych zapytań, ile jest otwartych stron. To też thundering herd, ale wywołał go sam sklep. Starej listy nie można podać, bo jest na niej wycofany produkt. Jeśli możesz zmienić aplikację, najpierw wstaw nową listę do cache, potem wyślij wiadomość.</p>
+<p><a class="into" href="../../#/guard/1">Zobacz ten krok w 3D →</a></p>
+<section class="facts">
+<h3>W tym modelu</h3>
+<h4>Liczby tej sceny</h4>
+<p>Liczby są małe, żeby dało się śledzić każde żądanie. W poprzedniej lekcji to samo zapytanie trwało 3 s. Tutaj trwa <strong>2 s</strong>, żeby scena z sześcioma stronami trwała krócej.</p>
+<dl><div><dt>Otwarte strony</dt><dd>6</dd></div><div><dt>Miejsca w bazie</dt><dd>2</dd></div><div><dt>Zapytanie o listę</dt><dd>2 s</dd></div><div><dt>Zamówienie</dt><dd>0,6 s</dd></div></dl>
+<h4>Kiedy zapytań jest tyle, ile stron</h4>
+<p>Gdy wszystkie strony pytają, <strong>zanim pierwsza lista trafi do cache</strong>. Liczy się całe zapytanie razem z drogą. Gdy trwa to 0,1 s, a strony pytają w ciągu 3 s, wystarcza zwykle <strong>jedno albo dwa</strong> zapytania.</p>
+</section>
+<section class="facts">
+<h3>W prawdziwym systemie</h3>
+<h4>Czego spróbować najpierw</h4>
+<p>Gdy aplikacja jest twoja, <strong>zapełnij cache przed wysłaniem wiadomości</strong>. Gdy dwie zmiany następują tuż po sobie, starsza lista <strong>nie może nadpisać nowszej</strong>: pomaga na przykład numer wersji. Z tego samego powodu AWS radzi usuwać listę z cache, a nie ją podmieniać. Gdy lista jest taka sama dla wszystkich, możesz też wysłać ją <strong>w samej wiadomości</strong>. Wysyłanie <strong>po kolei</strong> pomaga, gdy trwa wyraźnie dłużej niż zapytanie. Ceną jest stara lista, którą część stron pokazuje dłużej.</p>
+</section>
+<section class="facts">
+<h3>Linki</h3>
+<ul><li><a href="https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/ecommerce-caching-valkey.html">Amazon ElastiCache for e-commerce applications</a> <small>AWS</small></li><li><a href="https://graphql-ruby.org/guides/subscriptions/broadcast_md.html">Broadcasts: compute once, deliver to all</a> <small>GraphQL Ruby</small></li><li><a href="https://documentation.onesignal.com/docs/en/throttling">Throttling: messages spread in time</a> <small>OneSignal</small></li></ul>
+</section>
+<details>
+<summary>Źródła i cytaty (2)</summary>
+<p>Przykład z Discorda: jedno ogłoszenie dla wszystkich, ludzie otwierają aplikację i mnóstwo ruchu trafia do bazy.</p>
+<blockquote lang="en">Let’s imagine a big announcement on a large server that notifies @everyone: users are going to open the app and read the message, sending tons of traffic to the database.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://discord.com/blog/how-discord-stores-trillions-of-messages#:~:text=Let%E2%80%99s%20imagine%20a%20big%20announcement,of%20traffic%20to%20the%20database.">Discord: How Discord Stores Trillions of Messages</a></cite></p>
+<p>W Turbo for Rails jedna wiadomość sprawia, że wszyscy podłączeni klienci ładują stronę od nowa.</p>
+<blockquote lang="en">You can broadcast &#34;page refresh&#34; stream actions. This will make subscribed clients reload the page.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.rubydoc.info/github/hotwired/turbo-rails/Turbo/Broadcastable#:~:text=You%20can%20broadcast%20%22page%20refresh%22,subscribed%20clients%20reload%20the%20page.">Turbo for Rails: Turbo::Broadcastable</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Krok 2/4 · Rozwiązanie</p>
+<h2>Strażnik przepuszcza jedno żądanie, resztę obsłuży cache aplikacji</h2>
+<figure><a class="into" href="../../#/guard/2"><picture><source media="(max-width: 560px)" srcset="../../pictures/guard-2-pl-narrow.webp" width="824" height="860"><img src="../../pictures/guard-2-pl.webp" width="1200" height="675" alt="Scena 3D: Strażnik przepuszcza jedno żądanie, resztę obsłuży cache aplikacji" loading="lazy"></picture></a><figcaption>Jedno zapytanie jest w bazie, a pięć żądań stoi przed szlabanem. Drugie miejsce było wolne, więc zamówienie weszło od razu.</figcaption></figure>
+<p class="point">Strażnik nie ma odpowiedzi. Daje jej czas, żeby trafiła do cache aplikacji. Bez tego cache to samo stado idzie do bazy później.</p>
+<p>Przed aplikacją, której nie możesz zmienić, staje strażnik. Przepuszcza jedno żądanie i opuszcza szlaban przed resztą. Gdy odpowiedź wraca, podnosi go, a reszta sama idzie po listę. Warunek: aplikacja zapisuje ją we wspólnym cache swoich kopii, zanim odpowie.</p>
+<p>Strażnik też łączy żądania (request coalescing), ale nie podaje odpowiedzi. Jest zbędny, gdy robi to CDN, Varnish albo sama aplikacja. Przydaje się, gdy nie chcesz usuwać listy z jeszcze jednego cache. Taki jest Anicetus (autor: Rafael Dantas Justo). Domyślnie zaczyna po 1000 takich żądań, a zatrzymane odsyła z kodem 503.</p>
+<p><a class="into" href="../../#/guard/2">Zobacz ten krok w 3D →</a></p>
+<section class="facts">
+<h3>W tym modelu</h3>
+<h4>Od którego żądania i co z resztą</h4>
+<p>Tutaj szlaban opada za <strong>pierwszym</strong> żądaniem, a reszta <strong>czeka</strong> i rusza w jednym rzędzie.</p>
+<p><b>W prawdziwym systemie:</b> Gotowy program Anicetus v3.0.0 (anicetus-http) ma <strong>próg, domyślnie 1000</strong>, a zatrzymanym zwraca <strong>503</strong> z nagłówkiem Retry-After: 1. Czekanie trzeba włączyć. Zatrzymywanie od pierwszego żądania (single-flight) opisuje jego <strong>biblioteka</strong>. Czekające ruszają prawie razem, w przypadkowej kolejności.</p>
+</section>
+<section class="facts">
+<h3>W prawdziwym systemie</h3>
+<h4>Kiedy strażnik jest zbędny</h4>
+<p>Gdy możesz zmienić aplikację. Gdy żądania łączy już <strong>CDN albo Varnish</strong>. Gdy robi to <strong>single-flight</strong> w każdej kopii aplikacji: 4 kopie to najwyżej 4 zapytania, a to często wystarcza. Gdy przez chwilę wystarczy <strong>stara lista</strong>. Gdy ruch jest za mały na stado.</p>
+</section>
+<section class="facts">
+<h3>Ryzyko</h3>
+<h4>Najpierw zapis, potem odpowiedź</h4>
+<p>Gdy aplikacja odpowiada, <strong>zanim</strong> zapisze listę, szlaban idzie w górę za wcześnie i stado przechodzi. Bez cache wysyła tu i tak <strong>6 zapytań</strong>, a ostatnia strona czeka <strong>13,9 s</strong> zamiast 9,4 s bez strażnika. Trzy kopie aplikacji z osobnymi cache mogą wysłać 5.</p>
+<h4>Co kierować przez strażnika</h4>
+<p>Strażnik to dodatkowy przystanek, a gdy padnie, nic przez niego nie przejdzie. Kieruj więc do niego <strong>tylko żądania o listę</strong>: na scenie zamówienia i wiadomości idą obok. Zamówienie (POST) program Anicetus przepuściłby bez zatrzymania, a połączeń WebSocket wersja 3.0.0 nie przekazuje. Po podniesieniu szlabanu cała fala trafia do aplikacji <strong>naraz</strong>, więc ona i jej cache muszą ją unieść.</p>
+</section>
+<section class="facts">
+<h3>Linki</h3>
+<ul><li><a href="https://github.com/rafaeljusto/anicetus">Anicetus: the repository</a> <small>Rafael Dantas Justo, GitHub</small></li><li><a href="https://github.com/rafaeljusto/anicetus/blob/v3.0.0/internal/http/request.go">Anicetus v3.0.0: request.go</a> <small>Rafael Dantas Justo, GitHub</small></li><li><a href="https://www.youtube.com/watch?v=vInKlTQMKBc">Anicetus: a talk by its author (7 min)</a> <small>Rafael Dantas Justo, YouTube, 2024</small></li></ul>
+</section>
+<details>
+<summary>Źródła i cytaty (8)</summary>
+<p>Odpowiedzi zapisuje w cache i podaje z niego aplikacja. Anicetus daje tylko czas na zapełnienie cache.</p>
+<blockquote lang="en">It's the responsibility of the backend application to cache the responses and serve them from the cache. This solution will just give enough time for the cache to be populated.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=It's%20the%20responsibility%20of%20the,the%20cache%20to%20be%20populated.">Anicetus v3.0.0: README and package documentation</a></cite></p>
+<p>Gdy odpowiedzi nie da się zapisać w cache, zatrzymanie i puszczenie żądań tylko przesuwa stado w czasie.</p>
+<blockquote lang="en">Blocking then releasing only time-shifts the herd; it doesn't remove it.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=Blocking%20then%20releasing%20only%20time%2Dshifts,herd%3B%20it%20doesn't%20remove%20it.">Anicetus v3.0.0: README and package documentation</a></cite></p>
+<p>Przechodzi jedno żądanie, a inne są zatrzymane. Gdy odpowiedź jest gotowa, strażnik je puszcza.</p>
+<blockquote lang="en">only allowing a single request to pass through to the resource, while the others are blocked. Once the resource is available, the blocked requests are released.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=only%20allowing%20a%20single%20request,the%20blocked%20requests%20are%20released.">Anicetus v3.0.0: README and package documentation</a></cite></p>
+<p>Anicetus robi request coalescing także dla wielu kopii programu. Biblioteka singleflight działa tylko w jednym procesie.</p>
+<blockquote lang="en">You run multiple instances and need cross-instance coalescing that in-process singleflight can't give you</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=You%20run%20multiple%20instances%20and,in%2Dprocess%20singleflight%20can't%20give%20you">Anicetus v3.0.0: README and package documentation</a></cite></p>
+<p>Autor zaczyna od pytania, czy w ogóle go potrzebujesz: wiele systemów rozwiązuje to już w innym miejscu.</p>
+<blockquote lang="en">The thundering herd is a real problem, but a lot of stacks already solve it somewhere else.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=The%20thundering%20herd%20is%20a,already%20solve%20it%20somewhere%20else.">Anicetus v3.0.0: README and package documentation</a></cite></p>
+<p>Dla kogo jest: jedno żądanie na wiele procesów, przed aplikacją, której nie da się łatwo zmienić, i bez CDN, który zrobiłby to za ciebie.</p>
+<blockquote lang="en">coordinating a single request through to the backend across processes, in front of a backend you can't easily change, without a CDN doing it for you.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=coordinating%20a%20single%20request%20through,CDN%20doing%20it%20for%20you.">Anicetus v3.0.0: README and package documentation</a></cite></p>
+<p>Domyślny próg gotowego programu (anicetus-http) to 1000 żądań.</p>
+<blockquote lang="en">config.Detector.RequestsPerMinute = 1000</blockquote>
+<p class="cite" lang="en"><cite><a href="https://raw.githubusercontent.com/rafaeljusto/anicetus/v3.0.0/internal/http/config.go#:~:text=config.Detector.RequestsPerMinute%20%3D%201000">Anicetus v3.0.0: settings of the anicetus-http server</a></cite></p>
+<p>Bez ustawionego czasu czekania zatrzymane żądanie od razu dostaje 503 z nagłówkiem Retry-After.</p>
+<blockquote lang="en">Zero disables waiting: blocked requests get an immediate 503 + Retry-After.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://raw.githubusercontent.com/rafaeljusto/anicetus/v3.0.0/internal/http/config.go#:~:text=Zero%20disables%20waiting%3A%20blocked%20requests,an%20immediate%20503%20%2B%20Retry%2DAfter.">Anicetus v3.0.0: settings of the anicetus-http server</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Krok 3/4 · Rozwiązanie</p>
+<h2>Grupa żądań musi zgadzać się z kluczem cache</h2>
+<figure><a class="into" href="../../#/guard/3"><picture><source media="(max-width: 560px)" srcset="../../pictures/guard-3-pl-narrow.webp" width="824" height="860"><img src="../../pictures/guard-3-pl.webp" width="1200" height="675" alt="Scena 3D: Grupa żądań musi zgadzać się z kluczem cache" loading="lazy"></picture></a><figcaption>Szlaban jest w górze, a w cache leży tylko polska lista. Trzy angielskie żądania czekały na darmo i teraz pytają bazę.</figcaption></figure>
+<p class="point">Za szeroka grupa każe czekać na cudzą odpowiedź. Za wąska nikogo nie zatrzymuje. Dobra jest taka jak klucz cache.</p>
+<p>Trzy strony są w wersji polskiej, trzy w angielskiej. Adres jest ten sam, język (pl albo en) podaje nagłówek, a w cache leżą dwie osobne listy. Strażnik tego nie widzi i dla wszystkich ma jeden szlaban. Wraca polska lista, szlaban idzie w górę, a trzy angielskie żądania dopiero teraz pytają bazę.</p>
+<p>Potem każda wersja ma własny szlaban i wystarczają dwa zapytania. Cechy, po których strażnik poznaje takie same żądania, to fingerprint. Muszą zgadzać się z kluczem cache. Złej listy nikt nie dostaje, bo strażnik żadnej nie podaje.</p>
+<p><a class="into" href="../../#/guard/3">Zobacz ten krok w 3D →</a></p>
+<section class="facts">
+<h3>W prawdziwym systemie</h3>
+<h4>Co Anicetus bierze za takie same</h4>
+<p>Domyślnie żądania GET o tym samym protokole, hoście, ścieżce i parametrach adresu. <strong>Nagłówek z językiem trzeba dodać samemu</strong>, a jego wartość musi być zawsze zapisana tak samo: „en-US” i „en-US,en;q=0.9” to dwie grupy.</p>
+<h4>Za wąska grupa</h4>
+<p>Gdy do cech grupy trafi <strong>ciasteczko sesji</strong>, każda strona jest sama w swojej grupie. Strażnik przepuszcza wtedy wszystkie sześć.</p>
+<h4>CloudFront sam pilnuje tej zgodności</h4>
+<p>Tam cache i łączenie żądań to <strong>jedna część</strong>: CloudFront łączy tylko żądania z tym samym kluczem cache. Strażnik nie zna klucza cache aplikacji, więc zgodności musisz pilnować <strong>ty</strong>.</p>
+</section>
+<section class="facts">
+<h3>Ryzyko</h3>
+<h4>Odpowiedź tylko dla jednej osoby</h4>
+<p>Koszyk każdy ma inny, więc takich żądań <strong>nie da się zgrupować</strong>. Tu pomaga rozłożenie żądań w czasie: ostatni krok poprzedniej lekcji.</p>
+</section>
+<section class="facts">
+<h3>Linki</h3>
+<ul><li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html">Request collapsing and the cache key</a> <small>Amazon CloudFront</small></li><li><a href="https://www.rfc-editor.org/rfc/rfc9111.txt">Constructing responses from caches, section 4</a> <small>RFC 9111</small></li></ul>
+</section>
+<details>
+<summary>Źródła i cytaty (3)</summary>
+<p>Gdy fingerprint nie zgadza się z kluczem cache, strażnik łączy żądania, które do siebie nie pasują, albo przepuszcza stado. Powodem bywają ciasteczka i nagłówki z Vary, na przykład język.</p>
+<blockquote lang="en">The fingerprint can't be aligned with the backend's cache key (auth, cookies, Vary headers, query normalization). A mismatch either over-coalesces unrelated requests or lets the herd leak anyway.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=The%20fingerprint%20can't%20be%20aligned,lets%20the%20herd%20leak%20anyway.">Anicetus v3.0.0: README and package documentation</a></cite></p>
+<p>To samo mówi standard HTTP o łączeniu żądań w cache: gdy odpowiedź nie pasuje do części z nich, idą one dalej. Mogą na tym stracić czas.</p>
+<blockquote lang="en">if the cache cannot use the returned response for some or all of the collapsed requests, it will need to forward the requests in order to satisfy them, potentially introducing additional latency.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://www.rfc-editor.org/rfc/rfc9111.txt#:~:text=if%20the%20cache%20cannot%20use,them%2C%20potentially%20introducing%20additional%20latency.">RFC 9111: HTTP Caching</a></cite></p>
+<p>Aplikacja musi mieć w cache odpowiedź dla wszystkich żądań z tym samym fingerprintem.</p>
+<blockquote lang="en">The backend MUST create a cache response for requests with the same fingerprint to avoid the thundering herd to hit the infrastructure.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=The%20backend%20MUST%20create%20a,herd%20to%20hit%20the%20infrastructure.">Anicetus v3.0.0: README and package documentation</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Krok 4/4 · Awaria</p>
+<h2>Po fali szlaban zostaje w górze</h2>
+<figure><a class="into" href="../../#/guard/4"><picture><source media="(max-width: 560px)" srcset="../../pictures/guard-4-pl-narrow.webp" width="824" height="860"><img src="../../pictures/guard-4-pl.webp" width="1200" height="675" alt="Scena 3D: Po fali szlaban zostaje w górze" loading="lazy"></picture></a><figcaption>Szlaban jest w górze, bo strażnik jeszcze odpoczywa. Cała druga fala poszła do bazy, a zamówienie czeka.</figcaption></figure>
+<p class="point">Po każdej fali strażnik przez pewien czas odpoczywa. Fala po drugiej zmianie trafia wtedy wprost do bazy.</p>
+<p>Strażnik nie sprawdza, czy lista leży w cache. Wie tylko, że odpowiedź wróciła. Potem przez ustalony czas nikogo nie zatrzymuje, żeby nie uznać tej samej fali za nowe stado. Ten odpoczynek to cooldown: tutaj 12 s, w programie Anicetus domyślnie 10 minut.</p>
+<p>Cena: druga zmiana w tym czasie nie ma ochrony. Lista znika, strony dostają wiadomość, a szlaban nadal jest w górze. Sześć takich samych zapytań idzie do bazy i zamówienie znowu czeka. Cooldown powinien liczyć się od końca fali i być wyraźnie krótszy niż czas między zmianami.</p>
+<p><a class="into" href="../../#/guard/4">Zobacz ten krok w 3D →</a></p>
+<section class="facts">
+<h3>W tym modelu</h3>
+<h4>Długość odpoczynku</h4>
+<p>Tutaj <strong>12 s</strong>, żeby zmieścił się w scenie. Przy <strong>4,5 s</strong> szlaban zdążyłby opaść przed drugą falą i każda zmiana dałaby jedno zapytanie.</p>
+<p><b>W prawdziwym systemie:</b> W programie Anicetus domyślnie <strong>10 minut</strong>. Krótszy da się ustawić, ale szlaban i tak zostaje w górze <strong>co najmniej 30 s</strong>. Nie ustawiaj <strong>0</strong>: w v3.0.0 ze stanem w pamięci odpoczynek nigdy się wtedy nie kończy. Ta notatka opisuje wersję 3.0.0 z lipca 2026 r. Nowsza może działać inaczej.</p>
+</section>
+<section class="facts">
+<h3>W prawdziwym systemie</h3>
+<h4>Jaki czas wybrać</h4>
+<p>Wyraźnie krótszy niż czas między zmianami i niż <strong>życie wpisu w cache</strong>. W Anicetus v3.0.0 ze stanem w pamięci ustaw <strong>mniej niż połowę</strong> tego czasu. Na spokojnej stronie odpoczynek trwa tam nawet dwa razy dłużej, niż ustawisz.</p>
+<h4>Zwykły ruch też zaczyna odpoczynek</h4>
+<p>Strażnik, który działa od pierwszego żądania, odpoczywa <strong>także po jednym zwykłym wejściu</strong>. Próg tylko to odsuwa: w gotowym programie v3.0.0 wraca do niego <strong>jedno żądanie na minutę</strong>, więc częstszy ruch w końcu go wyczerpie. Lepszy jest odpoczynek <strong>tylko po fali, w której ktoś czekał</strong> (w bibliotece Anicetus: własny kod). W <strong>v3.0.0</strong> ze stanem w pamięci każde następne żądanie zaczyna odpoczynek od nowa, więc przy ciągłym ruchu sam krótszy cooldown nie pomaga. Tutaj między falami jest cisza.</p>
+</section>
+<section class="facts">
+<h3>Ryzyko</h3>
+<h4>Błąd to też odpowiedź</h4>
+<p>Szlaban powinien iść w górę <strong>tylko po dobrej odpowiedzi</strong>. Gotowy program v3.0.0 nie patrzy na jej kod: po błędzie <strong>500</strong> podnosi szlaban przy pustym cache. Pokazuje to laboratorium.</p>
+</section>
+<section class="facts">
+<h3>Linki</h3>
+<ul><li><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0">Anicetus v3.0.0: README and package documentation</a> <small>pkg.go.dev</small></li><li><a href="https://github.com/rafaeljusto/anicetus/blob/v3.0.0/internal/mapexp/map.go">Anicetus v3.0.0: map.go</a> <small>Rafael Dantas Justo, GitHub</small></li><li><a href="https://github.com/rafaeljusto/anicetus/blob/v3.0.0/storage/options.go">Anicetus v3.0.0: options.go</a> <small>Rafael Dantas Justo, GitHub</small></li></ul>
+</section>
+<details>
+<summary>Źródła i cytaty (5)</summary>
+<p>Po obsłużeniu stada strażnik przez pewien czas nie analizuje żądań. To cooldown.</p>
+<blockquote lang="en">After the thundering herd is handled, the detector will stop analysing the requests for a while (cooldown period).</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=After%20the%20thundering%20herd%20is,for%20a%20while%20(cooldown%20period).">Anicetus v3.0.0: README and package documentation</a></cite></p>
+<p>Powód: to samo stado nie ma być wykryte drugi raz.</p>
+<blockquote lang="en">This is to avoid the thundering herd to be detected again in a short period of time.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=This%20is%20to%20avoid%20the,a%20short%20period%20of%20time.">Anicetus v3.0.0: README and package documentation</a></cite></p>
+<p>Długość odpoczynku dobiera się do ryzyka, że cache będzie nieaktualny.</p>
+<blockquote lang="en">configured taking the stale cache risk of the backend into account.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0#:~:text=configured%20taking%20the%20stale%20cache,of%20the%20backend%20into%20account.">Anicetus v3.0.0: README and package documentation</a></cite></p>
+<p>Gotowy program odpoczywa domyślnie 10 minut.</p>
+<blockquote lang="en">config.Detector.CoolDown = 10 * time.Minute</blockquote>
+<p class="cite" lang="en"><cite><a href="https://raw.githubusercontent.com/rafaeljusto/anicetus/v3.0.0/internal/http/config.go#:~:text=config.Detector.CoolDown%20%3D%2010%20*%20time.Minute">Anicetus v3.0.0: settings of the anicetus-http server</a></cite></p>
+<p>Gotowy program zgłasza koniec, gdy tylko przyjdzie odpowiedź. Jej treści ani kodu nie sprawdza.</p>
+<blockquote lang="en">forwardRequestWithResponseHandler(func(*http.Response) error { return resources.Anicetus.RequestDone(r.Context(), fingerprint) }),</blockquote>
+<p class="cite" lang="en"><cite><a href="https://raw.githubusercontent.com/rafaeljusto/anicetus/v3.0.0/internal/http/handlers.go#:~:text=forwardRequestWithResponseHandler(func(*http.Response)%20error%20%7B%20return%20resources.Anicetus.RequestDone(r.Context()%2C%20fingerprint)%20%7D)%2C">Anicetus v3.0.0: request handler of the anicetus-http server</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Laboratorium</p>
+<h2>Kiedy strażnik pomaga?</h2>
+<p>Wybierz test, a potem sprawdź po kolei jego ustawienia. Wiadomość, strony i baza są zawsze takie same, więc o różnicy decyduje tylko ustawienie.</p>
+<p><a class="into open" href="../../#/guard/lab">Otwórz laboratorium w 3D</a></p>
+</section>
+<section>
+<h2>Źródła</h2>
+<ol lang="en"><li><a href="https://pkg.go.dev/github.com/rafaeljusto/anicetus/v3@v3.0.0">Anicetus v3.0.0: README and package documentation</a></li><li><a href="https://raw.githubusercontent.com/rafaeljusto/anicetus/v3.0.0/internal/http/config.go">Anicetus v3.0.0: settings of the anicetus-http server</a></li><li><a href="https://raw.githubusercontent.com/rafaeljusto/anicetus/v3.0.0/internal/http/handlers.go">Anicetus v3.0.0: request handler of the anicetus-http server</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9111.txt">RFC 9111: HTTP Caching</a></li><li><a href="https://discord.com/blog/how-discord-stores-trillions-of-messages">Discord: How Discord Stores Trillions of Messages</a></li><li><a href="https://www.rubydoc.info/github/hotwired/turbo-rails/Turbo/Broadcastable">Turbo for Rails: Turbo::Broadcastable</a></li></ol>
+<p class="quiet">Sprawdzono 28.12.2026</p>
+</section>
+</main>
+<footer>
+<nav aria-labelledby="all"><h2 id="all">Wszystkie lekcje</h2><ul><li><a href="../../load-balancing/pl/" data-lesson="load-balancing"><span class="emblem" data-lesson="load-balancing" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12h20M2 12h5c4.5 0 4-7 9-7h6M7 12c4.5 0 4 7 9 7h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Load balancing</b><small>Jak jeden adres rozkłada ruch na pulę serwerów i omija te, które padły.</small></span></a></li><li><a href="../../circuit-breaker/pl/" data-lesson="circuit-breaker"><span class="emblem" data-lesson="circuit-breaker" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 1.5 5 13.5h5.5L9 22.5l10-13h-6z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></span><span><b>Circuit breaker</b><small>Jak serwis przestaje czekać na milczącego dostawcę i jak sprawdza, czy ten już wrócił.</small></span></a></li><li><a href="../../thundering-herd/pl/" data-lesson="thundering-herd"><span class="emblem" data-lesson="thundering-herd" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1v5.5M12 23v-5.5M1 12h5.5M23 12h-5.5M9.4 4.3 12 7l2.6-2.7M9.4 19.7 12 17l2.6 2.7M4.3 9.4 7 12l-2.7 2.6M19.7 9.4 17 12l2.7 2.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg></span><span><b>The thundering herd problem</b><small>Jak jedna wygasła lista uruchamia to samo zapytanie wiele razy i dlaczego klienci nie powinni wracać naraz.</small></span></a></li><li><a href="../../guard/pl/" aria-current="page" data-lesson="guard"><span class="emblem" data-lesson="guard" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21V4.5a1.5 1.5 0 0 1 3 0V21z" fill="currentColor"/><path d="M6 7.5h16v5H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12.5 3-5h3l-3 5zM15.5 12.5l3-5h3l-3 5z" fill="currentColor"/></svg></span><span><b>Strażnik przed aplikacją</b><small>Jak zatrzymać thundering herd przed aplikacją, której nie możesz zmienić, na przykładzie programu Anicetus.</small></span></a></li><li><a href="../../transactional-outbox/pl/" data-lesson="transactional-outbox"><span class="emblem" data-lesson="transactional-outbox" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="0.1 3.1"/><path fill-rule="evenodd" d="M4.5 4.5h15v15h-15zM7 8v8h10V8z" fill="currentColor"/><path d="m8.3 9.8 3.7 2.9 3.7-2.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Transactional outbox</b><small>Jak zapisać dane i wysłać wiadomość, gdy baza danych i broker nie mają wspólnej transakcji.</small></span></a></li></ul></nav>
+<p class="quiet">Autor: <a href="https://pawlobanano.github.io">Paweł Banach</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-lesson="load-balancing">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Load balancing and health checks · Systems in Motion</title>
+<meta name="description" content="How one address spreads traffic over a pool of servers and routes around the ones that fail. 3 steps, a lab, sources.">
+<meta name="author" content="Paweł Banach">
+<meta name="theme-color" content="#080602">
+<link rel="canonical" href="https://pawlobanano.github.io/systems-in-motion/load-balancing/">
+<link rel="alternate" hreflang="en" href="https://pawlobanano.github.io/systems-in-motion/load-balancing/">
+<link rel="alternate" hreflang="pl" href="https://pawlobanano.github.io/systems-in-motion/load-balancing/pl/">
+<link rel="alternate" hreflang="x-default" href="https://pawlobanano.github.io/systems-in-motion/load-balancing/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Systems in Motion">
+<meta property="og:title" content="Load balancing and health checks · Systems in Motion">
+<meta property="og:description" content="How one address spreads traffic over a pool of servers and routes around the ones that fail. 3 steps, a lab, sources.">
+<meta property="og:url" content="https://pawlobanano.github.io/systems-in-motion/load-balancing/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:image" content="https://pawlobanano.github.io/systems-in-motion/pictures/load-balancing-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="3D scene: Load balancing. The load balancer routes around a broken server">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../hues.css">
+<style>
+@font-face {
+  font-family: "Geist";
+  src: url(../fonts/geist-latin-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist";
+  src: url(../fonts/geist-latin-ext-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+:root {
+  --text: #f2f4fa;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --text: #15181d;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 400 17px/1.65 "Geist", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+header,
+main,
+footer {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+header a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  color: var(--quiet);
+  text-decoration: none;
+}
+
+header .brand {
+  color: inherit;
+  font-weight: 600;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1 {
+  margin: 18px 0 12px;
+  font-size: clamp(34px, 7vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  margin: 0 0 18px;
+  font-size: clamp(25px, 5vw, 32px);
+}
+
+h3 {
+  margin: 0 0 14px;
+  color: var(--word);
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+h4 {
+  margin: 18px 0 4px;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0 0 16px;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--word);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  border-radius: 6px;
+  outline: 2px solid var(--word);
+  outline-offset: 3px;
+}
+
+main {
+  padding-top: 40px;
+}
+
+section {
+  margin-top: 72px;
+}
+
+.emblem {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1.5px var(--rim);
+  color: var(--on-fill);
+}
+
+.emblem svg {
+  width: 26px;
+  height: 26px;
+}
+
+.lead {
+  max-width: 34em;
+  font-size: 21px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+.start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin: 26px 0 22px;
+}
+
+.open {
+  display: inline-block;
+  padding: 11px 22px;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--on-fill);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.quiet,
+.start span,
+figcaption {
+  color: var(--quiet);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.place {
+  margin: 0 0 8px;
+  color: var(--word);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+figure {
+  margin: 0 0 22px;
+}
+
+figure a {
+  display: block;
+}
+
+img {
+  display: block;
+}
+
+figure img {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+
+figcaption {
+  margin-top: 10px;
+}
+
+.point {
+  padding: 16px 18px;
+  border: 1px solid var(--hem);
+  border-radius: 16px;
+  background: var(--tint);
+  font-weight: 500;
+}
+
+.facts {
+  margin: 26px 0;
+  padding-left: 18px;
+  border-left: 2px solid var(--hem);
+}
+
+.facts :is(p, ul, dl) {
+  margin: 0;
+  font-size: 16px;
+}
+
+.facts p + p {
+  margin-top: 8px;
+}
+
+.facts dl {
+  margin-top: 6px;
+}
+
+.facts dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin: 6px 0;
+}
+
+dt {
+  color: var(--quiet);
+}
+
+dd {
+  margin: 0;
+}
+
+.facts small {
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+ul,
+ol {
+  padding-left: 22px;
+}
+
+li {
+  margin: 6px 0;
+}
+
+details {
+  margin-top: 26px;
+  border-block: 1px solid var(--hem);
+}
+
+summary {
+  padding: 12px 0;
+  color: var(--word);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+details p {
+  margin: 14px 0 6px;
+}
+
+blockquote,
+.cite {
+  margin: 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--hem);
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+.cite {
+  margin-bottom: 22px;
+  padding-top: 4px;
+}
+
+cite {
+  font-style: normal;
+}
+
+footer {
+  padding-top: 72px;
+  padding-bottom: 48px;
+}
+
+nav ul {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 40px;
+  padding: 0;
+  list-style: none;
+}
+
+nav li {
+  margin: 0;
+}
+
+nav li a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--hem);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--text);
+  text-decoration: none;
+}
+
+nav li a[aria-current] {
+  background: var(--tint);
+}
+
+nav .emblem {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+
+nav .emblem svg {
+  width: 22px;
+  height: 22px;
+}
+
+nav span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+nav b {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+nav small {
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+@media (hover: hover) {
+  nav li a:hover {
+    background: var(--tint);
+  }
+
+  .open:hover {
+    filter: brightness(1.08);
+  }
+}
+
+@media (max-width: 560px) {
+  main {
+    padding-top: 24px;
+  }
+
+  section {
+    margin-top: 60px;
+  }
+
+  figure {
+    margin-inline: -12px;
+  }
+
+  figcaption {
+    padding: 0 12px;
+  }
+}
+</style>
+<script>
+{
+  const root = document.documentElement;
+  let saved = "";
+  try {
+    saved = localStorage.getItem("sim:theme");
+  } catch {}
+  const light = matchMedia("(prefers-color-scheme: light)").matches;
+  root.dataset.theme = saved === "light" || (saved === "system" && light) ? "light" : "dark";
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue("--page");
+  const keep = ({ target }) => {
+    if (!target.closest(".into")) return;
+    try {
+      localStorage.setItem("sim:lang", root.lang);
+    } catch {}
+  };
+  for (const press of ["click", "auxclick"]) addEventListener(press, keep, true);
+}
+</script>
+</head>
+<body>
+<header><a class="into brand" href="../"><img src="../favicon.svg" alt="" width="22" height="22">Systems in Motion</a><a href="../load-balancing/pl/" lang="pl" hreflang="pl">Polski</a></header>
+<main>
+<span class="emblem" data-lesson="load-balancing" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12h20M2 12h5c4.5 0 4-7 9-7h6M7 12c4.5 0 4 7 9 7h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<h1>Load balancing</h1>
+<p class="lead">How one address spreads traffic over a pool of servers and routes around the ones that fail.</p>
+<p class="start"><a class="into open" href="../#/load-balancing/1">Open the lesson in 3D</a><span>3 steps · lab · 5 min</span></p>
+<p class="quiet">This page is the text of an interactive lesson. In 3D the system runs, you can pull time back, and in the lab you change its settings. The model is simplified, and its numbers are only examples.</p>
+<section>
+<p class="place">Step 1/3 · Problem</p>
+<h2>One server at its limit</h2>
+<figure><a class="into" href="../#/load-balancing/1"><picture><source media="(max-width: 560px)" srcset="../pictures/load-balancing-1-en-narrow.webp" width="824" height="860"><img src="../pictures/load-balancing-1-en.webp" width="1200" height="675" alt="3D scene: One server at its limit"></picture></a><figcaption>app-1 is overloaded: its queue is full, and a new request was rejected.</figcaption></figure>
+<p class="point">One server is both a capacity limit and a single point of failure.</p>
+<p>All clients send their requests to one application server. With little traffic, this is enough.</p>
+<p>When traffic grows, the server cannot keep up: requests wait in a queue and response times grow. The server is also a single point of failure: when it fails, no other server can take the requests.</p>
+<p><a class="into" href="../#/load-balancing/1">See this step in 3D →</a></p>
+<section class="facts">
+<h3>In this model</h3>
+<h4>The numbers are only examples</h4>
+<p>These values only illustrate the effect. Real systems behave differently, <strong>depending on their settings</strong>.</p>
+<dl><div><dt>The clients send</dt><dd>4.5 requests/s in each step</dd></div><div><dt>A server completes</dt><dd>3 requests/s, one at a time</dd></div><div><dt>Its queue holds</dt><dd>at most 7 requests</dd></div><div><dt>When the queue is full</dt><dd>the server rejects a new request</dd></div></dl>
+<h4>The traffic is perfectly even</h4>
+<p>Requests arrive <strong>at equal intervals</strong>, and each one takes the server the same time.</p>
+<p><b>In a real system:</b> Traffic and requests are uneven, so a queue forms <strong>even below the capacity limit</strong>.</p>
+</section>
+<section class="facts">
+<h3>Links</h3>
+<ul><li><a href="https://sre.google/sre-book/addressing-cascading-failures/">Queues and overload</a> <small>Google SRE Book</small></li></ul>
+</section>
+<details>
+<summary>Sources and quotes (3)</summary>
+<p>A service that relies on one server has a single point of failure, even when that server could handle all the load.</p>
+<blockquote lang="en">But even if we did have a supercomputer that was somehow able to handle all these requests (imagine the network connectivity such a configuration would require!), we still wouldn’t employ a strategy that relied upon a single point of failure; when you’re dealing with large-scale systems, putting all your eggs in one basket is a recipe for disaster.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://sre.google/sre-book/load-balancing-frontend/#:~:text=But%20even%20if%20we%20did,is%20a%20recipe%20for%20disaster.">Google SRE Book: Load Balancing at the Frontend</a></cite></p>
+<p>When a server does not have enough capacity, its queues fill and latency grows.</p>
+<blockquote lang="en">If there is insufficient capacity to handle all the requests at steady state, the server will saturate its queues. This means that latency increases (the requests are queued for longer amounts of time) and the queue uses more memory.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://sre.google/sre-book/addressing-cascading-failures/#:~:text=If%20there%20is%20insufficient%20capacity,the%20queue%20uses%20more%20memory.">Google SRE Book: Addressing Cascading Failures</a></cite></p>
+<p>A server copes with the load up to what it can handle; beyond that, something has to give.</p>
+<blockquote lang="en">Running out of a resource can result in higher latency, elevated error rates, or the substitution of lower-quality results. These are in fact desired effects of running out of resources: something eventually needs to give as the load increases beyond what a server can handle.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://sre.google/sre-book/addressing-cascading-failures/#:~:text=Running%20out%20of%20a%20resource,what%20a%20server%20can%20handle.">Google SRE Book: Addressing Cascading Failures</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Step 2/3 · Solution</p>
+<h2>A load balancer in front of a server pool</h2>
+<figure><a class="into" href="../#/load-balancing/2"><picture><source media="(max-width: 560px)" srcset="../pictures/load-balancing-2-en-narrow.webp" width="824" height="860"><img src="../pictures/load-balancing-2-en.webp" width="1200" height="675" alt="3D scene: A load balancer in front of a server pool" loading="lazy"></picture></a><figcaption>The load balancer sends requests to app-1, app-2 and app-3 in turn, and nothing waits in the queues.</figcaption></figure>
+<p class="point">You can grow the server pool with no changes on the client side.</p>
+<p>We add two servers and put a load balancer in front of the whole pool. Clients know only its address. Now the load balancer is the single point of failure, so in a real system it should run as at least two instances.</p>
+<p>The load balancer forwards each request to one server in the pool. The round robin algorithm spreads requests evenly and picks the servers in turn: app-1, app-2, app-3, then again. It counts requests, not work, so it is enough when the requests cost about the same and the servers are equally fast.</p>
+<p><a class="into" href="../#/load-balancing/2">See this step in 3D →</a></p>
+<section class="facts">
+<h3>In this model</h3>
+<h4>The numbers are only examples</h4>
+<p>These values only illustrate the effect. Real systems behave differently, <strong>depending on their settings</strong>.</p>
+<dl><div><dt>The clients send</dt><dd>4.5 requests/s in each step</dd></div><div><dt>A server completes</dt><dd>3 requests/s, one at a time</dd></div></dl>
+<h4>There is only one load balancer</h4>
+<p>In this scene the load balancer <strong>never fails</strong>, so one is enough.</p>
+<p><b>In a real system:</b> Usually there are at least two instances. When one fails, <strong>the other takes over its address</strong> (a virtual IP). Another way: DNS gives the clients <strong>the addresses of several instances</strong>. But the clients keep them for some time (60 s in AWS), so a change reaches them late.</p>
+<h4>The scene does not show responses</h4>
+<p>A dot goes away when the server <strong>has served the request</strong>.</p>
+<p><b>In a real system:</b> The response returns through the HTTP load balancer. The server sees <strong>its IP address</strong>, and has the client's address in the X-Forwarded-For header. A client can forge this header, so trust <strong>only the entry that your load balancer added</strong>.</p>
+</section>
+<section class="facts">
+<h3>In a real system</h3>
+<h4>When requests or servers are not equal</h4>
+<p>When requests differ in cost, it is better to pick the server with <strong>the fewest requests or connections in progress</strong>: “least outstanding requests” in AWS or “least_conn” in NGINX. Take care: a broken server that fails fast then attracts the most traffic. You can compare both algorithms in the lab <strong>on a slowed server</strong> (this trap hardly shows there). When the servers differ in capacity, give them <strong>weights</strong>: a stronger one then gets more requests.</p>
+<h4>Long connections can break the even split</h4>
+<p>A TCP load balancer (layer 4) picks a server <strong>once per connection</strong>, so all requests of one gRPC connection go to one server. A WebSocket connection stays on one server <strong>behind an HTTP load balancer too</strong> (layer 7).</p>
+</section>
+<section class="facts">
+<h3>Risk</h3>
+<h4>A session in one server's memory</h4>
+<p>The requests of one client go <strong>to different servers</strong>. So keep the session outside them, for example in a shared database. Sticky sessions keep a client on one server, but when that server fails, <strong>the session is lost</strong>.</p>
+<h4>A shared database has a limit too</h4>
+<p>When the database cannot keep up, <strong>a larger pool does not help</strong>. New servers can only add to its load.</p>
+</section>
+<section class="facts">
+<h3>Links</h3>
+<ul><li><a href="https://docs.f5.com/nginx/admin-guide/high-availability/ha-keepalived/">The second instance takes over the address</a> <small>NGINX</small></li><li><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html">Instance addresses in DNS</a> <small>AWS</small></li><li><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/x-forwarded-headers.html">The X-Forwarded-For header</a> <small>AWS</small></li><li><a href="https://nginx.org/en/docs/http/load_balancing.html">Algorithms and sessions</a> <small>NGINX</small></li><li><a href="https://builder.aws.com/content/3Ev53O39izHCtWLzp4XU6t8PC1O/implementing-health-checks">The broken server that attracts traffic</a> <small>Amazon Builders' Library</small></li><li><a href="https://kubernetes.io/blog/2018/11/07/grpc-load-balancing-on-kubernetes-without-tears/">gRPC and long connections</a> <small>Kubernetes</small></li><li><a href="https://sre.google/workbook/managing-load/">The database behind a larger pool</a> <small>Google SRE Workbook</small></li></ul>
+</section>
+<details>
+<summary>Sources and quotes (6)</summary>
+<p>Clients know only one address, and many devices share it.</p>
+<blockquote lang="en">Virtual IP addresses (VIPs) are not assigned to any particular network interface. Instead, they are usually shared across many devices. However, from the user’s perspective, the VIP remains a single, regular IP address.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://sre.google/sre-book/load-balancing-frontend/#:~:text=Virtual%20IP%20addresses%20(VIPs)%20are,a%20single%2C%20regular%20IP%20address.">Google SRE Book: Load Balancing at the Frontend</a></cite></p>
+<p>A real system should not rely on a single point of failure.</p>
+<blockquote lang="en">Even in an ideal world, relying on an infrastructure with a single point of failure is a bad idea.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://sre.google/sre-book/load-balancing-frontend/#:~:text=Even%20in%20an%20ideal%20world%2C,failure%20is%20a%20bad%20idea.">Google SRE Book: Load Balancing at the Frontend</a></cite></p>
+<p>The load balancer forwards each request to one server in the pool.</p>
+<blockquote lang="en">By default, an Application Load Balancer routes each request independently to a registered target based on the chosen load-balancing algorithm.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html#:~:text=By%20default%2C%20an%20Application%20Load,on%20the%20chosen%20load%2Dbalancing%20algorithm.">AWS: Edit target group attributes for your Application Load Balancer (routing algorithm)</a></cite></p>
+<p>The round robin algorithm spreads requests evenly and picks the servers in turn.</p>
+<blockquote lang="en">The round robin routing algorithm routes requests evenly across healthy targets in the target group, in a sequential order.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html#:~:text=The%20round%20robin%20routing%20algorithm%20routes,group%2C%20in%20a%20sequential%20order.">AWS: Edit target group attributes for your Application Load Balancer (routing algorithm)</a></cite></p>
+<p>Round robin is commonly used when the requests are similar in complexity, the servers are similar in capacity, or each server must get the same number of requests.</p>
+<blockquote lang="en">This algorithm is commonly used when the requests being received are similar in complexity, the registered targets are similar in processing capability, or if you need to distribute requests equally among targets.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html#:~:text=This%20algorithm%20is%20commonly%20used,distribute%20requests%20equally%20among%20targets.">AWS: Edit target group attributes for your Application Load Balancer (routing algorithm)</a></cite></p>
+<p>You can grow the server pool without the clients knowing.</p>
+<blockquote lang="en">In theory, this practice allows us to hide implementation details (such as the number of machines behind a particular VIP) and facilitates maintenance, because we can schedule upgrades or add more machines to the pool without the user knowing.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://sre.google/sre-book/load-balancing-frontend/#:~:text=In%20theory%2C%20this%20practice%20allows,pool%20without%20the%20user%20knowing.">Google SRE Book: Load Balancing at the Frontend</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Step 3/3 · Failure</p>
+<h2>The load balancer routes around a broken server</h2>
+<figure><a class="into" href="../#/load-balancing/3"><picture><source media="(max-width: 560px)" srcset="../pictures/load-balancing-3-en-narrow.webp" width="824" height="860"><img src="../pictures/load-balancing-3-en.webp" width="1200" height="675" alt="3D scene: The load balancer routes around a broken server" loading="lazy"></picture></a><figcaption>app-3 failed, and a few requests ended in an error. Traffic now goes only to app-1 and app-2.</figcaption></figure>
+<p class="point">When one server fails, the others can serve all the traffic, if they have spare capacity.</p>
+<p>At a fixed interval, the load balancer sends each server a health check. This short request tests whether the server answers correctly and in time.</p>
+<p>When app-3 fails, the load balancer does not know at once, so some requests can end in an error. After a set number of failed checks in a row, the load balancer marks app-3 unhealthy. It sends app-3 no traffic until app-3 passes its health checks again.</p>
+<p><a class="into" href="../#/load-balancing/3">See this step in 3D →</a></p>
+<section class="facts">
+<h3>In this model</h3>
+<h4>The numbers are only examples</h4>
+<p>These values only illustrate the effect. Real systems behave differently, <strong>depending on their settings</strong>.</p>
+<dl><div><dt>app-3 fails</dt><dd>every 24 s, for 12 s</dd></div><div><dt>The load balancer checks each server</dt><dd>every 1.2 s, one after the other</dd></div><div><dt>It stops sending traffic to a server</dt><dd>after 2 failed checks in a row</dd></div><div><dt>It sends traffic to the server again</dt><dd>after 2 passed checks in a row</dd></div></dl>
+<h4>Nobody retries a failed request</h4>
+<p>A request to a broken server <strong>ends in an error</strong>.</p>
+<p><b>In a real system:</b> NGINX tries <strong>the next server</strong> by default, but it does not retry a POST request that it has already sent.</p>
+</section>
+<section class="facts">
+<h3>In a real system</h3>
+<h4>AWS checks every 30 seconds by default</h4>
+<p>An Application Load Balancer marks a server unhealthy after <strong>2 failed checks in a row</strong>. So it needs <strong>about 30 to 60 seconds</strong> to detect a failure. During that time, in a pool of three servers with no retries, <strong>one request in three</strong> fails. More frequent checks make this time shorter, but they can more easily remove a server that was slow for only a moment. Recovery takes longer: <strong>5 passed checks in a row</strong>.</p>
+<h4>NGINX Open Source sends no health checks</h4>
+<p>It learns from the errors of <strong>real requests</strong> (passive health checks). NGINX Plus sends health checks at a fixed interval.</p>
+</section>
+<section class="facts">
+<h3>Risk</h3>
+<h4>A health check can take out the whole pool</h4>
+<p>When a health check tests a shared database, a failure of the database makes <strong>all servers</strong> unhealthy at once. It is safer to test whether <strong>the application on the server answers correctly</strong>, but without the shared database. An open port alone is not enough.</p>
+<p><b>In a real system:</b> When no server is healthy, an AWS Application Load Balancer sends traffic <strong>to all of them</strong> (fail open). That is not enough when the database is only slow: servers can then switch between healthy and unhealthy.</p>
+</section>
+<section class="facts">
+<h3>Links</h3>
+<ul><li><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html">Real health check settings</a> <small>AWS</small></li><li><a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_next_upstream">proxy_next_upstream</a> <small>NGINX</small></li><li><a href="https://docs.f5.com/nginx/admin-guide/load-balancer/http-health-check/">Health checks in NGINX and NGINX Plus</a> <small>NGINX</small></li><li><a href="https://builder.aws.com/content/3Ev53O39izHCtWLzp4XU6t8PC1O/implementing-health-checks">What a health check should test</a> <small>Amazon Builders' Library</small></li></ul>
+</section>
+<details>
+<summary>Sources and quotes (7)</summary>
+<p>The load balancer sends a health check to each server at a fixed interval.</p>
+<blockquote lang="en">The load balancer sends a health check request to each registered target every HealthCheckIntervalSeconds seconds, using the specified port, protocol, and health check path.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html#:~:text=The%20load%20balancer%20sends%20a,protocol%2C%20and%20health%20check%20path.">AWS: Health checks for Application Load Balancer target groups</a></cite></p>
+<p>The load balancer checks the response code: only the configured codes mean that the server answered correctly.</p>
+<blockquote lang="en">The codes to use when checking for a successful response from a target.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html#:~:text=The%20codes%20to%20use%20when,successful%20response%20from%20a%20target.">AWS: Health checks for Application Load Balancer target groups</a></cite></p>
+<p>A server that does not answer in time fails the health check.</p>
+<blockquote lang="en">The amount of time, in seconds, during which no response from a target means a failed health check.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html#:~:text=The%20amount%20of%20time%2C%20in,means%20a%20failed%20health%20check.">AWS: Health checks for Application Load Balancer target groups</a></cite></p>
+<p>After a set number of failed checks in a row, the load balancer takes the server out of service. The server returns when it passes its health checks again.</p>
+<blockquote lang="en">If the health checks exceed UnhealthyThresholdCount consecutive failures, the load balancer takes the target out of service. When the health checks exceed HealthyThresholdCount consecutive successes, the load balancer puts the target back in service.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html#:~:text=If%20the%20health%20checks%20exceed,the%20target%20back%20in%20service.">AWS: Health checks for Application Load Balancer target groups</a></cite></p>
+<p>After a set number of failed checks in a row, the load balancer marks the server unhealthy.</p>
+<blockquote lang="en">The number of consecutive failed health checks required before considering a target unhealthy.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html#:~:text=The%20number%20of%20consecutive%20failed,before%20considering%20a%20target%20unhealthy.">AWS: Health checks for Application Load Balancer target groups</a></cite></p>
+<p>When a part of a system fails, the rest takes over its traffic. Without spare capacity, the rest stops working correctly too.</p>
+<blockquote lang="en">If cluster B fails (Figure 22-3), requests to cluster A increase to 1,200 QPS. The frontends in A are not able to handle requests at 1,200 QPS, and therefore start running out of resources, which causes them to crash, miss deadlines, or otherwise misbehave.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://sre.google/sre-book/addressing-cascading-failures/#:~:text=If%20cluster%20B%20fails,miss%20deadlines%2C%20or%20otherwise%20misbehave.">Google SRE Book: Addressing Cascading Failures</a></cite></p>
+<p>The load balancer sends traffic only to the healthy servers.</p>
+<blockquote lang="en">Each load balancer node routes requests only to the healthy targets in the enabled Availability Zones for the load balancer.</blockquote>
+<p class="cite" lang="en"><cite><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html#:~:text=Each%20load%20balancer%20node%20routes,Zones%20for%20the%20load%20balancer.">AWS: Health checks for Application Load Balancer target groups</a></cite></p>
+</details>
+</section>
+<section>
+<p class="place">Lab</p>
+<h2>Break a server and watch</h2>
+<p>Break one of the three servers. The load balancer does not know at once: requests to the broken server fail until the health checks mark it unhealthy. The other two servers can serve at most 6 requests/s, which is exactly the traffic at the start. Set 8, and their queues fill.</p>
+<p><a class="into open" href="../#/load-balancing/lab">Open the lab in 3D</a></p>
+</section>
+<section>
+<h2>Sources</h2>
+<ol lang="en"><li><a href="https://sre.google/sre-book/load-balancing-frontend/">Google SRE Book: Load Balancing at the Frontend</a></li><li><a href="https://sre.google/sre-book/addressing-cascading-failures/">Google SRE Book: Addressing Cascading Failures</a></li><li><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html">AWS: Edit target group attributes for your Application Load Balancer (routing algorithm)</a></li><li><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html">AWS: Health checks for Application Load Balancer target groups</a></li></ol>
+<p class="quiet">Checked 26 Dec 2026</p>
+</section>
+</main>
+<footer>
+<nav aria-labelledby="all"><h2 id="all">All lessons</h2><ul><li><a href="../load-balancing/" aria-current="page" data-lesson="load-balancing"><span class="emblem" data-lesson="load-balancing" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12h20M2 12h5c4.5 0 4-7 9-7h6M7 12c4.5 0 4 7 9 7h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Load balancing</b><small>How one address spreads traffic over a pool of servers and routes around the ones that fail.</small></span></a></li><li><a href="../circuit-breaker/" data-lesson="circuit-breaker"><span class="emblem" data-lesson="circuit-breaker" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 1.5 5 13.5h5.5L9 22.5l10-13h-6z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></span><span><b>Circuit breaker</b><small>How a service stops waiting for a silent supplier, and how it finds out that the supplier is back.</small></span></a></li><li><a href="../thundering-herd/" data-lesson="thundering-herd"><span class="emblem" data-lesson="thundering-herd" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1v5.5M12 23v-5.5M1 12h5.5M23 12h-5.5M9.4 4.3 12 7l2.6-2.7M9.4 19.7 12 17l2.6 2.7M4.3 9.4 7 12l-2.7 2.6M19.7 9.4 17 12l2.7 2.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg></span><span><b>The thundering herd problem</b><small>How one expired list starts the same query many times, and why clients should not return all at once.</small></span></a></li><li><a href="../guard/" data-lesson="guard"><span class="emblem" data-lesson="guard" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21V4.5a1.5 1.5 0 0 1 3 0V21z" fill="currentColor"/><path d="M6 7.5h16v5H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12.5 3-5h3l-3 5zM15.5 12.5l3-5h3l-3 5z" fill="currentColor"/></svg></span><span><b>A guard in front of the application</b><small>How to stop a thundering herd in front of an application that you cannot change, with Anicetus as the example.</small></span></a></li><li><a href="../transactional-outbox/" data-lesson="transactional-outbox"><span class="emblem" data-lesson="transactional-outbox" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="0.1 3.1"/><path fill-rule="evenodd" d="M4.5 4.5h15v15h-15zM7 8v8h10V8z" fill="currentColor"/><path d="m8.3 9.8 3.7 2.9 3.7-2.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Transactional outbox</b><small>How to save data and send a message when the database and the broker share no transaction.</small></span></a></li></ul></nav>
+<p class="quiet">By <a href="https://pawlobanano.github.io">Paweł Banach</a></p>
+</footer>
+</body>
+</html>
